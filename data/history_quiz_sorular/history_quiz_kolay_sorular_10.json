@@ -1,0 +1,132 @@
+[
+  {
+    "question_id": "aa-001",
+    "question_text": "Anadolu Ajansı, Gazi Mustafa Kemal Atatürk’ün talimatıyla hangi tarihte kurulmuştur?",
+    "options": [
+      { "text": "6 Nisan 1920", "is_correct": true },
+      { "text": "23 Nisan 1920", "is_correct": false },
+      { "text": "12 Nisan 1920", "is_correct": false },
+      { "text": "30 Ekim 1923", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1908830209664491649",
+    "original_news_url": "https://x.com/anadoluajansi/status/1908830209664491649"
+  },
+  {
+    "question_id": "aa-002",
+    "question_text": "Her yıl Demokrasi ve Millî Birlik Günü hangi tarihte anılır?",
+    "options": [
+      { "text": "29 Ekim", "is_correct": false },
+      { "text": "15 Temmuz", "is_correct": true },
+      { "text": "23 Nisan", "is_correct": false },
+      { "text": "19 Mayıs", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1944434160413618224",
+    "original_news_url": "https://x.com/anadoluajansi/status/1944434160413618224"
+  },
+  {
+    "question_id": "aa-003",
+    "question_text": "Türkiye A Milli Erkek Basketbol Takımı, FIBA 2025 Avrupa Şampiyonası’nda hangi madalyayı kazanmıştır?",
+    "options": [
+      { "text": "Gümüş", "is_correct": true },
+      { "text": "Altın", "is_correct": false },
+      { "text": "Bronz", "is_correct": false },
+      { "text": "Madalya kazanamadı", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1967983064203637132",
+    "original_news_url": "https://x.com/anadoluajansi/status/1967983064203637132"
+  },
+  {
+    "question_id": "aa-004",
+    "question_text": "“17 Ağustos 1999 Marmara Depremi” hangi saatte meydana gelmiştir?",
+    "options": [
+      { "text": "23:05", "is_correct": false },
+      { "text": "06:45", "is_correct": false },
+      { "text": "03:02", "is_correct": true },
+      { "text": "12:00", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1692181990005473547",
+    "original_news_url": "https://x.com/anadoluajansi/status/1692181990005473547"
+  },
+  {
+    "question_id": "aa-005",
+    "question_text": "Paris 2024 Olimpiyatları’nda Türkiye’yi temsil eden sporcuların mücadele ettiği organizasyon hangisidir?",
+    "options": [
+      { "text": "Dünya Kupası", "is_correct": false },
+      { "text": "Avrupa Şampiyonası", "is_correct": false },
+      { "text": "Akdeniz Oyunları", "is_correct": false },
+      { "text": "Olimpiyat Oyunları", "is_correct": true }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1822946073469440319",
+    "original_news_url": "https://x.com/anadoluajansi/status/1822946073469440319"
+  },
+  {
+    "question_id": "aa-006",
+    "question_text": "İstiklal Marşı'mızı kim kaleme almıştır??",
+    "options": [
+      { "text": "Ziya Gökalp", "is_correct": false },
+      { "text": "Mehmet Akif Ersoy", "is_correct": false },
+      { "text": "Namık Kemal", "is_correct": false },
+      { "text": "Tevfik Fikret", "is_correct": true }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/972913809223503872",
+    "original_news_url": "https://x.com/anadoluajansi/status/972913809223503872"
+  },
+  {
+    "question_id": "aa-007",
+    "question_text": "Cumhurbaşkanı Erdoğan, Kraliçe II. Elizabeth’in vefatı nedeniyle hangi İngiltere hükümdarına taziye iletmiştir?",
+    "options": [
+      { "text": "III. Charles", "is_correct": true },
+      { "text": "II. Charles", "is_correct": false },
+      { "text": "V. George", "is_correct": false },
+      { "text": "VIII. Edward", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1584967655781433344",
+    "original_news_url": "https://x.com/anadoluajansi/status/1584967655781433344"
+  },
+  {
+    "question_id": "aa-008",
+    "question_text": "Anadolu Ajansı’nın 30 Ekim 1923’teki bülteniyle tüm dünyaya duyurduğu gelişme nedir?",
+    "options": [
+      { "text": "Cumhuriyet’in ilanı", "is_correct": true },
+      { "text": "Lozan Antlaşması", "is_correct": false },
+      { "text": "İzmir’in kurtuluşu", "is_correct": false },
+      { "text": "Atatürk’ün Samsun’a çıkışı", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1454025221816479751",
+    "original_news_url": "https://x.com/anadoluajansi/status/1454025221816479751"
+  },
+  {
+    "question_id": "aa-009",
+    "question_text": "“19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı” hangi olaya dayanır?",
+    "options": [
+      { "text": "TBMM’nin açılışı", "is_correct": false },
+      { "text": "Cumhuriyet’in ilanı", "is_correct": false },
+      { "text": "Atatürk’ün Samsun’a çıkışı", "is_correct": true },
+      { "text": "Atatürk’ün Ankara’ya gelişi", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1924344272284983479",
+    "original_news_url": "https://x.com/anadoluajansi/status/1924344272284983479"
+  },
+  {
+    "question_id": "aa-010",
+    "question_text": "Türkiye Cumhuriyeti’nin 3. Cumhurbaşkanı kimdir?",
+    "options": [
+      { "text": "İsmet İnönü", "is_correct": false },
+      { "text": "Cemal Gürsel", "is_correct": false },
+      { "text": "Cevdet Sunay", "is_correct": false },
+      { "text": "Celal Bayar", "is_correct": true }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1850857735337746927",
+    "original_news_url": "https://x.com/anadoluajansi/status/1850857735337746927"
+  }
+]

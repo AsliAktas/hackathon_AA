@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Haber MVP – Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Oyun fontları -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Arka plan ve efekt -->
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header class="topbar" role="banner">
+    <h1 class="logo">🕹️ Haber MVP</h1>
+
+    <!-- XP + Level -->
+    <div class="xp" aria-label="XP ve Level">
+      <div class="lvl-pill">Lv <span id="lvl-num">1</span></div>
+      <div class="xp-label">XP</div>
+      <div class="xp-track" aria-hidden="true"><div id="xp-fill" class="xp-fill" style="width:0%"></div></div>
+      <div id="xp-num" class="xp-num">0 / 100</div>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <nav class="menu" aria-label="Ana menü">
+      <button class="btn btn-primary" onclick="router.go('news')"  aria-controls="content">📰 Haberler</button>
+      <button class="btn btn-primary" onclick="router.go('quiz')"  aria-controls="content">🧩 Quiz</button>
+      <button class="btn btn-success" onclick="router.go('profile')" aria-controls="content">👤 Profil</button>
+      <button class="btn btn-ghost"   onclick="router.go('about')"  aria-controls="content">ℹ️ Hakkında</button>
+      <button class="btn btn-xp"      onclick="ui.shareScore()" title="Sonucunu paylaş">📣 Paylaş</button>
+    </nav>
+
+    <section id="content" class="card" tabindex="-1">
+      <h2>Hoş geldin!</h2>
+      <p>📰 Haberleri oku/dinle; 🧩 Quiz ile XP/level/rozet topla.</p>
+      <div class="hint">Üstteki menüden sayfa seç.</div>
+    </section>
+  </main>
+
+  <!-- Level-up overlay (neon popup) -->
+  <div id="lvl-overlay" class="lvl-overlay" aria-hidden="true"></div>
+
+  <footer class="footer">
+    <span>Build: HTML + CSS + JS • Game vibe ⚡ • <span id="streakLabel">Streak: 0</span></span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

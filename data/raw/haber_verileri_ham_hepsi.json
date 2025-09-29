@@ -1,0 +1,1006 @@
+{
+    "guncel": {
+        "channel_info": {
+            "title": "Anadolu Ajansı Güncel Haberler",
+            "link": "https://www.aa.com.tr/",
+            "description": "Türkiye'den ve Dünya'dan Güncel Haberler",
+            "language": "tr",
+            "image_url": "https://cdnassets.aa.com.tr/assets/images/aalogomin.png"
+        },
+        "items": [
+            {
+                "guid": "3702106",
+                "link": "https://www.aa.com.tr/tr/guncel/milli-dayanisma-kardeslik-ve-demokrasi-komisyonu-2-ekimde-hukukculari-dinleyecek/3702106",
+                "title": "Milli Dayanışma, Kardeşlik ve Demokrasi Komisyonu 2 Ekim'de hukukçuları dinleyecek",
+                "description": "Milli Dayanışma, Kardeşlik ve Demokrasi Komisyonu, 2 Ekim Perşembe günü gerçekleştireceği 13. toplantısında hukuk derneklerini ve hukukçu akademisyenleri dinleyecek.",
+                "pubDate": "Mon, 29 Sep 2025 13:17:29 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702098",
+                "link": "https://www.aa.com.tr/tr/guncel/tbmm-baskani-kurtulmus-budapestedeki-mechul-asker-anitina-celenk-birakti/3702098",
+                "title": "TBMM Başkanı Kurtulmuş, Budapeşte'deki Meçhul Asker Anıtı'na çelenk bıraktı",
+                "description": "TBMM Başkanı Numan Kurtulmuş, Meçhul Asker Anıtı'na çelenk bıraktı.",
+                "pubDate": "Mon, 29 Sep 2025 13:14:32 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702097",
+                "link": "https://www.aa.com.tr/tr/guncel/sumud-filosunda-su-almaya-baslayan-teknenin-yolculari-turkiye-tarafindan-tahliye-edildi/3702097",
+                "title": "Sumud Filosu'nda su almaya başlayan teknenin yolcuları Türkiye tarafından tahliye edildi",
+                "description": "Gazze'ye insani yardım ulaştırmak amacıyla Akdeniz'e açılan Küresel Sumud Filosu’ndaki \"Johnny M\" adlı teknenin su alarak arızalanıp yardım çağrısında bulunması üzerine yolcuları, Türkiye'nin koordinasyonuyla tahliye edildi.",
+                "pubDate": "Mon, 29 Sep 2025 13:14:11 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702094",
+                "link": "https://www.aa.com.tr/tr/guncel/milli-boksor-mustafa-omer-sahin-avrupa-sampiyonlugu-icin-yumruk-salliyor/3702094",
+                "title": "Milli boksör Mustafa Ömer Şahin, Avrupa şampiyonluğu için yumruk sallıyor",
+                "description": "Milli boksör Mustafa Ömer Şahin, Avrupa Gençler Şampiyonası'nda altın madalya kazanma hedefiyle hazırlıklarını yapıyor.",
+                "pubDate": "Mon, 29 Sep 2025 13:11:11 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702070",
+                "link": "https://www.aa.com.tr/tr/guncel/hsk-uyeligi-icin-tbmm-baskanligina-basvuru-sureci-basladi/3702070",
+                "title": "HSK üyeliği için TBMM Başkanlığına başvuru süreci başladı",
+                "description": "Hakimler ve Savcılar Kuruluna (HSK) seçilecek bir üyelik için TBMM Başkanlığına başvuru süreci başladı. Başvurular 10 Ekim'de sona erecek.",
+                "pubDate": "Mon, 29 Sep 2025 12:59:48 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702055",
+                "link": "https://www.aa.com.tr/tr/guncel/patnoslu-yakupun-erzurumspor-fk-ile-profesyonellige-ulasan-zorlu-futbolculuk-hikayesi/3702055",
+                "title": "Patnoslu Yakup'un Erzurumspor FK ile profesyonelliğe ulaşan zorlu futbolculuk hikayesi",
+                "description": "Ağrı Patnoslu 22 yaşındaki Yakup Kırtay, zorlukların üstesinden gelerek Trendyol 1. Lig ekiplerinden Erzurumspor FK'de profesyonel futbolculuğa uzanan hikayesiyle dikkati çekiyor.",
+                "pubDate": "Mon, 29 Sep 2025 12:46:08 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702042",
+                "link": "https://www.aa.com.tr/tr/guncel/okan-buruk-sampiyonlar-ligi-seruvenini-cok-iyi-bir-sekilde-devam-ettirme-ve-bir-onceki-maci-da-unutturma-sansimiz-var/3702042",
+                "title": "Okan Buruk: Şampiyonlar Ligi serüvenini çok iyi bir şekilde devam ettirme ve bir önceki maçı da unutturma şansımız var",
+                "description": "Galatasaray Teknik Direktörü Okan Buruk, UEFA Şampiyonlar Ligi'nin ikinci haftasında yarın sahalarında İngiltere temsilcisi Liverpool ile yapacakları maçta ellerinden geleni sahaya yansıtacaklarını söyledi.",
+                "pubDate": "Mon, 29 Sep 2025 12:39:00 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702040",
+                "link": "https://www.aa.com.tr/tr/guncel/bakan-goktas-kiz-cocuklarinin-yarinin-liderleri-olmalarini-hedefliyoruz/3702040",
+                "title": "Bakan Göktaş: Kız çocuklarının yarının liderleri olmalarını hedefliyoruz",
+                "description": "Aile ve Sosyal Hizmetler Bakanı Göktaş, bilim, teknoloji, mühendislik ve matematik (STEM) alanlarında genç kızların eğitim ve istihdamını artırmayı amaçladıklarını belirterek, \"Kız çocuklarının yarının liderleri olmalarını hedefliyoruz.\" dedi.",
+                "pubDate": "Mon, 29 Sep 2025 12:38:16 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702036",
+                "link": "https://www.aa.com.tr/tr/guncel/ticaret-bakanliginin-guvensiz-urun-denetimleri-hiz-kesmeden-surduruluyor/3702036",
+                "title": "Ticaret Bakanlığının güvensiz ürün denetimleri hız kesmeden sürdürülüyor",
+                "description": "Ticaret Bakanlığınca devreye alınan Dış Ticarette Risk Esaslı Kontrol Sistemi'yle (TAREKS), 2011 yılından bu yana, ithalatta toplam 49 milyar sanayi ürünü denetlenirken uygunsuz ya da güvensiz bulunan toplam 424 milyon ürünün ülkeye girişi önlendi.",
+                "pubDate": "Mon, 29 Sep 2025 12:34:28 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702028",
+                "link": "https://www.aa.com.tr/tr/guncel/kangal-termik-santralinde-cikan-yangin-kontrol-altina-alindi/3702028",
+                "title": "Kangal Termik Santrali'nde çıkan yangın kontrol altına alındı",
+                "description": "Sivas'ın Kangal ilçesinde termik santralde çıkan yangın, itfaiye ekiplerinin müdahalesiyle kontrol altına alındı.",
+                "pubDate": "Mon, 29 Sep 2025 12:25:47 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702027",
+                "link": "https://www.aa.com.tr/tr/guncel/13-ufka-yolculuk-bilgi-ve-kultur-yarismasina-basvurular-basladi/3702027",
+                "title": "13. Ufka Yolculuk Bilgi ve Kültür Yarışması'na başvurular başladı",
+                "description": "Bu yıl \"İlk Sözleşmeni Hatırla\" sloganıyla düzenlenen 13. Ufka Yolculuk Bilgi ve Kültür Yarışması'na başvurular başladı.",
+                "pubDate": "Mon, 29 Sep 2025 12:23:55 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702025",
+                "link": "https://www.aa.com.tr/tr/guncel/izmirde-mahalle-sakinleri-cop-depolama-alaninin-yolunu-kapatti/3702025",
+                "title": "İzmir'de mahalle sakinleri çöp depolama alanının yolunu kapattı",
+                "description": "İzmir'in Çiğli ilçesinde yaşayan bir grup vatandaş, kent genelindeki çöplerin depolandığı alana giden yolda eylem yaptı.",
+                "pubDate": "Mon, 29 Sep 2025 12:22:14 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702012",
+                "link": "https://www.aa.com.tr/tr/guncel/eric-cantonadan-filistine-destek-formasi/3702012",
+                "title": "Eric Cantona'dan Filistin'e destek forması",
+                "description": "Eski Fransız futbolcu ve aktör Eric Cantona, İsrail işgali altındaki Batı Şeria'da bulunan bir takıma destek olmak amacıyla başlatılan kampanyaya destek oldu.",
+                "pubDate": "Mon, 29 Sep 2025 12:10:02 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702010",
+                "link": "https://www.aa.com.tr/tr/guncel/alman-hava-yolu-sirketi-lufthansa-2030a-kadar-4-bin-kisiyi-isten-cikaracak/3702010",
+                "title": "Alman hava yolu şirketi Lufthansa 2030'a kadar 4 bin kişiyi işten çıkaracak",
+                "description": "Alman hava yolu firması Lufthansa Grubu, 2030'a kadar idari işlerde 4 bin kişiyi işten çıkarmayı planladığını duyurdu.",
+                "pubDate": "Mon, 29 Sep 2025 12:07:13 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702007",
+                "link": "https://www.aa.com.tr/tr/guncel/kanseri-yenen-uc-kadin-hikayeleriyle-ayni-hastalikla-mucadele-edenlere-umut-oluyor/3702007",
+                "title": "Kanseri yenen üç kadın, hikayeleriyle aynı hastalıkla mücadele edenlere umut oluyor",
+                "description": "Kanseri erken teşhis ve tedaviyle atlatan üç kadın, hikayelerini, yaşadıkları süreci anlatarak aynı hastalıkla mücadele edenlere umut aşıladı.",
+                "pubDate": "Mon, 29 Sep 2025 12:03:20 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702005",
+                "link": "https://www.aa.com.tr/tr/guncel/iran-a-yaptirimlar-yeniden-baslarken-savas-ihtimali-artti-mi/3702005",
+                "title": "İran’a yaptırımlar yeniden başlarken savaş ihtimali arttı mı?",
+                "description": "Özet Yok",
+                "pubDate": "Mon, 29 Sep 2025 12:00:29 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701998",
+                "link": "https://www.aa.com.tr/tr/guncel/suryaniler-teror-nedeniyle-terk-etmek-zorunda-kaldiklari-topraklarina-donuyor/3701998",
+                "title": "Süryaniler terör nedeniyle terk etmek zorunda kaldıkları topraklarına dönüyor",
+                "description": "Mardin'de yaşayan ve geçmişte terör nedeniyle yurt dışına göç etmek zorunda kalan Süryanilerin, sağlanan huzurla ana vatanlarına dönüşü hızlandı.",
+                "pubDate": "Mon, 29 Sep 2025 11:55:51 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701997",
+                "link": "https://www.aa.com.tr/tr/guncel/cografi-isaret-tescilli-ayder-balinda-hasat-mesaisi/3701997",
+                "title": "Coğrafi işaret tescilli Ayder balında hasat mesaisi",
+                "description": "Rize'nin Çamlıhemşin ilçesindeki Ayder Yaylası'nda üretilen coğrafi işaretli balın hasadı başladı.",
+                "pubDate": "Mon, 29 Sep 2025 11:55:12 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701992",
+                "link": "https://www.aa.com.tr/tr/guncel/trabzonspor-sampiyonluk-sonrasi-en-iyi-ilk-7-haftayi-geride-birakti/3701992",
+                "title": "Trabzonspor, şampiyonluk sonrası en iyi ilk 7 haftayı geride bıraktı",
+                "description": "Trendyol Süper Lig'de haftayı Mısırlı.com.tr Fatih Karagümrük deplasmanından aldığı 4-3'lük galibiyetle kapatan Trabzonspor, şampiyon olduğu 2021-2022 sezonundan sonra en iyi dönemini yaşıyor.",
+                "pubDate": "Mon, 29 Sep 2025 11:52:25 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701991",
+                "link": "https://www.aa.com.tr/tr/guncel/cocuklar-icin-dijital-ortamda-yabancilarla-sohbet-edilmemesi-uyarisi/3701991",
+                "title": "Çocuklar için \"dijital ortamda yabancılarla sohbet edilmemesi\" uyarısı",
+                "description": "\"Çocukların Dijital Risklerden Korunmasında Ebeveyn Rehberi\"nde, çocukların tanımadıkları kişilerden olumsuz etkilenebileceği, bu nedenle oyun ortamında tanımadıkları kişilerle sohbet etmemesi gerektiği belirtildi.",
+                "pubDate": "Mon, 29 Sep 2025 11:51:53 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701990",
+                "link": "https://www.aa.com.tr/tr/guncel/kizilaydan-altin-kan-icin-zamana-karsi-yaris/3701990",
+                "title": "Kızılaydan \"altın kan\" için zamana karşı yarış",
+                "description": "Türk Kızılay, Gaziantep'te dünyanın en nadir kan grubuna sahip olan Naide Soylu'nun doğumu için İspanya'dan 3 ünite altın kan getirterek zamana karşı bir operasyon düzenledi.",
+                "pubDate": "Mon, 29 Sep 2025 11:51:34 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701987",
+                "link": "https://www.aa.com.tr/tr/guncel/turkiye-bulgaristan-ozel-kuvvetler-egitimi-2025-gerceklestirildi/3701987",
+                "title": "Türkiye - Bulgaristan Özel Kuvvetler Eğitimi-2025 gerçekleştirildi",
+                "description": "Bulgaristan Özel Kuvvetler Eğitimi'nin, Genelkurmay Başkanlığı Özel Kuvvetler Komutanlığının ev sahipliğinde gerçekleştirildiğini bildirdi.",
+                "pubDate": "Mon, 29 Sep 2025 11:47:26 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701984",
+                "link": "https://www.aa.com.tr/tr/guncel/erzurumlu-73-yasindaki-kadinin-kalp-kapagina-5-milimetrelik-iyilestiren-dokunus/3701984",
+                "title": "Erzurumlu 73 yaşındaki kadının kalp kapağına 5 milimetrelik \"iyileştiren dokunuş\"",
+                "description": "Erzurum'da kalp kapağındaki yetmezlik ve nefes darlığı nedeniyle desteksiz yürüyemeyen 73 yaşındaki kadın, göğüs kafesi açılmadan 5 milimetrelik kesiyle kalp kapağının tamir edilmesiyle sağlığına kavuştu.",
+                "pubDate": "Mon, 29 Sep 2025 11:45:04 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701983",
+                "link": "https://www.aa.com.tr/tr/guncel/avrupanin-5-buyuk-futbol-liginde-haftanin-gorunumu/3701983",
+                "title": "Avrupa'nın 5 büyük futbol liginde haftanın görünümü",
+                "description": "Avrupa'nın 5 büyük futbol ülkesi Almanya (Bundesliga), Fransa (Ligue 1), İngiltere (Premier Lig), İspanya (LaLiga) ve İtalya'da (Serie A) heyecan, hafta sonu oynanan karşılaşmalarla devam etti.",
+                "pubDate": "Mon, 29 Sep 2025 11:45:04 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701982",
+                "link": "https://www.aa.com.tr/tr/guncel/turkiyede-nadir-uygulanan-aort-kapagi-operasyonuyla-sagligina-kavustu/3701982",
+                "title": "Türkiye'de nadir uygulanan aort kapağı operasyonuyla sağlığına kavuştu",
+                "description": "Yoğun bakımda kalp yetmezliği tedavisi gören ve ilaçlara bağımlı olarak yaşamını sürdüren Gülsüm Yıldız, Türkiye'de nadir uygulanan ameliyatsız aort kapağı operasyonu sayesinde yeniden sağlığına kavuştu.",
+                "pubDate": "Mon, 29 Sep 2025 11:44:00 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701981",
+                "link": "https://www.aa.com.tr/tr/guncel/tbmmde-hijyen-icin-karekod-takip-sistemi-kuruldu-/3701981",
+                "title": "TBMM'de hijyen için karekod takip sistemi kuruldu",
+                "description": "TBMM'de temizlik süreçlerini daha hızlı ve etkin hale getirmek için karekod takip sistemi kuruldu.",
+                "pubDate": "Mon, 29 Sep 2025 11:42:57 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701980",
+                "link": "https://www.aa.com.tr/tr/guncel/kalp-hastasi-gence-nakli-14-yil-once-annesini-ameliyat-eden-ekip-yapti/3701980",
+                "title": "Kalp hastası gence nakli 14 yıl önce annesini ameliyat eden ekip yaptı",
+                "description": "Kalp yetmezliği bulunan üniversite öğrencisi Burcu En, 2011 yılında annesine nakil yapan Ege Üniversitesi Hastanesinde görevli doktorlar tarafından gerçekleştirilen kalp nakliyle sağlığına kavuştu.",
+                "pubDate": "Mon, 29 Sep 2025 11:40:26 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701978",
+                "link": "https://www.aa.com.tr/tr/guncel/turkiye-masaj-aletlerine-5-yilda-133-milyon-dolar-harcadi/3701978",
+                "title": "Türkiye masaj aletlerine 5 yılda 133 milyon dolar harcadı",
+                "description": "Türkiye, elektrikli masaj aletlerinin ithalatı için 5 yılda 133 milyon 72 bin 339 dolar harcama yaparken, alımda Çin, Birleşik Krallık ve Almanya öne çıktı.",
+                "pubDate": "Mon, 29 Sep 2025 11:37:06 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701976",
+                "link": "https://www.aa.com.tr/tr/guncel/farkli-sanat-dallarinin-birlesimiyle-ortaya-cikan-neva-ile-ahsap-eserler-uretiyor/3701976",
+                "title": "Farklı sanat dallarının birleşimiyle ortaya çıkan \"neva\" ile ahşap eserler üretiyor",
+                "description": "Kültür ve Turizm Bakanlığı sanatçısı Semih Çelebi, 6 sanat dalını birlikte kullandığı \"neva\" sanatıyla 3 boyutlu ahşap eserler üretiyor.",
+                "pubDate": "Mon, 29 Sep 2025 11:35:37 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701974",
+                "link": "https://www.aa.com.tr/tr/guncel/arnavutlukta-yapay-zeka-bakandan-abdde-davetsiz-misafirlerin-dugundeki-soygununa-eylulun-tuhafliklari/3701974",
+                "title": "Arnavutluk'ta yapay zeka bakandan ABD'de davetsiz misafirlerin düğündeki soygununa eylülün tuhaflıkları",
+                "description": "Arnavutluk'ta AI (yapay zeka) Bakan Diella'nın kabineye girmesinden ABD'de davetsiz misafirlerin düğünde yaklaşık 60 bin dolarlık soygun yapmasına eylülde birçok tuhaf olay basına yansıdı.",
+                "pubDate": "Mon, 29 Sep 2025 11:33:36 +0300",
+                "image": ""
+            }
+        ]
+    },
+    "ekonomi": {
+        "channel_info": {
+            "title": "Anadolu Ajansı Güncel Haberler",
+            "link": "https://www.aa.com.tr/",
+            "description": "Türkiye'den ve Dünya'dan Güncel Haberler",
+            "language": "tr",
+            "image_url": "https://cdnassets.aa.com.tr/assets/images/aalogomin.png"
+        },
+        "items": [
+            {
+                "guid": "3702036",
+                "link": "https://www.aa.com.tr/tr/ekonomi/ticaret-bakanliginin-guvensiz-urun-denetimleri-hiz-kesmeden-surduruluyor/3702036",
+                "title": "Ticaret Bakanlığının güvensiz ürün denetimleri hız kesmeden sürdürülüyor",
+                "description": "Ticaret Bakanlığınca devreye alınan Dış Ticarette Risk Esaslı Kontrol Sistemi'yle (TAREKS), 2011 yılından bu yana, ithalatta toplam 49 milyar sanayi ürünü denetlenirken uygunsuz ya da güvensiz bulunan toplam 424 milyon ürünün ülkeye girişi önlendi.",
+                "pubDate": "Mon, 29 Sep 2025 12:34:28 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702010",
+                "link": "https://www.aa.com.tr/tr/ekonomi/alman-hava-yolu-sirketi-lufthansa-2030a-kadar-4-bin-kisiyi-isten-cikaracak/3702010",
+                "title": "Alman hava yolu şirketi Lufthansa 2030'a kadar 4 bin kişiyi işten çıkaracak",
+                "description": "Alman hava yolu firması Lufthansa Grubu, 2030'a kadar idari işlerde 4 bin kişiyi işten çıkarmayı planladığını duyurdu.",
+                "pubDate": "Mon, 29 Sep 2025 12:07:13 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701978",
+                "link": "https://www.aa.com.tr/tr/ekonomi/turkiye-masaj-aletlerine-5-yilda-133-milyon-dolar-harcadi/3701978",
+                "title": "Türkiye masaj aletlerine 5 yılda 133 milyon dolar harcadı",
+                "description": "Türkiye, elektrikli masaj aletlerinin ithalatı için 5 yılda 133 milyon 72 bin 339 dolar harcama yaparken, alımda Çin, Birleşik Krallık ve Almanya öne çıktı.",
+                "pubDate": "Mon, 29 Sep 2025 11:37:06 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701955",
+                "link": "https://www.aa.com.tr/tr/ekonomi/ekonomide-ekim-ayi-ajandasi-yogun-gececek/3701955",
+                "title": "Ekonomide ekim ayı ajandası yoğun geçecek",
+                "description": "Türkiye'nin ekonomi ajandası, ekim ayında da ihracat ve enflasyon rakamları ile Türkiye Cumhuriyet Merkez Bankası (TCMB) Başkanı Fatih Karahan'ın TBMM'de yapacağı sunum ve 2026 yılı bütçesinin belirlenmesi gibi gelişmelerle yoğun olacak.",
+                "pubDate": "Mon, 29 Sep 2025 11:23:40 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701950",
+                "link": "https://www.aa.com.tr/tr/ekonomi/iklim-degisikligi-kahvenizin-tadini-kacirabilir/3701950",
+                "title": "İklim değişikliği kahvenizin tadını kaçırabilir",
+                "description": "Birleşmiş Milletler Gıda ve Tarım Örgütü’nün (FAO) son verilerine göre, kahve üretimindeki düşüş ve fiyatlardaki artış, kahve keyfinin gelecekte daha pahalıya mal olabileceğini ve hatta lezzetinden ödün verebileceğini gösteriyor.",
+                "pubDate": "Mon, 29 Sep 2025 11:17:27 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701919",
+                "link": "https://www.aa.com.tr/tr/ekonomi/merkez-bankalari-yilin-son-ceyregine-temkinli-adimlarla-giriyor/3701919",
+                "title": "Merkez bankaları yılın son çeyreğine temkinli adımlarla giriyor",
+                "description": "Dünya genelinde enflasyonla mücadele sürerken, merkez bankaları yılın son çeyreğine temkinli politika duruşlarıyla girmeye hazırlanıyor.",
+                "pubDate": "Mon, 29 Sep 2025 11:01:47 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701878",
+                "link": "https://www.aa.com.tr/tr/ekonomi/ekonomik-guven-endeksi-eylulde-aylik-bazda-yuzde-0-1-artisla-98-oldu/3701878",
+                "title": "Ekonomik güven endeksi eylülde aylık bazda yüzde 0,1 artışla 98 oldu",
+                "description": "Ekonomik güven endeksi, eylülde aylık bazda yüzde 0,1 artarak 98 değerini aldı.",
+                "pubDate": "Mon, 29 Sep 2025 10:13:08 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701871",
+                "link": "https://www.aa.com.tr/tr/ekonomi/borsa-haftaya-dususle-basladi/3701871",
+                "title": "Borsa haftaya düşüşle başladı",
+                "description": "Borsa İstanbul'da BIST 100 endeksi, haftaya yüzde 0,35 düşüşle 11.112,30 puandan başladı.",
+                "pubDate": "Mon, 29 Sep 2025 10:00:21 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701820",
+                "link": "https://www.aa.com.tr/tr/ekonomi/kuresel-piyasalar-haftaya-pozitif-basladi/3701820",
+                "title": "Küresel piyasalar haftaya pozitif başladı",
+                "description": "Küresel piyasalar, ABD Merkez Bankasının (Fed) faiz indirimine gideceğine yönelik beklentilerin gücünü korumasıyla haftaya pozitif başladı.",
+                "pubDate": "Mon, 29 Sep 2025 09:08:30 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701423",
+                "link": "https://www.aa.com.tr/tr/ekonomi/tarihi-hicaz-demiryolu-gaziantep-ve-bolgeye-ekonomik-katki-sunacak/3701423",
+                "title": "Tarihi Hicaz Demiryolu Gaziantep ve bölgeye ekonomik katkı sunacak",
+                "description": "Tarihi Hicaz Demiryolu hattının yeniden canlandırılması projesinin, Gaziantep ve çevresinin ekonomisine önemli katkı sağlaması bekleniyor.",
+                "pubDate": "Sun, 28 Sep 2025 13:05:01 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701382",
+                "link": "https://www.aa.com.tr/tr/ekonomi/kahvede-kendi-markasini-olusturan-genc-girisimci-yurt-disina-acilmayi-hedefliyor/3701382",
+                "title": "Kahvede kendi markasını oluşturan genç girişimci, yurt dışına açılmayı hedefliyor",
+                "description": "Antalya'da Küçük ve Orta Ölçekli İşletmeleri Geliştirme ve Destekleme İdaresi Başkanlığı (KOSGEB) desteklerinden faydalanarak kahvede kendi markasını oluşturan genç girişimci Medine Demir, e-ticaretle yurt dışına da satış yapmak istiyor.",
+                "pubDate": "Sun, 28 Sep 2025 12:06:52 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701346",
+                "link": "https://www.aa.com.tr/tr/ekonomi/emtia-piyasalarinda-fed-belirsizligi-surerken-gozler-istihdam-verilerine-cevrildi/3701346",
+                "title": "Emtia piyasalarında Fed belirsizliği sürerken gözler istihdam verilerine çevrildi",
+                "description": "Emtia piyasalarında, ABD’de açıklanan makroekonomik veriler, jeopolitik riskler ve ABD Merkez Bankasının (Fed) para politikasına ilişkin belirsizlikler fiyatlamalar üzerinde etkili olurken yatırımcıların odağı ABD’deki istihdam verilerine çevrildi.",
+                "pubDate": "Sun, 28 Sep 2025 11:18:22 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701341",
+                "link": "https://www.aa.com.tr/tr/ekonomi/hak-is-genel-baskani-arslandan-asgari-ucretin-belirlenme-surecine-iliskin-uyari/3701341",
+                "title": "HAK-İŞ Genel Başkanı Arslan'dan asgari ücretin belirlenme sürecine ilişkin uyarı",
+                "description": "HAK-İŞ Genel Başkanı Arslan, \"(Asgari ücret görüşmeleri)TÜRK-İŞ ile yine bir görüşmemiz oldu. Katılmayacaklarını teyit ettiler. Bizim de katılmayacağımızı kendilerine ifade ettim. Bu hem işçilerin hem de hükümetin aleyhine bir kaosa dönüşecek.\" dedi.",
+                "pubDate": "Sun, 28 Sep 2025 11:15:40 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701334",
+                "link": "https://www.aa.com.tr/tr/ekonomi/iraktan-petrol-akisinin-yeniden-baslamasi-turkiyenin-enerji-arzina-guc-katacak/3701334",
+                "title": "Irak'tan petrol akışının yeniden başlaması Türkiye'nin enerji arzına güç katacak",
+                "description": "Irak-Türkiye Ham Petrol Boru Hattı'ndan 2,5 yıl sonra yeniden başlayan akışın, Türkiye'nin enerji arzını güçlendirmesi ve küresel tedarik güvenliğini artırması bekleniyor.",
+                "pubDate": "Sun, 28 Sep 2025 11:11:49 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701324",
+                "link": "https://www.aa.com.tr/tr/ekonomi/rosatom-genel-mudur-yardimcisi-komarov-akkuyu-ngsde-lojistik-ve-finansal-zorluklarin-asildigini-bildirdi/3701324",
+                "title": "Rosatom Genel Müdür Yardımcısı Komarov, Akkuyu NGS'de lojistik ve finansal zorlukların aşıldığını bildirdi",
+                "description": "Rosatom Genel Müdür Yardımcısı Komarov, Akkuyu Nükleer Güç Santrali (NGS) projesindeki lojistik ve finansal zorlukların aşıldığını, 2028 sonuna kadar 4 güç ünitesinin tamamlanması için çalışmaların sürdüğünü bildirdi.",
+                "pubDate": "Sun, 28 Sep 2025 11:05:58 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701318",
+                "link": "https://www.aa.com.tr/tr/ekonomi/gumruklerde-9-ayda-74-8-milyar-liralik-kacaga-goz-actirilmadi/3701318",
+                "title": "Gümrüklerde 9 ayda 74,8 milyar liralık kaçağa göz açtırılmadı",
+                "description": "Ticaret Bakanlığına bağlı Gümrük Muhafaza ekipleri, yılın 9 ayında gerçekleştirdiği operasyonlarla 74,8 milyar lira değerinde kaçak eşyayı ele geçirdi.",
+                "pubDate": "Sun, 28 Sep 2025 11:03:34 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700900",
+                "link": "https://www.aa.com.tr/tr/ekonomi/turkiyenin-5-yilda-en-fazla-eczacilik-urunu-sattigi-ulke-guney-kore-oldu/3700900",
+                "title": "Türkiye'nin 5 yılda en fazla eczacılık ürünü sattığı ülke Güney Kore oldu",
+                "description": "Türkiye'nin eczacılık ürünleri ihracatı, 5 yılda 9 milyar 117 milyon 595 bin dolara ulaşırken, bu dönemde yapılan dış satımda 2,2 milyar dolarla Güney Kore başı çekti.",
+                "pubDate": "Sat, 27 Sep 2025 15:16:22 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700669",
+                "link": "https://www.aa.com.tr/tr/ekonomi/tav-havalimanlarindan-surdurulebilirlik-icin-3-yilda-yaklasik-2-5-milyar-avro-yatirim/3700669",
+                "title": "TAV Havalimanları'ndan sürdürülebilirlik için 3 yılda yaklaşık 2,5 milyar avro yatırım",
+                "description": "Küresel iklim değişikliği ve toplumsal beklentilerin artmasıyla odağını sürdürülebilirliğe yönelten şirketlerden TAV Havalimanları, son üç yılda yaklaşık 2,5 milyar avroluk yatırım programı hayata geçirdi.",
+                "pubDate": "Sat, 27 Sep 2025 12:50:33 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700661",
+                "link": "https://www.aa.com.tr/tr/ekonomi/rekabet-kurulu-beyaz-et-sektorunde-faaliyet-gosteren-13-firmaya-3-7-milyar-lira-ceza-verdi/3700661",
+                "title": "Rekabet Kurulu, beyaz et sektöründe faaliyet gösteren 13 firmaya 3,7 milyar lira ceza verdi",
+                "description": "Rekabet Kurulu, beyaz et sektörüne yönelik yürüttüğü soruşturma kapsamında 13 şirkete, 3 milyar 700 milyon lira ceza kesilmesini kararlaştırdı.",
+                "pubDate": "Sat, 27 Sep 2025 12:41:54 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700637",
+                "link": "https://www.aa.com.tr/tr/ekonomi/bati-ulkelerinde-artan-borclar-yeni-finansal-kriz-riskini-artiriyor/3700637",
+                "title": "Batı ülkelerinde artan borçlar yeni finansal kriz riskini artırıyor",
+                "description": "Gelişmiş ülkelerde artan kamu borçları, zayıf büyüme ve reformlardaki yavaşlık ile birleşince yatırımcıların endişelerini artırıyor ve ekonomistlerin yakın zamanda borç krizi yaşanacağı öngörüsüyle tahvil piyasasında oynaklıklara sebep oluyor.",
+                "pubDate": "Sat, 27 Sep 2025 11:59:43 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700631",
+                "link": "https://www.aa.com.tr/tr/ekonomi/trakyadaki-barajlarin-ortalama-doluluk-orani-yuzde-26ya-geriledi/3700631",
+                "title": "Trakya'daki barajların ortalama doluluk oranı yüzde 26'ya geriledi",
+                "description": "Trakya'da kuraklık nedeniyle Edirne, Kırklareli ve Tekirdağ'da 14 barajdaki ortalama doluluk oranı yüzde 26'ya düştü.",
+                "pubDate": "Sat, 27 Sep 2025 11:57:26 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700629",
+                "link": "https://www.aa.com.tr/tr/ekonomi/somali-deki-ilk-ve-tek-uluslararasi-banka-ziraat-katilim-ulkenin-kalkinmasina-katki-sagliyor/3700629",
+                "title": "Somali’deki ilk ve tek uluslararası banka Ziraat Katılım, ülkenin kalkınmasına katkı sağlıyor",
+                "description": "Somali'de ilk ve tek uluslararası banka olan Ziraat Katılım, ülkenin ekonomisine büyük katkı sağlarken üretim ve istihdam sağlanması konularında da destek oluyor.",
+                "pubDate": "Sat, 27 Sep 2025 11:54:10 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700605",
+                "link": "https://www.aa.com.tr/tr/ekonomi/tcmb-baskani-karahan-7-ekimde-mecliste-sunum-yapacak/3700605",
+                "title": "TCMB Başkanı Karahan, 7 Ekim'de Meclis'te sunum yapacak",
+                "description": "Türkiye Cumhuriyet Merkez Bankası (TCMB) Başkanı Fatih Karahan, TBMM Plan ve Bütçe Komisyonunda 7 Ekim'de sunum yapacak.",
+                "pubDate": "Sat, 27 Sep 2025 11:21:15 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700603",
+                "link": "https://www.aa.com.tr/tr/ekonomi/kuresel-piyasalarda-gozler-abdde-aciklanacak-istihdam-verilerine-cevrildi/3700603",
+                "title": "Küresel piyasalarda gözler ABD'de açıklanacak istihdam verilerine çevrildi",
+                "description": "Küresel piyasalar, ABD Başkanı Trump'ın yeni tarife açıklamaları ve ABD Merkez Bankasının gevşeme sürecine ilişkin belirsizliklerin etkisiyle geçen hafta karışık seyrederken, gelecek hafta gözler ABD'de açıklanacak istihdam verilerine çevrildi.",
+                "pubDate": "Sat, 27 Sep 2025 11:18:46 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700594",
+                "link": "https://www.aa.com.tr/tr/ekonomi/turk-battaniyeleri-en-cok-almanlari-sicak-tuttu/3700594",
+                "title": "Türk battaniyeleri en çok Almanları sıcak tuttu",
+                "description": "Türkiye, 2020-2024 döneminde 285,8 milyon dolarlık battaniye ihracatına imza atarken, dış satımda ilk sırada yer alan Almanya, 39,4 milyon dolarlık battaniye satın aldı.",
+                "pubDate": "Sat, 27 Sep 2025 11:07:50 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700593",
+                "link": "https://www.aa.com.tr/tr/ekonomi/ispartanin-karanfilleri-avrupa-pazarinda-aciyor/3700593",
+                "title": "Isparta'nın karanfilleri Avrupa pazarında açıyor",
+                "description": "Isparta'da üretilen karanfiller yurt dışına ihraç edilerek hem kente hem de üreticisine ekonomik katkı sağlıyor.",
+                "pubDate": "Sat, 27 Sep 2025 11:07:38 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700572",
+                "link": "https://www.aa.com.tr/tr/ekonomi/turkiye-finansal-raporlama-standartlarinda-guncelleme-yapildi/3700572",
+                "title": "Türkiye Finansal Raporlama Standartları'nda güncelleme yapıldı",
+                "description": "Kamu Gözetimi Muhasebe ve Denetim Standartları Kurulu, uluslararası standartlarla uyum sağlamak amacıyla Türkiye Finansal Raporlama Standartları'na ilişkin güncelleme gerçekleştirdi.",
+                "pubDate": "Sat, 27 Sep 2025 10:34:55 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700518",
+                "link": "https://www.aa.com.tr/tr/ekonomi/bakan-bayraktar-irak-turkiye-ham-petrol-boru-hattindan-petrol-akisinin-yeniden-basladigini-bildirdi/3700518",
+                "title": "Bakan Bayraktar, Irak-Türkiye Ham Petrol Boru Hattı'ndan petrol akışının yeniden başladığını bildirdi",
+                "description": "Enerji ve Tabii Kaynaklar Bakanı Alparslan Bayraktar, Irak-Türkiye Ham Petrol Boru Hattı'ndan bu sabah saat 07.07 itibarıyla petrol akışının yeniden başladığını duyurdu.",
+                "pubDate": "Sat, 27 Sep 2025 08:34:29 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700350",
+                "link": "https://www.aa.com.tr/tr/ekonomi/ciftcilere-bugun-47-6-milyon-liralik-tarimsal-destekleme-odemesi-yapilacak/3700350",
+                "title": "Çiftçilere bugün 47,6 milyon liralık tarımsal destekleme ödemesi yapılacak",
+                "description": "Tarım ve Orman Bakanlığı, 47 milyon 634 bin 77 liralık tarımsal destekleme ödemesinin çiftçilerin hesaplarına bugün aktarılacağını bildirdi.",
+                "pubDate": "Fri, 26 Sep 2025 20:01:31 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700277",
+                "link": "https://www.aa.com.tr/tr/ekonomi/borsa-gunu-dususle-tamamladi/3700277",
+                "title": "Borsa günü düşüşle tamamladı",
+                "description": "Borsa İstanbul'da BIST 100 endeksi, günü yüzde 1,99 değer kaybederek 11.151,20 puandan tamamladı.",
+                "pubDate": "Fri, 26 Sep 2025 18:35:48 +0300",
+                "image": ""
+            }
+        ]
+    },
+    "spor": {
+        "channel_info": {
+            "title": "Anadolu Ajansı Güncel Haberler",
+            "link": "https://www.aa.com.tr/",
+            "description": "Türkiye'den ve Dünya'dan Güncel Haberler",
+            "language": "tr",
+            "image_url": "https://cdnassets.aa.com.tr/assets/images/aalogomin.png"
+        },
+        "items": [
+            {
+                "guid": "3702094",
+                "link": "https://www.aa.com.tr/tr/spor/milli-boksor-mustafa-omer-sahin-avrupa-sampiyonlugu-icin-yumruk-salliyor/3702094",
+                "title": "Milli boksör Mustafa Ömer Şahin, Avrupa şampiyonluğu için yumruk sallıyor",
+                "description": "Milli boksör Mustafa Ömer Şahin, Avrupa Gençler Şampiyonası'nda altın madalya kazanma hedefiyle hazırlıklarını yapıyor.",
+                "pubDate": "Mon, 29 Sep 2025 13:11:11 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702055",
+                "link": "https://www.aa.com.tr/tr/spor/patnoslu-yakupun-erzurumspor-fk-ile-profesyonellige-ulasan-zorlu-futbolculuk-hikayesi/3702055",
+                "title": "Patnoslu Yakup'un Erzurumspor FK ile profesyonelliğe ulaşan zorlu futbolculuk hikayesi",
+                "description": "Ağrı Patnoslu 22 yaşındaki Yakup Kırtay, zorlukların üstesinden gelerek Trendyol 1. Lig ekiplerinden Erzurumspor FK'de profesyonel futbolculuğa uzanan hikayesiyle dikkati çekiyor.",
+                "pubDate": "Mon, 29 Sep 2025 12:46:08 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702042",
+                "link": "https://www.aa.com.tr/tr/spor/okan-buruk-sampiyonlar-ligi-seruvenini-cok-iyi-bir-sekilde-devam-ettirme-ve-bir-onceki-maci-da-unutturma-sansimiz-var/3702042",
+                "title": "Okan Buruk: Şampiyonlar Ligi serüvenini çok iyi bir şekilde devam ettirme ve bir önceki maçı da unutturma şansımız var",
+                "description": "Galatasaray Teknik Direktörü Okan Buruk, UEFA Şampiyonlar Ligi'nin ikinci haftasında yarın sahalarında İngiltere temsilcisi Liverpool ile yapacakları maçta ellerinden geleni sahaya yansıtacaklarını söyledi.",
+                "pubDate": "Mon, 29 Sep 2025 12:39:00 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3702012",
+                "link": "https://www.aa.com.tr/tr/spor/eric-cantonadan-filistine-destek-formasi/3702012",
+                "title": "Eric Cantona'dan Filistin'e destek forması",
+                "description": "Eski Fransız futbolcu ve aktör Eric Cantona, İsrail işgali altındaki Batı Şeria'da bulunan bir takıma destek olmak amacıyla başlatılan kampanyaya destek oldu.",
+                "pubDate": "Mon, 29 Sep 2025 12:10:02 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701992",
+                "link": "https://www.aa.com.tr/tr/spor/trabzonspor-sampiyonluk-sonrasi-en-iyi-ilk-7-haftayi-geride-birakti/3701992",
+                "title": "Trabzonspor, şampiyonluk sonrası en iyi ilk 7 haftayı geride bıraktı",
+                "description": "Trendyol Süper Lig'de haftayı Mısırlı.com.tr Fatih Karagümrük deplasmanından aldığı 4-3'lük galibiyetle kapatan Trabzonspor, şampiyon olduğu 2021-2022 sezonundan sonra en iyi dönemini yaşıyor.",
+                "pubDate": "Mon, 29 Sep 2025 11:52:25 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701983",
+                "link": "https://www.aa.com.tr/tr/spor/avrupanin-5-buyuk-futbol-liginde-haftanin-gorunumu/3701983",
+                "title": "Avrupa'nın 5 büyük futbol liginde haftanın görünümü",
+                "description": "Avrupa'nın 5 büyük futbol ülkesi Almanya (Bundesliga), Fransa (Ligue 1), İngiltere (Premier Lig), İspanya (LaLiga) ve İtalya'da (Serie A) heyecan, hafta sonu oynanan karşılaşmalarla devam etti.",
+                "pubDate": "Mon, 29 Sep 2025 11:45:04 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701933",
+                "link": "https://www.aa.com.tr/tr/spor/basketbol-avrupa-liginde-sampiyonluk-rekoru-real-madridde/3701933",
+                "title": "Basketbol Avrupa Ligi'nde şampiyonluk rekoru Real Madrid'de",
+                "description": "2025-2026 sezonu mücadelesinin yarın başlayacağı Basketbol Avrupa Ligi'nde Real Madrid, en fazla şampiyonluk yaşayan takım olarak dikkati çekiyor.",
+                "pubDate": "Mon, 29 Sep 2025 11:09:01 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701931",
+                "link": "https://www.aa.com.tr/tr/spor/milli-para-yuzucu-defne-kurt-hayallerine-kavustu/3701931",
+                "title": "Milli para yüzücü Defne Kurt hayallerine kavuştu",
+                "description": "Singapur'da düzenlenen Dünya Para Yüzme Şampiyonası'nda 5 altın madalya kazanan milli sporcu Defne Kurt, uzun süre bu başarının hayalini kurduğunu söyledi.",
+                "pubDate": "Mon, 29 Sep 2025 11:08:48 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701928",
+                "link": "https://www.aa.com.tr/tr/spor/basketbol-avrupa-liginde-2025-2026-sezonunu-basliyor/3701928",
+                "title": "Basketbol Avrupa Ligi'nde 2025-2026 sezonunu başlıyor",
+                "description": "Avrupa basketbolunun kulüpler düzeyindeki bir numaralı organizasyonu Basketbol Avrupa Ligi'nde yeni sezonun perdesi yarın açılacak.",
+                "pubDate": "Mon, 29 Sep 2025 11:07:03 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701898",
+                "link": "https://www.aa.com.tr/tr/spor/trabzonsporun-kaptani-stefan-savic-trabzonsporun-atletico-madrid-ile-benzer-bir-ruh-tasidigini-dusunuyorum/3701898",
+                "title": "Trabzonspor'un kaptanı Stefan Savic: Trabzonspor'un Atletico Madrid ile benzer bir ruh taşıdığını düşünüyorum",
+                "description": "Trabzonspor'un takım kaptanı Stefan Savic, bugüne kadar futbolda başarılı olmasının yetenekten ziyade çok çalışmanın bir ürünü olduğunu belirtti.",
+                "pubDate": "Mon, 29 Sep 2025 10:40:10 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701822",
+                "link": "https://www.aa.com.tr/tr/spor/galatasaray-devler-liginde-yarin-liverpoolu-konuk-edecek/3701822",
+                "title": "Galatasaray, \"Devler Ligi\"nde yarın Liverpool'u konuk edecek",
+                "description": "Galatasaray, UEFA Şampiyonlar Ligi'nin ikinci haftasında yarın İngiltere'nin Liverpool takımını ağırlayacak.",
+                "pubDate": "Mon, 29 Sep 2025 09:10:11 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701743",
+                "link": "https://www.aa.com.tr/tr/spor/fenerbahce-3-resmi-mac-sonra-galip/3701743",
+                "title": "Fenerbahçe, 3 resmi maç sonra galip",
+                "description": "Trendyol Süper Lig'in 7. haftasında konuk ettiği Hesap.com Antalyaspor'u 2-0 yenen Fenerbahçe, 3 resmi maç sonra galibiyete uzandı.",
+                "pubDate": "Sun, 28 Sep 2025 21:59:37 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701724",
+                "link": "https://www.aa.com.tr/tr/spor/zecorner-kayserispor-ile-genclerbirligi-berabere-kaldi/3701724",
+                "title": "Zecorner Kayserispor ile Gençlerbirliği berabere kaldı",
+                "description": "Trendyol Süper Lig'in 7. haftasında Zecorner Kayserispor ile Gençlerbirliği 1-1 berabere kaldı.",
+                "pubDate": "Sun, 28 Sep 2025 20:59:38 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701683",
+                "link": "https://www.aa.com.tr/tr/spor/milli-para-yuzuculer-turkiyeye-dondu/3701683",
+                "title": "Milli para yüzücüler Türkiye'ye döndü",
+                "description": "Singapur'da düzenlenen Dünya Para Yüzme Şampiyonası'nı 5 altın, 1 gümüş ve 4 bronz madalyayla tamamlayan milli para yüzücüler, Türkiye'ye döndü.",
+                "pubDate": "Sun, 28 Sep 2025 19:35:09 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701682",
+                "link": "https://www.aa.com.tr/tr/spor/milli-para-atlet-muhammet-khalvandi-dunya-sampiyonasinda-altin-madalya-kazandi/3701682",
+                "title": "Milli para atlet Muhammet Khalvandi, Dünya Şampiyonası'nda altın madalya kazandı",
+                "description": "Milli sporcu Muhammet Khalvandi, Hindistan'da Dünya Para Atletizm Şampiyonası'nda altın madalya elde etti.",
+                "pubDate": "Sun, 28 Sep 2025 19:34:24 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701625",
+                "link": "https://www.aa.com.tr/tr/spor/konyaspor-evinde-kazandi/3701625",
+                "title": "Konyaspor evinde kazandı",
+                "description": "Trendyol Süper Lig'in 7. haftasında TÜMOSAN Konyaspor, konuk ettiği RAMS Başakşehir'i 2-1 mağlup etti.",
+                "pubDate": "Sun, 28 Sep 2025 18:05:10 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701622",
+                "link": "https://www.aa.com.tr/tr/spor/kasimpasa-caykur-rizesporu-maglup-etti/3701622",
+                "title": "Kasımpaşa, Çaykur Rizespor'u mağlup etti",
+                "description": "Trendyol Süper Lig'in 7. haftasında Kasımpaşa, deplasmanda Çaykur Rizespor'u 2-1 yendi.",
+                "pubDate": "Sun, 28 Sep 2025 18:01:00 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701559",
+                "link": "https://www.aa.com.tr/tr/spor/toprak-razgatlioglu-ispanyadaki-ikinci-ana-yarista-2-oldu/3701559",
+                "title": "Toprak Razgatlıoğlu, İspanya'daki ikinci ana yarışta 2. oldu",
+                "description": "Motosiklet sürücüsü Toprak Razgatlıoğlu, 2025 Dünya Superbike Şampiyonası'nın İspanya'daki 10. ayağında ikinci ana yarışı 2. sırada tamamladı.",
+                "pubDate": "Sun, 28 Sep 2025 16:24:16 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701548",
+                "link": "https://www.aa.com.tr/tr/spor/binicilikte-cumhurbaskanligi-kupasini-kutlu-isimli-atiyla-ulucay-kazandi/3701548",
+                "title": "Binicilikte Cumhurbaşkanlığı Kupası'nı, \"Kutlu\" isimli atıyla Uluçay kazandı",
+                "description": "Binicilikte Cumhurbaşkanlığı Kupası'nı, \"Kutlu\" isimli atıyla Yüzbaşı Burak Uluçay kazandı.",
+                "pubDate": "Sun, 28 Sep 2025 16:10:22 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701499",
+                "link": "https://www.aa.com.tr/tr/spor/can-oncu-ispanyadaki-ikinci-yaristan-zaferle-ayrildi/3701499",
+                "title": "Can Öncü, İspanya'daki ikinci yarıştan zaferle ayrıldı",
+                "description": "Motosiklet sürücüsü Can Öncü, Dünya Supersport Şampiyonası'nın İspanya'daki 10. ayağında ikinci yarışı kazandı.",
+                "pubDate": "Sun, 28 Sep 2025 14:47:28 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701424",
+                "link": "https://www.aa.com.tr/tr/spor/isitme-engelli-milli-yuzucu-olimpiyatlarda-ses-getirmek-istiyor/3701424",
+                "title": "İşitme engelli milli yüzücü olimpiyatlarda \"ses\" getirmek istiyor",
+                "description": "Gaziantep'te 8 yaşında terapi amacıyla başladığı yüzmede birçok madalya kazanan ve olimpiyat vizesi alan milli sporcu Mehmet Bulut, İşitme Engelliler Yaz Olimpiyat Oyunları'na hazırlanıyor.",
+                "pubDate": "Sun, 28 Sep 2025 13:05:46 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701421",
+                "link": "https://www.aa.com.tr/tr/spor/galatasaray-liverpool-macini-fransiz-hakem-turpin-yonetecek/3701421",
+                "title": "Galatasaray-Liverpool maçını Fransız hakem Turpin yönetecek",
+                "description": "Galatasaray'ın UEFA Şampiyonlar Ligi'nin ikinci haftasında 30 Eylül Salı günü sahasında İngiliz temsilcisi Liverpool ile yapacağı maçta Fransız hakem Clement Turpin düdük çalacak.",
+                "pubDate": "Sun, 28 Sep 2025 12:59:48 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701388",
+                "link": "https://www.aa.com.tr/tr/spor/motogpde-marc-marquez-sampiyonluga-ulasti/3701388",
+                "title": "MotoGP'de Marc Marquez şampiyonluğa ulaştı",
+                "description": "MotoGP Dünya Şampiyonası'nın 17. ayağı Japonya Grand Prix'sini ikinci sırada bitiren Ducati Lenovo takımının İspanyol pilotu Marc Marquez, şampiyon oldu.",
+                "pubDate": "Sun, 28 Sep 2025 12:22:38 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701317",
+                "link": "https://www.aa.com.tr/tr/spor/paul-onuachu-trabzonspora-katki-yapmaya-devam-ediyor/3701317",
+                "title": "Paul Onuachu Trabzonspor'a katkı yapmaya devam ediyor",
+                "description": "Trabzonspor'da 2023-2024 sezonunda gösterdiği performansla iz bırakan Nijeryalı santrfor Paul Onuachu, bir sezon aradan sonra tekrar buluştuğu bordo-mavili renklere katkı vermeye devam ediyor.",
+                "pubDate": "Sun, 28 Sep 2025 11:02:07 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701316",
+                "link": "https://www.aa.com.tr/tr/spor/besiktas-ile-kocaelispor-super-ligde-41-maca-cikacak/3701316",
+                "title": "Beşiktaş ile Kocaelispor, Süper Lig'de 41. maça çıkacak",
+                "description": "Beşiktaş ile Kocaelispor, Süper Lig tarihinde 41. kez karşı karşıya gelecek.",
+                "pubDate": "Sun, 28 Sep 2025 11:01:58 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701269",
+                "link": "https://www.aa.com.tr/tr/spor/gaziantep-fknin-yenilmezlik-serisi-5-maca-cikti/3701269",
+                "title": "Gaziantep FK'nin yenilmezlik serisi 5 maça çıktı",
+                "description": "Gaziantep FK, Trendyol Süper Lig'in 7. haftasında evinde Samsunspor ile 2-2 berabere kalarak yenilmezlik serisini 5 maça çıkardı.",
+                "pubDate": "Sun, 28 Sep 2025 09:22:45 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701266",
+                "link": "https://www.aa.com.tr/tr/spor/besiktas-super-ligde-kocaelisporu-konuk-edecek/3701266",
+                "title": "Beşiktaş, Süper Lig'de Kocaelispor'u konuk edecek",
+                "description": "Beşiktaş, Trendyol Süper Lig'de 7. haftanın kapanış maçında Kocaelispor'u ağırlayacak.",
+                "pubDate": "Sun, 28 Sep 2025 09:09:14 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701127",
+                "link": "https://www.aa.com.tr/tr/spor/trabzonspor-fatih-karagumruku-maglup-etti/3701127",
+                "title": "Trabzonspor, Fatih Karagümrük'ü mağlup etti",
+                "description": "Trendyol Süper Lig'in 7. haftasında Trabzonspor, deplasmanda Mısırlı.com Fatih Karagümrük'ü 4-3 yendi.",
+                "pubDate": "Sat, 27 Sep 2025 21:03:14 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701012",
+                "link": "https://www.aa.com.tr/tr/spor/gaziantep-fk-ile-samsunspor-berabere-kaldi/3701012",
+                "title": "Gaziantep FK ile Samsunspor berabere kaldı",
+                "description": "Trendyol Süper Lig'in 7. haftasında Gaziantep FK ile Samsunspor 2-2 berabere kaldı.",
+                "pubDate": "Sat, 27 Sep 2025 18:15:47 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3700999",
+                "link": "https://www.aa.com.tr/tr/spor/eyupspor-ile-goztepe-berabere-kaldi/3700999",
+                "title": "Eyüpspor ile Göztepe berabere kaldı",
+                "description": "Trendyol Süper Lig'in 7. haftasında ikas Eyüpspor ile Göztepe 0-0 berabere kaldı.",
+                "pubDate": "Sat, 27 Sep 2025 17:56:17 +0300",
+                "image": ""
+            }
+        ]
+    },
+    "dunya": {
+        "channel_info": {
+            "title": "Anadolu Ajansı Güncel Haberler",
+            "link": "https://www.aa.com.tr/",
+            "description": "Türkiye'den ve Dünya'dan Güncel Haberler",
+            "language": "tr",
+            "image_url": "https://cdnassets.aa.com.tr/assets/images/aalogomin.png"
+        },
+        "items": [
+            {
+                "guid": "3702097",
+                "link": "https://www.aa.com.tr/tr/dunya/sumud-filosunda-su-almaya-baslayan-teknenin-yolculari-turkiye-tarafindan-tahliye-edildi/3702097",
+                "title": "Sumud Filosu'nda su almaya başlayan teknenin yolcuları Türkiye tarafından tahliye edildi",
+                "description": "Gazze'ye insani yardım ulaştırmak amacıyla Akdeniz'e açılan Küresel Sumud Filosu’ndaki \"Johnny M\" adlı teknenin su alarak arızalanıp yardım çağrısında bulunması üzerine yolcuları, Türkiye'nin koordinasyonuyla tahliye edildi.",
+                "pubDate": "Mon, 29 Sep 2025 13:14:11 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701961",
+                "link": "https://www.aa.com.tr/tr/dunya/cekya-disisleri-bakani-lipavsky-ankara-prag-iliskilerini-aaya-degerlendirdi/3701961",
+                "title": "Çekya Dışişleri Bakanı Lipavsky, Ankara-Prag ilişkilerini AA'ya değerlendirdi",
+                "description": "Çekya Dışişleri Bakanı Jan Lipavsky, iki ülke arasındaki ​​​​​​​\"dostane\" ilişkilere dikkati çekerek Türkiye'nin AB adaylığını desteklediklerini bildirdi.",
+                "pubDate": "Mon, 29 Sep 2025 11:26:40 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701921",
+                "link": "https://www.aa.com.tr/tr/dunya/kuresel-sumud-filosu-5-6-gun-icerisinde-gazzeye-ulasmayi-planliyor/3701921",
+                "title": "Küresel Sumud Filosu, 5-6 gün içerisinde Gazze'ye ulaşmayı planlıyor",
+                "description": "Küresel Sumud Filosu Türkiye Delegasyonu Koordinatörü Hüseyin Durmaz, Küresel Sumud Filosu'nun 5-6 gün içinde Gazze'ye ulaşmasının planlandığını belirterek, \"Filomuzda azalma veya kararlılıkta bir değişme yok.\" dedi.",
+                "pubDate": "Mon, 29 Sep 2025 11:02:09 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701910",
+                "link": "https://www.aa.com.tr/tr/dunya/vietnamda-etkili-olan-bualoi-tayfunu-nedeniyle-12-kisi-hayatini-kaybetti/3701910",
+                "title": "Vietnam'da etkili olan Bualoi Tayfunu nedeniyle 12 kişi hayatını kaybetti",
+                "description": "Vietnam'ı etkisi altına alan Bualoi Tayfunu'nun beraberinde getirdiği şiddetli yağış ve rüzgarlar nedeniyle 12 kişi hayatını kaybetti, 30 bine yakın kişi tahliye edildi.",
+                "pubDate": "Mon, 29 Sep 2025 10:54:27 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701905",
+                "link": "https://www.aa.com.tr/tr/dunya/kuresel-sumud-filosunun-gazzeye-3-4-gun-icinde-ulasmasi-planlaniyor/3701905",
+                "title": "Küresel Sumud Filosu'nun Gazze'ye 3-4 gün içinde ulaşması planlanıyor",
+                "description": "İsrail'in soykırım yaptığı Gazze Şeridi'ne insani yardım girişini engelleyen ablukasını kırmak ve bölgeye insani yardım ulaştırmak için yola çıkan Küresel Sumud Filosu'nun Gazze'ye 3-4 günlük yolunun kaldığı açıklandı.",
+                "pubDate": "Mon, 29 Sep 2025 10:48:18 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701849",
+                "link": "https://www.aa.com.tr/tr/dunya/trump-orta-doguda-baris-icin-gercekten-iyi-bir-sans-oldugunu-belirtti/3701849",
+                "title": "Trump, \"Orta Doğu'da barış için gerçekten iyi bir şans olduğunu\" belirtti",
+                "description": "ABD Başkanı Donald Trump, İsrail'in yoğun saldırılarının devam ettiği Gazze Şeridi'ni işaret ederek, \"Orta Doğu'da barış için gerçekten iyi bir şans olduğunu\" söyledi.",
+                "pubDate": "Mon, 29 Sep 2025 09:45:23 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701842",
+                "link": "https://www.aa.com.tr/tr/dunya/israilin-gazzeye-saldirilarinda-can-kaybi-son-24-saatte-50-artarak-66-bin-55e-yukseldi/3701842",
+                "title": "İsrail'in Gazze'ye saldırılarında can kaybı son 24 saatte 50 artarak 66 bin 55'e yükseldi",
+                "description": "İsrail ordusunun 7 Ekim 2023'ten bu yana Gazze Şeridi'ne düzenlediği saldırılarda yaşamını yitirenlerin sayısı son 24 saatte 50 artarak, 66 bin 55'e çıktı.",
+                "pubDate": "Mon, 29 Sep 2025 09:35:20 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701836",
+                "link": "https://www.aa.com.tr/tr/dunya/abdde-oregon-eyaletinden-asker-konuslandirilmasini-durdurmak-icin-trump-yonetimine-karsi-dava/3701836",
+                "title": "ABD'de Oregon eyaletinden asker konuşlandırılmasını durdurmak için Trump yönetimine karşı dava",
+                "description": "ABD'nin Oregon eyaleti, Başkan Donald Trump yönetiminin Portland kentine Ulusal Muhafız gönderme kararını engellemek için dava açtı.",
+                "pubDate": "Mon, 29 Sep 2025 09:25:39 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701809",
+                "link": "https://www.aa.com.tr/tr/dunya/moldovadaki-secimlerde-3-parti-ve-2-blok-parlamentoya-girdi/3701809",
+                "title": "Moldova'daki seçimlerde 3 parti ve 2 blok parlamentoya girdi",
+                "description": "Moldova'da yapılan milletvekili seçiminin kesin olmayan sonuçlarına göre Cumhurbaşkanı Maya Sandu'nun partisi dahil 3 parti ile 2 blok parlamentoya girdi.",
+                "pubDate": "Mon, 29 Sep 2025 08:02:15 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701796",
+                "link": "https://www.aa.com.tr/tr/dunya/israil-basinina-gore-ordu-kuresel-sumud-filosu-na-mudahale-icin-hazirlik-yapiyor/3701796",
+                "title": "İsrail basınına göre ordu Küresel Sumud Filosu’na müdahale için hazırlık yapıyor",
+                "description": "İsrail devlet televizyonu KAN, İsrail ordusunun, Gazze Şeridi'ne insani yardım götürmek için yola çıkan ve Akdeniz'deki seyrini sürdüren Küresel Sumud Filosu'na müdahale için hazırlandığını öne sürdü.",
+                "pubDate": "Mon, 29 Sep 2025 00:48:02 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701775",
+                "link": "https://www.aa.com.tr/tr/dunya/kktc-cumhurbaskani-tatar-federasyon-defterinin-bizim-icin-kapandigini-bmye-ilettik/3701775",
+                "title": "KKTC Cumhurbaşkanı Tatar: Federasyon defterinin bizim için kapandığını BM'ye ilettik",
+                "description": "Kuzey Kıbrıs Türk Cumhuriyeti (KKTC) Cumhurbaşkanı Ersin Tatar, bundan sonra Kıbrıs konusunda 2 devletli çözüm modeli üzerinden devam edeceklerini belirterek, \"Federasyon defterinin kapandığını Birleşmiş Milletlere (BM) ilettik.\" ifadesini kullandı.",
+                "pubDate": "Sun, 28 Sep 2025 23:54:22 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701747",
+                "link": "https://www.aa.com.tr/tr/dunya/trumpin-gazze-baris-planinin-filistin-devletine-giden-yolu-acacak-maddeler-icerdigi-one-suruldu/3701747",
+                "title": "Trump'ın Gazze barış planının Filistin Devleti'ne giden yolu açacak maddeler içerdiği öne sürüldü",
+                "description": "ABD Başkanı Donald Trump yönetiminin Gazze için hazırladığı barış planının, Filistin Devleti'ne giden yolu açacak maddeler içerdiği iddia edildi.",
+                "pubDate": "Sun, 28 Sep 2025 22:12:56 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701734",
+                "link": "https://www.aa.com.tr/tr/dunya/abdnin-michigan-eyaletinde-kilisede-duzenlenen-silahli-saldirida-4-kisi-oldu-8-kisi-yaralandi/3701734",
+                "title": "ABD'nin Michigan eyaletinde kilisede düzenlenen silahlı saldırıda 4 kişi öldü, 8 kişi yaralandı",
+                "description": "ABD'nin Michigan eyaletindeki bir kilisede pazar ayini sırasında düzenlenen silahlı saldırıda ilk belirlemelere göre 4 kişi hayatını kaybetti, 8 kişi yaralandı.",
+                "pubDate": "Sun, 28 Sep 2025 21:16:34 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701676",
+                "link": "https://www.aa.com.tr/tr/dunya/kremlin-putin-trump-ile-moskovada-gorusmeye-hazir/3701676",
+                "title": "Kremlin: Putin, Trump ile Moskova'da görüşmeye hazır",
+                "description": "Kremlin Sözcüsü Dmitriy Peskov, Rusya Devlet Başkanı Vladimir Putin'in, ABD Başkanı Donald Trump ile başkent Moskova'da görüşmeye hazır olduğunu bildirdi.",
+                "pubDate": "Sun, 28 Sep 2025 19:20:55 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701653",
+                "link": "https://www.aa.com.tr/tr/dunya/abdde-israil-basbakani-netanyahu-ile-gorusen-fenomenler-sosyal-medyada-gundem-oldu/3701653",
+                "title": "ABD'de İsrail Başbakanı Netanyahu ile görüşen fenomenler sosyal medyada gündem oldu",
+                "description": "Birleşmiş Milletler (BM) Genel Kurulu için ABD'ye giden İsrail Başbakanı Binyamin Netanyahu ile bir araya gelen İsrail destekçisi sosyal medya fenomenleri tartışma konusu oldu.",
+                "pubDate": "Sun, 28 Sep 2025 18:48:52 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701592",
+                "link": "https://www.aa.com.tr/tr/dunya/trump-orta-doguda-harika-gelismeler-olabilecegi-beklentisini-paylasti/3701592",
+                "title": "Trump, Orta Doğu'da \"harika\" gelişmeler olabileceği beklentisini paylaştı",
+                "description": "ABD Başkanı Donald Trump, İsrail'in işgal girişiminin ve yoğun saldırılarının devam ettiği Gazze Şeridi'nin de yer aldığı Orta Doğu bölgesinde, \"harika\" gelişmeler olabileceğine dair paylaşımda bulundu.",
+                "pubDate": "Sun, 28 Sep 2025 17:13:22 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701516",
+                "link": "https://www.aa.com.tr/tr/dunya/israil-ordusu-suriyenin-kuneytra-iline-baskin-duzenledi/3701516",
+                "title": "İsrail ordusu Suriye'nin Kuneytra iline baskın düzenledi",
+                "description": "İsrail ordusunun, Suriye'nin güneyindeki Kuneytra iline bağlı Sayda köyüne baskın düzenlediği ve yardım dağıtma bahanesiyle köy halkı ile zorla anket yapmaya çalıştığı bildirildi.",
+                "pubDate": "Sun, 28 Sep 2025 15:03:03 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701439",
+                "link": "https://www.aa.com.tr/tr/dunya/halkin-tepkisinden-cekinen-arjantin-netanyahunun-ulkeyi-ziyaret-talebini-geri-cevirdi/3701439",
+                "title": "Halkın tepkisinden çekinen Arjantin, Netanyahu'nun ülkeyi ziyaret talebini geri çevirdi",
+                "description": "Arjantin Devlet Başkanı Javier Milei, İsrail ile yakın ilişkilere sahip olmasına rağmen halkın tepkisinden çekinerek, Başbakan Binyamin Netanyahu'nun ülkeye yapmayı planladığı ziyareti geri çevirdiği belirtildi.",
+                "pubDate": "Sun, 28 Sep 2025 13:25:02 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701408",
+                "link": "https://www.aa.com.tr/tr/dunya/irana-bm-yaptirimlari-yeniden-devreye-girdi-/3701408",
+                "title": "İran'a BM yaptırımları yeniden devreye girdi",
+                "description": "İngiltere, Fransa ve Almanya'nın işlettiği snapback mekanizması kapsamında 30 günlük sürecin ardından 2015'teki nükleer anlaşma kapsamında kaldırılan İran’a yönelik BM yaptırımları, yeniden yürürlükte.",
+                "pubDate": "Sun, 28 Sep 2025 12:46:37 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701380",
+                "link": "https://www.aa.com.tr/tr/dunya/vietnamda-yaklasan-bualoi-tayfunu-nedeniyle-binlerce-kisi-tahliye-hazirliklari-yapiyor/3701380",
+                "title": "Vietnam'da yaklaşan Bualoi Tayfunu nedeniyle binlerce kişi tahliye hazırlıkları yapıyor",
+                "description": "Vietnam'da yaklaşan Bualoi Tayfunu nedeniyle merkez ve kuzey bölgelerindeki binlerce kişi tahliye edilmeye hazırlanıyor.",
+                "pubDate": "Sun, 28 Sep 2025 12:06:30 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701362",
+                "link": "https://www.aa.com.tr/tr/dunya/filipinlerde-muson-yagmurlari-ve-tayfunlarda-hayatini-kaybedenlerin-sayisi-26ya-cikti/3701362",
+                "title": "Filipinler'de muson yağmurları ve tayfunlarda hayatını kaybedenlerin sayısı 26'ya çıktı",
+                "description": "Filipinler'de muson yağmurları ve tayfunların yol açtığı sel ve heyelanlarda yaşamını yitirenlerin sayısının 26'ya yükseldiği, yaklaşık 2,8 milyon kişinin afetlerden etkilendiği bildirildi.",
+                "pubDate": "Sun, 28 Sep 2025 11:41:36 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701310",
+                "link": "https://www.aa.com.tr/tr/dunya/abdnin-arizona-eyaletinde-siddetli-yagislarin-yol-actigi-sellerde-4-kisi-oldu/3701310",
+                "title": "ABD'nin Arizona eyaletinde şiddetli yağışların yol açtığı sellerde 4 kişi öldü",
+                "description": "ABD'nin Arizona eyaletinde şiddetli yağışların neden olduğu sellerde ilk belirlemelere göre 4 kişinin hayatını kaybettiği bildirildi.",
+                "pubDate": "Sun, 28 Sep 2025 10:53:16 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701278",
+                "link": "https://www.aa.com.tr/tr/dunya/israil-in-gazze-ye-son-saldirilarinda-en-az-30-filistinli-yasamini-yitirdi/3701278",
+                "title": "İsrail’in Gazze’ye son saldırılarında en az 30 Filistinli yaşamını yitirdi",
+                "description": "İsrail ordusunun Gazze Şeridi’nin farklı bölgelerine düzenlediği saldırılarda aralarında kadın ve çocukların da bulunduğu en az 30 Filistinli hayatını kaybetti, çok sayıda kişi yaralandı.",
+                "pubDate": "Sun, 28 Sep 2025 09:43:27 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701251",
+                "link": "https://www.aa.com.tr/tr/dunya/kktc-cumhurbaskani-tatar-guney-kibrisin-silahlandirilmasinin-tedirginlige-neden-oldugunu-belirtti/3701251",
+                "title": "KKTC Cumhurbaşkanı Tatar, Güney Kıbrıs'ın silahlandırılmasının tedirginliğe neden olduğunu belirtti",
+                "description": "Kuzey Kıbrıs Türk Cumhuriyeti (KKTC) Cumhurbaşkanı Ersin Tatar, İsrail ile yapılan bazı anlaşmalar kapsamında Güney Kıbrıs’ın silahlandırılmasının adada gerilime ve tedirginliğe neden olduğunu söyledi.",
+                "pubDate": "Sun, 28 Sep 2025 01:54:26 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701214",
+                "link": "https://www.aa.com.tr/tr/dunya/restorasyonu-tamamlanan-halep-kalesi-ziyarete-acildi/3701214",
+                "title": "Restorasyonu tamamlanan Halep Kalesi ziyarete açıldı",
+                "description": "Suriye'nin önemli tarihi yapılarından biri olan Halep Kalesi, kapsamlı restorasyon çalışmalarının tamamlanmasının ardından düzenlenen törenle yeniden ziyarete açıldı.",
+                "pubDate": "Sat, 27 Sep 2025 23:31:59 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701207",
+                "link": "https://www.aa.com.tr/tr/dunya/misir-disisleri-bakani-abdulati-filistinlilerin-goc-ettirilmesine-yonelik-senaryolari-reddediyoruz/3701207",
+                "title": "Mısır Dışişleri Bakanı Abdulati: Filistinlilerin göç ettirilmesine yönelik senaryoları reddediyoruz",
+                "description": "Mısır Dışişleri Bakanı Bekr Abdulati, ülkesinin, Filistin halkının yerinden edilmesine yönelik herhangi bir senaryoyu, etnik temizlik suçu teşkil etmesi nedeniyle reddettiğini söyledi.",
+                "pubDate": "Sat, 27 Sep 2025 23:23:01 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701200",
+                "link": "https://www.aa.com.tr/tr/dunya/cenevrede-binlerce-kisi-israile-yaptirim-cagrisiyla-yurudu/3701200",
+                "title": "Cenevre'de binlerce kişi \"İsrail'e yaptırım\" çağrısıyla yürüdü",
+                "description": "İsviçre'nin Cenevre kentinde binlerce kişi, Gazze'de gerçekleştirdiği soykırım nedeniyle İsrail'e yaptırım uygulanması talebiyle yürüyüş düzenledi.",
+                "pubDate": "Sat, 27 Sep 2025 23:16:25 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701183",
+                "link": "https://www.aa.com.tr/tr/dunya/gazze-seridindeki-cadirlarin-yuzde-93u-barinmaya-uygun-degil/3701183",
+                "title": "Gazze Şeridi'ndeki çadırların yüzde 93'ü barınmaya uygun değil",
+                "description": "Gazze Şeridi'nde zorla yerinden edilen Filistinlilerin kaldığı çadırların yüzde 93'ünün çöktüğü, kullanılamaz hale geldiği ve artık barınmaya uygun olmadığı belirtildi.",
+                "pubDate": "Sat, 27 Sep 2025 23:00:33 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701147",
+                "link": "https://www.aa.com.tr/tr/dunya/israil-basini-witkoffun-21-maddelik-gazzede-ateskes-teklifini-paylasti/3701147",
+                "title": "İsrail basını \"Witkoff'un 21 maddelik Gazze'de ateşkes teklifi\"ni paylaştı",
+                "description": "İsrail basını, \"ABD Başkanı Donald Trump'ın Orta Doğu Özel Temsilcisi Steve Witkoff'un Gazze'de ateşkes anlaşması için sunduğu 21 maddelik yeni teklife\" ilişkin ayrıntıları duyurdu.",
+                "pubDate": "Sat, 27 Sep 2025 21:42:37 +0300",
+                "image": ""
+            },
+            {
+                "guid": "3701121",
+                "link": "https://www.aa.com.tr/tr/dunya/cin-iran-nukleer-sorunundaki-cozumsuzluk-orta-doguda-yeni-bir-krizi-tetikleyebilir/3701121",
+                "title": "Çin: İran nükleer sorunundaki çözümsüzlük Orta Doğu'da yeni bir krizi tetikleyebilir",
+                "description": "Çin, İran'ın nükleer sorununun çözümsüzlüğe girmesinin, Orta Doğu'da yeni bir güvenlik krizini tetikleyebileceği uyarısında bulundu.",
+                "pubDate": "Sat, 27 Sep 2025 20:53:46 +0300",
+                "image": ""
+            }
+        ]
+    }
+}
