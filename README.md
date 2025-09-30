@@ -6,7 +6,7 @@ Bu repo, **Project_AA** (Python veri & TTS hattı) ile **axa** (statik site) kod
 hackathon_repo/
 ├─ apps/site/                               # Statik site (Sümeyye - güncel)
 ├─ services/data_pipeline/aa_ses/           # Veri & TTS (Aslı)
-├─ services/api/                            # XP/User/Leaderboard & Articles API (Sen)
+├─ services/api/                            # XP/User/Leaderboard & Articles API (Özgün)
 ├─ data/
 │  ├─ raw/
 │  │  └─ haber_verileri_ham_hepsi.json
