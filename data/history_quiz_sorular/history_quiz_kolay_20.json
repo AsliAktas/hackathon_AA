@@ -1,0 +1,392 @@
+[
+  {
+    "question_id": "kolay-001",
+    "question_text": "Türkiye'nin ilk kadın pilotu ve dünyanın ilk kadın savaş pilotu kimdir?",
+    "options": [
+      { "text": "Sabiha Gökçen", "is_correct": true },
+      { "text": "Leman Bozkurt Altınçekiç", "is_correct": false },
+      { "text": "Halide Edib Adıvar", "is_correct": false },
+      { "text": "Afife Jale", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/kultur-sanat/turkiyenin-ilk-kadin-pilotu-sabiha-gokcen/1426405",
+    "original_news_url": "https://www.aa.com.tr/tr/kultur-sanat/turkiyenin-ilk-kadin-pilotu-sabiha-gokcen/1426405"
+  },
+  {
+    "question_id": "kolay-002",
+    "question_text": "Türkiye, Kuzey Atlantik Antlaşması Örgütü'ne (NATO) hangi yıl üye olmuştur?",
+    "options": [
+      { "text": "1945", "is_correct": false },
+      { "text": "1952", "is_correct": true },
+      { "text": "1960", "is_correct": false },
+      { "text": "1987", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/turkiyenin-natoya-uyelik-sureci-ve-ittifaka-katkilari/2504733",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/turkiyenin-natoya-uyelik-sureci-ve-ittifaka-katkilari/2504733"
+  },
+  {
+    "question_id": "kolay-003",
+    "question_text": "Edebiyat alanında Nobel Ödülü kazanan ilk Türk yazar kimdir?",
+    "options": [
+      { "text": "Yaşar Kemal", "is_correct": false },
+      { "text": "Aziz Nesin", "is_correct": false },
+      { "text": "Orhan Pamuk", "is_correct": true },
+      { "text": "Elif Şafak", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/kultur-sanat/nobel-edebiyat-odulunu-kazanan-ilk-turk-orhan-pamuk/1610424",
+    "original_news_url": "https://www.aa.com.tr/tr/kultur-sanat/nobel-edebiyat-odulunu-kazanan-ilk-turk-orhan-pamuk/1610424"
+  },
+  {
+    "question_id": "kolay-004",
+    "question_text": "İstanbul'un Fethi hangi tarihte gerçekleşmiştir?",
+    "options": [
+      { "text": "26 Ağustos 1071", "is_correct": false },
+      { "text": "30 Ağustos 1922", "is_correct": false },
+      { "text": "18 Mart 1915", "is_correct": false },
+      { "text": "29 Mayıs 1453", "is_correct": true }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/turkiye/istanbulun-fethinin-571-yil-donumu-kutlaniyor/3233890",
+    "original_news_url": "https://www.aa.com.tr/tr/turkiye/istanbulun-fethinin-571-yil-donumu-kutlaniyor/3233890"
+  },
+  {
+    "question_id": "kolay-005",
+    "question_text": "Türkiye'de Latin harflerinin kabul edildiği Harf Devrimi hangi yıl yapılmıştır?",
+    "options": [
+      { "text": "1923", "is_correct": false },
+      { "text": "1928", "is_correct": true },
+      { "text": "1934", "is_correct": false },
+      { "text": "1938", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/turkiye/harf-devriminin-95-yili/3040714",
+    "original_news_url": "https://www.aa.com.tr/tr/turkiye/harf-devriminin-95-yili/3040714"
+  },
+  {
+    "question_id": "kolay-006",
+    "question_text": "Mehmet Akif Ersoy'un yazdığı İstiklal Marşı'nın günümüzde kullanılan bestesi kime aittir?",
+    "options": [
+      { "text": "Ali Rıfat Çağatay", "is_correct": false },
+      { "text": "Cemal Reşit Rey", "is_correct": false },
+      { "text": "Osman Zeki Üngör", "is_correct": true },
+      { "text": "Adnan Saygun", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/kultur/istiklal-marsinin-kabulunun-103-yili/3160451",
+    "original_news_url": "https://www.aa.com.tr/tr/kultur/istiklal-marsinin-kabulunun-103-yili/3160451"
+  },
+  {
+    "question_id": "kolay-007",
+    "question_text": "Osmanlı İmparatorluğu'nun ilk başkenti hangi şehirdir?",
+    "options": [
+      { "text": "İstanbul", "is_correct": false },
+      { "text": "Edirne", "is_correct": false },
+      { "text": "Söğüt", "is_correct": false },
+      { "text": "Bursa", "is_correct": true }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/kultur-sanat/osmanlinin-ilk-baskenti-bursa-fethinin-695inci-yilini-kutluyor/2200723",
+    "original_news_url": "https://www.aa.com.tr/tr/kultur-sanat/osmanlinin-ilk-baskenti-bursa-fethinin-695inci-yilini-kutluyor/2200723"
+  },
+  {
+    "question_id": "kolay-008",
+    "question_text": "Türkiye'de ilk genel seçimlerle çok partili siyasi hayata hangi yıl geçilmiştir?",
+    "options": [
+      { "text": "1923", "is_correct": false },
+      { "text": "1946", "is_correct": true },
+      { "text": "1950", "is_correct": false },
+      { "text": "1930", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/politika/turkiye-sandik-basina-gidiyor/1429285",
+    "original_news_url": "https://www.aa.com.tr/tr/politika/turkiye-sandik-basina-gidiyor/1429285"
+  },
+  {
+    "question_id": "kolay-009",
+    "question_text": "Avrupa ve Asya kıtalarını denizin altından kesintisiz demiryolu ile birleştiren projenin adı nedir?",
+    "options": [
+      { "text": "Avrasya Tüneli", "is_correct": false },
+      { "text": "Yavuz Sultan Selim Köprüsü", "is_correct": false },
+      { "text": "Marmaray", "is_correct": true },
+      { "text": "Osmangazi Köprüsü", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/marmaray-10-yilda-1-milyardan-fazla-yolcu-tasidi/3037785",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/marmaray-10-yilda-1-milyardan-fazla-yolcu-tasidi/3037785"
+  },
+  {
+    "question_id": "kolay-010",
+    "question_text": "Her yıl 18 Mart'ta anılan ve 'Çanakkale Geçilmez' sözüyle özdeşleşen zafer hangisidir?",
+    "options": [
+      { "text": "Büyük Taarruz", "is_correct": false },
+      { "text": "Çanakkale Deniz Zaferi", "is_correct": true },
+      { "text": "Sakarya Meydan Muharebesi", "is_correct": false },
+      { "text": "Malazgirt Meydan Muharebesi", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/18-mart-sehitleri-anma-gunu-ve-canakkale-deniz-zaferinin-109-yil-donumu/3166889",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/18-mart-sehitleri-anma-gunu-ve-canakkale-deniz-zaferinin-109-yil-donumu/3166889"
+  },
+  {
+    "question_id": "kolay-011",
+    "question_text": "Türkiye Cumhuriyeti'nin ilk Başbakanı kimdir?",
+    "options": [
+      { "text": "Mustafa Kemal Atatürk", "is_correct": false },
+      { "text": "Celal Bayar", "is_correct": false },
+      { "text": "Fevzi Çakmak", "is_correct": false },
+      { "text": "İsmet İnönü", "is_correct": true }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/politika/turk-siyasi-hayatinin-onemli-ismi-ismet-inonu/1683935",
+    "original_news_url": "https://www.aa.com.tr/tr/politika/turk-siyasi-hayatinin-onemli-ismi-ismet-inonu/1683935"
+  },
+  {
+    "question_id": "kolay-012",
+    "question_text": "İstanbul'da Asya ve Avrupa kıtalarını birbirine bağlayan ilk asma köprü olan Boğaziçi Köprüsü (15 Temmuz Şehitler Köprüsü) hangi yıl hizmete açılmıştır?",
+    "options": [
+      { "text": "1973", "is_correct": true },
+      { "text": "1988", "is_correct": false },
+      { "text": "2016", "is_correct": false },
+      { "text": "1965", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/bogazin-incisi-15-temmuz-sehitler-koprusu-49-yasinda/2725176",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/bogazin-incisi-15-temmuz-sehitler-koprusu-49-yasinda/2725176"
+  },
+  {
+    "question_id": "kolay-013",
+    "question_text": "Türkiye Cumhuriyeti'nin kurucusu Mustafa Kemal Atatürk'ün anıt mezarı olan Anıtkabir'in inşası hangi yıl tamamlanmıştır?",
+    "options": [
+      { "text": "1938", "is_correct": false },
+      { "text": "1944", "is_correct": false },
+      { "text": "1953", "is_correct": true },
+      { "text": "1960", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/anitkabirin-insasina-69-yil-once-bugun-baslandi/1247073",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/anitkabirin-insasina-69-yil-once-bugun-baslandi/1247073"
+  },
+  {
+    "question_id": "kolay-014",
+    "question_text": "Türkiye'ye boğazlar üzerinde tam kontrol ve egemenlik hakkı veren Montrö Boğazlar Sözleşmesi hangi tarihte imzalanmıştır?",
+    "options": [
+      { "text": "1923", "is_correct": false },
+      { "text": "1936", "is_correct": true },
+      { "text": "1919", "is_correct": false },
+      { "text": "1945", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/turkiyenin-bogazlardaki-egemenligini-percinleyen-montro-85-yasinda/2309146",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/turkiyenin-bogazlardaki-egemenligini-percinleyen-montro-85-yasinda/2309146"
+  },
+  {
+    "question_id": "kolay-015",
+    "question_text": "Laikliğe geçişin en önemli adımlarından biri olan ve kadınlara sosyal ve ekonomik hayatta erkeklerle eşit haklar tanıyan Türk Medeni Kanunu hangi yıl kabul edilmiştir?",
+    "options": [
+      { "text": "1924", "is_correct": false },
+      { "text": "1934", "is_correct": false },
+      { "text": "1926", "is_correct": true },
+      { "text": "1930", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/turk-medeni-kanununun-kabulunun-uzerinden-95-yil-gecti/2146955",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/turk-medeni-kanununun-kabulunun-uzerinden-95-yil-gecti/2146955"
+  },
+  {
+    "question_id": "kolay-016",
+    "question_text": "'Filenin Sultanları' olarak bilinen Türkiye Kadın Milli Voleybol Takımı, 2023 yılında hangi turnuvada şampiyon olmuştur?",
+    "options": [
+      { "text": "Dünya Şampiyonası", "is_correct": false },
+      { "text": "Olimpiyat Oyunları", "is_correct": false },
+      { "text": "Milletler Ligi", "is_correct": false },
+      { "text": "Avrupa Şampiyonası", "is_correct": true }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/spor/a-milli-kadin-voleybol-takimi-2023-cev-avrupa-sampiyonasinda-altin-madalya-kazandi/2982823",
+    "original_news_url": "https://www.aa.com.tr/tr/spor/a-milli-kadin-voleybol-takimi-2023-cev-avrupa-sampiyonasinda-altin-madalya-kazandi/2982823"
+  },
+  {
+    "question_id": "kolay-017",
+    "question_text": "Cumhuriyet tarihinin en büyük depremlerinden biri olan ve yaklaşık 33 bin kişinin hayatını kaybettiği Büyük Erzincan Depremi hangi yıl meydana gelmiştir?",
+    "options": [
+      { "text": "1999", "is_correct": false },
+      { "text": "1939", "is_correct": true },
+      { "text": "1992", "is_correct": false },
+      { "text": "1976", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/hafizalardan-silinmeyen-buyuk-erzincan-depreminin-uzerinden-82-yil-gecti/2457855",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/hafizalardan-silinmeyen-buyuk-erzincan-depreminin-uzerinden-82-yil-gecti/2457855"
+  },
+  {
+    "question_id": "kolay-018",
+    "question_text": "Türkiye'nin yerli otomobili olan Togg'un açılımı nedir?",
+    "options": [
+      { "text": "Türkiye Otomotiv ve Teknoloji Grubu", "is_correct": false },
+      { "text": "Türkiye'nin Otomobili Girişim Grubu", "is_correct": true },
+      { "text": "Türk Otomobil Geliştirme Grubu", "is_correct": false },
+      { "text": "Türkiye'nin Otomotiv Geliştirme Grubu", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/bilim-teknoloji/turkiyenin-otomobili-togg-banttan-indi/2724218",
+    "original_news_url": "https://www.aa.com.tr/tr/bilim-teknoloji/turkiyenin-otomobili-togg-banttan-indi/2724218"
+  },
+  {
+    "question_id": "kolay-019",
+    "question_text": "Türkiye'de kırsal kesimin kalkınması amacıyla kurulan ve dönemin en özgün eğitim projelerinden olan Köy Enstitüleri hangi yıl kurulmuştur?",
+    "options": [
+      { "text": "1935", "is_correct": false },
+      { "text": "1946", "is_correct": false },
+      { "text": "1940", "is_correct": true },
+      { "text": "1951", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/egitim/turkiye-icin-bir-donum-noktasi-olan-koy-enstituleri-81-yil-once-kuruldu/2211516",
+    "original_news_url": "https://www.aa.com.tr/tr/egitim/turkiye-icin-bir-donum-noktasi-olan-koy-enstituleri-81-yil-once-kuruldu/2211516"
+  },
+  {
+    "question_id": "kolay-020",
+    "question_text": "Türkiye'nin ilk yerli tasarım ve üretimi olan yüksek çözünürlüklü yer gözlem uydusunun adı nedir?",
+    "options": [
+      { "text": "TÜRKSAT 1B", "is_correct": false },
+      { "text": "GÖKTÜRK-2", "is_correct": true },
+      { "text": "RASAT", "is_correct": false },
+      { "text": "BİLSAT", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/bilim-teknoloji/turkiyenin-uzaydaki-gozu-gokturk-2-uydusu-10-yilda-dunya-cevresinde-52-bin-800-tur-atti/2766348",
+    "original_news_url": "https://www.aa.com.tr/tr/bilim-teknoloji/turkiyenin-uzaydaki-gozu-gokturk-2-uydusu-10-yilda-dunya-cevresinde-52-bin-800-tur-atti/2766348"
+  },
+  {
+    "question_id": "kolay-021",
+    "question_text": "Türkiye Cumhuriyeti'nin ilk kadın bakanı kimdir?",
+    "options": [
+      { "text": "Tansu Çiller", "is_correct": false },
+      { "text": "Meral Akşener", "is_correct": false },
+      { "text": "Türkan Akyol", "is_correct": true },
+      { "text": "İmren Aykut", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/turkiyenin-ilk-kadin-bakani-prof-dr-turkan-akyol-vefat-etti/901963",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/turkiyenin-ilk-kadin-bakani-prof-dr-turkan-akyol-vefat-etti/901963"
+  },
+  {
+    "question_id": "kolay-022",
+    "question_text": "Türkiye'nin garantörlük hakkını kullanarak Kıbrıs'a askeri müdahalede bulunduğu Kıbrıs Barış Harekatı hangi yıl yapılmıştır?",
+    "options": [
+      { "text": "1964", "is_correct": false },
+      { "text": "1974", "is_correct": true },
+      { "text": "1983", "is_correct": false },
+      { "text": "1960", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/turkiye/kibris-baris-harekatinin-uzerinden-49-yil-gecti/2949757",
+    "original_news_url": "https://www.aa.com.tr/tr/turkiye/kibris-baris-harekatinin-uzerinden-49-yil-gecti/2949757"
+  },
+  {
+    "question_id": "kolay-023",
+    "question_text": "Türkiye'de halk oylamasıyla 'Asrın Lideri' seçilen devlet adamı kimdir?",
+    "options": [
+      { "text": "İsmet İnönü", "is_correct": false },
+      { "text": "Turgut Özal", "is_correct": false },
+      { "text": "Mustafa Kemal Atatürk", "is_correct": true },
+      { "text": "Adnan Menderes", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/turkiye/ataturkun-ebediyete-intikalinin-85nci-yili/3048995",
+    "original_news_url": "https://www.aa.com.tr/tr/turkiye/ataturkun-ebediyete-intikalinin-85nci-yili/3048995"
+  },
+  {
+    "question_id": "kolay-024",
+    "question_text": "Cumhuriyet tarihinin en büyük projesi olarak nitelendirilen İstanbul Havalimanı'nın resmi açılışı hangi yıl yapılmıştır?",
+    "options": [
+      { "text": "2016", "is_correct": false },
+      { "text": "2018", "is_correct": true },
+      { "text": "2020", "is_correct": false },
+      { "text": "2015", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/turkiye/istanbul-havalimani-cumhurbaskani-erdoganin-katildigi-torenle-acildi/1297121",
+    "original_news_url": "https://www.aa.com.tr/tr/turkiye/istanbul-havalimani-cumhurbaskani-erdoganin-katildigi-torenle-acildi/1297121"
+  },
+  {
+    "question_id": "kolay-025",
+    "question_text": "Türk lirasından altı sıfır atılarak 'Yeni Türk Lirası'nın (YTL) tedavüle girdiği ekonomik reform hangi yıl gerçekleşmiştir?",
+    "options": [
+      { "text": "2001", "is_correct": false },
+      { "text": "1999", "is_correct": false },
+      { "text": "2008", "is_correct": false },
+      { "text": "2005", "is_correct": true }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/ekonomi/turk-lirasindan-6-sifir-atilmasinin-uzerinden-19-yil-gecti/3123891",
+    "original_news_url": "https://www.aa.com.tr/tr/ekonomi/turk-lirasindan-6-sifir-atilmasinin-uzerinden-19-yil-gecti/3123891"
+  },
+  {
+    "question_id": "kolay-026",
+    "question_text": "Türkiye'ye Eurovision Şarkı Yarışması'nda ilk ve tek birinciliğini getiren sanatçı kimdir?",
+    "options": [
+      { "text": "Sertab Erener", "is_correct": true },
+      { "text": "Hadise", "is_correct": false },
+      { "text": "maNga", "is_correct": false },
+      { "text": "Athena", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/kultur/turkiyenin-eurovision-macerasi-21-yil-once-gelen-birincilikle-zirveye-ulasti/2896894",
+    "original_news_url": "https://www.aa.com.tr/tr/kultur/turkiyenin-eurovision-macerasi-21-yil-once-gelen-birincilikle-zirveye-ulasti/2896894"
+  },
+  {
+    "question_id": "kolay-027",
+    "question_text": "Modern ve laik giyimin benimsenmesi amacıyla çıkarılan Şapka Kanunu hangi yıl kabul edilmiştir?",
+    "options": [
+      { "text": "1923", "is_correct": false },
+      { "text": "1928", "is_correct": false },
+      { "text": "1925", "is_correct": true },
+      { "text": "1934", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/turkiye/sapka-devriminin-98-yili/3064436",
+    "original_news_url": "https://www.aa.com.tr/tr/turkiye/sapka-devriminin-98-yili/3064436"
+  },
+  {
+    "question_id": "kolay-028",
+    "question_text": "Türkiye Cumhuriyeti'nin ilk genel nüfus sayımı hangi yıl yapılmıştır?",
+    "options": [
+      { "text": "1923", "is_correct": false },
+      { "text": "1927", "is_correct": true },
+      { "text": "1930", "is_correct": false },
+      { "text": "1935", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/bilim-teknoloji/turkiyenin-nufusu-85-milyon-372-bin-377-kisi-oldu/3128913",
+    "original_news_url": "https://www.aa.com.tr/tr/bilim-teknoloji/turkiyenin-nufusu-85-milyon-372-bin-377-kisi-oldu/3128913"
+  },
+  {
+    "question_id": "kolay-029",
+    "question_text": "Türkiye'nin tek kamu yayıncısı olan Türkiye Radyo Televizyon Kurumu (TRT) hangi yıl kurulmuştur?",
+    "options": [
+      { "text": "1950", "is_correct": false },
+      { "text": "1971", "is_correct": false },
+      { "text": "1964", "is_correct": true },
+      { "text": "1980", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/gundem/turkiyenin-sesi-ve-ekrani-trt-59-yasinda/2885994",
+    "original_news_url": "https://www.aa.com.tr/tr/gundem/turkiyenin-sesi-ve-ekrani-trt-59-yasinda/2885994"
+  },
+  {
+    "question_id": "kolay-030",
+    "question_text": "Türkiye'de tasarlanıp üretilen ilk yer gözlem uydusu olan RASAT, hangi yıl uzaya fırlatılmıştır?",
+    "options": [
+      { "text": "2008", "is_correct": false },
+      { "text": "2011", "is_correct": true },
+      { "text": "2012", "is_correct": false },
+      { "text": "2015", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/bilim-teknoloji/ilk-milli-gozlem-uydusu-rasat-11-yildir-turkiyenin-uzaydaki-gozu-oldu/2662998",
+    "original_news_url": "https://www.aa.com.tr/tr/bilim-teknoloji/ilk-milli-gozlem-uydusu-rasat-11-yildir-turkiyenin-uzaydaki-gozu-oldu/2662998"
+  }
+]

@@ -1,0 +1,356 @@
+[
+    {
+        "guid": "3702094",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Avrupa"
+            }
+        ],
+        "aciklama": "Milli boksör Mustafa Ömer Şahin, Avrupa Gençler Şampiyonası'nda altın madalya kazanma hedefiyle hazırlıklarını yapıyor."
+    },
+    {
+        "guid": "3702055",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Patnos",
+                "ulke": null
+            },
+            {
+                "tip": "Ulke",
+                "ad": "Türkiye",
+                "ulke": null
+            }
+        ],
+        "aciklama": "Ağrı Patnoslu 22 yaşındaki Yakup Kırtay, zorlukların üstesinden gelerek Trendyol 1. Lig ekiplerinden Erzurumspor FK'de profesyonel futbolculuğa uzanan hikayesiyle dikkati çekiyor."
+    },
+    {
+        "guid": "3702042",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Türkiye"
+            },
+            {
+                "tip": "Sehir",
+                "ad": "İngiltere"
+            }
+        ],
+        "aciklama": "Galatasaray Teknik Direktörü Okan Buruk, UEFA Şampiyonlar Ligi'nin ikinci haftasında yarın sahalarında İngiltere temsilcisi Liverpool ile yapacakları maçta ellerinden geleni sahaya yansıtacaklarını söyledi."
+    },
+    {
+        "guid": "3702012",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Filistin",
+                "ulke": null
+            }
+        ],
+        "aciklama": "Eski Fransız futbolcu ve aktör Eric Cantona, İsrail işgali altındaki Batı Şeria'da bulunan bir takıma destek olmak amacıyla başlatılan kampanyaya destek oldu."
+    },
+    {
+        "guid": "3701992",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Türkiye"
+            }
+        ],
+        "aciklama": "Trendyol Süper Lig'de haftayı Mısırlı.com.tr Fatih Karagümrük deplasmanından aldığı 4-3'lük galibiyetle kapatan Trabzonspor, şampiyon olduğu 2021-2022 sezonundan sonra en iyi dönemini yaşıyor."
+    },
+    {
+        "guid": "3701983",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Almanya",
+                "ulke": null
+            },
+            {
+                "tip": "Ulke",
+                "ad": "Fransa",
+                "ulke": null
+            },
+            {
+                "tip": "Ulke",
+                "ad": "İngiltere",
+                "ulke": null
+            },
+            {
+                "tip": "Ulke",
+                "ad": "İspanya",
+                "ulke": null
+            },
+            {
+                "tip": "Ulke",
+                "ad": "Italia",
+                "ulke": null
+            }
+        ],
+        "aciklama": "Avrupa'nın 5 büyük futbol ülkesi Almanya (Bundesliga), Fransa (Ligue 1), İngiltere (Premier Lig), İspanya (LaLiga) ve İtalya'da (Serie A) heyecan, hafta sonu oynanan karşılaşmalarla devam etti."
+    },
+    {
+        "guid": "3701933",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Real Madrid"
+            }
+        ],
+        "aciklama": "2025-2026 sezonu mücadelesinin yarın başlayacağı Basketbol Avrupa Ligi'nde Real Madrid, en fazla şampiyonluk yaşayan takım olarak dikkati çekiyor."
+    },
+    {
+        "guid": "3701931",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Singapur"
+            }
+        ],
+        "aciklama": "Singapur'da düzenlenen Dünya Para Yüzme Şampiyonası'nda 5 altın madalya kazanan milli sporcu Defne Kurt, uzun süre bu başarının hayalini kurduğunu söyledi."
+    },
+    {
+        "guid": "3701928",
+        "yerler": [],
+        "aciklama": "Avrupa basketbolunun kulüpler düzeyindeki bir numaralı organizasyonu Basketbol Avrupa Ligi'nde yeni sezonun perdesi yarın açılacak."
+    },
+    {
+        "guid": "3701898",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Trabzon",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Trabzonspor'un takım kaptanı Stefan Savic, bugüne kadar futbolda başarılı olmasının yetenekten ziyade çok çalışmanın bir ürünü olduğunu belirtti."
+    },
+    {
+        "guid": "3701822",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Liverpool",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Galatasaray, UEFA Şampiyonlar Ligi'nin ikinci haftasında yarın İngiltere'nin Liverpool takımını ağırlayacak."
+    },
+    {
+        "guid": "3701743",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Antalya",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Trendyol Süper Lig'in 7. haftasında konuk ettiği Hesap.com Antalyaspor'u 2-0 yenen Fenerbahçe, 3 resmi maç sonra galibiyete uzandı."
+    },
+    {
+        "guid": "3701724",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Kayseri",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Trendyol Süper Lig'in 7. haftasında Zecorner Kayserispor ile Gençlerbirliği 1-1 berabere kaldı."
+    },
+    {
+        "guid": "3701683",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Singapur",
+                "ulke": ""
+            },
+            {
+                "tip": "Ulke",
+                "ad": "Türkiye"
+            }
+        ],
+        "aciklama": "Singapur'da düzenlenen Dünya Para Yüzme Şampiyonası'nı 5 altın, 1 gümüş ve 4 bronz madalyayla tamamlayan milli para yüzücüler, Türkiye'ye döndü."
+    },
+    {
+        "guid": "3701682",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Hindistan",
+                "ulke": ""
+            },
+            {
+                "tip": "Sehir",
+                "ad": "",
+                "ulke": ""
+            }
+        ],
+        "aciklama": "Milli sporcu Muhammet Khalvandi, Hindistan'da Dünya Para Atletizm Şampiyonası'nda altın madalya elde etti."
+    },
+    {
+        "guid": "3701625",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Konya",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Trendyol Süper Lig'in 7. haftasında TÜMOSAN Konyaspor, konuk ettiği RAMS Başakşehir'i 2-1 mağlup etti."
+    },
+    {
+        "guid": "3701622",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "İstanbul"
+            }
+        ],
+        "aciklama": "Trendyol Süper Lig'in 7. haftasında Kasımpaşa, deplasmanda Çaykur Rizespor'u 2-1 yendi."
+    },
+    {
+        "guid": "3701559",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "İspanya"
+            }
+        ],
+        "aciklama": "Motosiklet sürücüsü Toprak Razgatlıoğlu, 2025 Dünya Superbike Şampiyonası'nın İspanya'daki 10. ayağında ikinci ana yarışı 2. sırada tamamladı."
+    },
+    {
+        "guid": "3701548",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Türkiye"
+            }
+        ],
+        "aciklama": "Binicilikte Cumhurbaşkanlığı Kupası'nı, \"Kutlu\" isimli atıyla Yüzbaşı Burak Uluçay kazandı."
+    },
+    {
+        "guid": "3701499",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "İspanya"
+            }
+        ],
+        "aciklama": "Motosiklet sürücüsü Can Öncü, Dünya Supersport Şampiyonası'nın İspanya'daki 10. ayağında ikinci yarışı kazandı."
+    },
+    {
+        "guid": "3701424",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Gaziantep",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Gaziantep'te 8 yaşında terapi amacıyla başladığı yüzmede birçok madalya kazanan ve olimpiyat vizesi alan milli sporcu Mehmet Bulut, İşitme Engelliler Yaz Olimpiyat Oyunları'na hazırlanıyor."
+    },
+    {
+        "guid": "3701421",
+        "yerler": [
+            {
+                "tip": "Ulke",
+                "ad": "Fransa",
+                "ulke": null
+            },
+            {
+                "tip": "Sehir",
+                "ad": "İstanbul",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Galatasaray'ın UEFA Şampiyonlar Ligi'nin ikinci haftasında 30 Eylül Salı günü sahasında İngiliz temsilcisi Liverpool ile yapacağı maçta Fransız hakem Clement Turpin düdük çalacak."
+    },
+    {
+        "guid": "3701388",
+        "yerler": [],
+        "aciklama": "MotoGP Dünya Şampiyonası'nın 17. ayağı Japonya Grand Prix'sini ikinci sırada bitiren Ducati Lenovo takımının İspanyol pilotu Marc Marquez, şampiyon oldu."
+    },
+    {
+        "guid": "3701317",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Trabzonspor"
+            }
+        ],
+        "aciklama": "Trabzonspor'da 2023-2024 sezonunda gösterdiği performansla iz bırakan Nijeryalı santrfor Paul Onuachu, bir sezon aradan sonra tekrar buluştuğu bordo-mavili renklere katkı vermeye devam ediyor."
+    },
+    {
+        "guid": "3701316",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Türkiye"
+            }
+        ],
+        "aciklama": "Beşiktaş ile Kocaelispor, Süper Lig tarihinde 41. kez karşı karşıya gelecek."
+    },
+    {
+        "guid": "3701269",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Gaziantep",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Gaziantep FK, Trendyol Süper Lig'in 7. haftasında evinde Samsunspor ile 2-2 berabere kalarak yenilmezlik serisini 5 maça çıkardı."
+    },
+    {
+        "guid": "3701266",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Beşiktaş",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Beşiktaş, Trendyol Süper Lig'de 7. haftanın kapanış maçında Kocaelispor'u ağırlayacak."
+    },
+    {
+        "guid": "3701127",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "İstanbul",
+                "ulke": null
+            }
+        ],
+        "aciklama": "Trendyol Süper Lig'in 7. haftasında Trabzonspor, deplasmanda Mısırlı.com Fatih Karagümrük'ü 4-3 yendi."
+    },
+    {
+        "guid": "3701012",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "Gaziantep",
+                "ulke": "Türkiye"
+            },
+            {
+                "tip": "Sehir",
+                "ad": "Samsun",
+                "ulke": "Türkiye"
+            }
+        ],
+        "aciklama": "Trendyol Süper Lig'in 7. haftasında Gaziantep FK ile Samsunspor 2-2 berabere kaldı."
+    },
+    {
+        "guid": "3700999",
+        "yerler": [
+            {
+                "tip": "Sehir",
+                "ad": "İstanbul"
+            }
+        ],
+        "aciklama": "Trendyol Süper Lig'in 7. haftasında ikas Eyüpspor ile Göztepe 0-0 berabere kaldı."
+    }
+]

@@ -1,3 +1,4 @@
+
 [
   {
     "question_id": "aa-001",
@@ -128,5 +129,136 @@
     "difficulty": "kolay",
     "source_url": "https://x.com/anadoluajansi/status/1850857735337746927",
     "original_news_url": "https://x.com/anadoluajansi/status/1850857735337746927"
+  },
+  {
+    "question_id": "aa-011",
+    "question_text": "Mustafa Kemal Atatürk'ün ölüm tarihi aşağıdakilerden hangisidir?",
+    "options": [
+      { "text": "30 Ağustos 1922", "is_correct": false },
+      { "text": "10 Kasım 1938", "is_correct": true  },
+      { "text": "29 Ekim 1923", "is_correct": false },
+      { "text": "19 Mayıs 1919", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://x.com/anadoluajansi/status/1458333603675312132",
+    "original_news_url": "https://x.com/anadoluajansi/status/1458333603675312132"
+  },
+  {
+    "question_id": "aa-012",
+    "question_text": "Kıbrıs Barış Harekatı hangi tarihte başlamıştır?
+",
+    "options": [
+      { "text": "20 Temmuz 1974", "is_correct": true },
+      { "text": "25 Ağustos 1928", "is_correct": false  },
+      { "text": "5 Mayıs 1920", "is_correct": false },
+      { "text": "29 Ekim 1923", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "https://www.aa.com.tr/tr/dunya/adaya-baris-getiren-unutulmaz-harekatin-44-yil-donumu-/1208265",
+    "original_news_url": "https://www.aa.com.tr/tr/dunya/adaya-baris-getiren-unutulmaz-harekatin-44-yil-donumu-/1208265"
+  },
+  {
+    "question_id": "aa-013",
+    "question_text": "",
+    "options": [
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false  },
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "",
+    "original_news_url": ""
+  },
+  {
+    "question_id": "aa-014",
+    "question_text": "",
+    "options": [
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false  },
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "",
+    "original_news_url": ""
+  },
+  {
+    "question_id": "aa-015",
+    "question_text": "",
+    "options": [
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false  },
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "",
+    "original_news_url": ""
+  },
+  {
+    "question_id": "aa-016",
+    "question_text": "",
+    "options": [
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false  },
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "",
+    "original_news_url": ""
+  },
+  {
+    "question_id": "aa-017",
+    "question_text": "",
+    "options": [
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false  },
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "",
+    "original_news_url": ""
+  },
+  {
+    "question_id": "aa-018",
+    "question_text": "",
+    "options": [
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false  },
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "",
+    "original_news_url": ""
+  },
+  {
+    "question_id": "aa-019",
+    "question_text": "",
+    "options": [
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false  },
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "",
+    "original_news_url": ""
+  },
+  {
+    "question_id": "aa-020",
+    "question_text": "",
+    "options": [
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false  },
+      { "text": "", "is_correct": false },
+      { "text": "", "is_correct": false }
+    ],
+    "difficulty": "kolay",
+    "source_url": "",
+    "original_news_url": ""
   }
 ]
