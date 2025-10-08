@@ -90,6 +90,7 @@ const store = {
   set(s){ localStorage.setItem("mvp_state", JSON.stringify(s)); }
 };
 let state = store.get();
+let currentUser = null;
 
 /* ================== UI yardımcıları ================== */
 const ui = {
@@ -520,3 +521,97 @@ function resetDemo(){
   if (!location.hash) location.hash = "news"; // haberlerden başlat
   await router.render();
 })();
+
+window.onload = function() {
+    fetchLeaderboard(); 
+    document.getElementById('signup-button').addEventListener('click', signupUser);
+
+    // BU SATIRI EKLE:
+    document.getElementById('xp-button').addEventListener('click', addXpForCurrentUser);
+};
+
+async function fetchLeaderboard() {
+    try {
+        const response = await fetch('http://127.0.0.1:8000/leaderboard');
+        const data = await response.json();
+
+        const leaderboardList = document.getElementById('leaderboard-list');
+        leaderboardList.innerHTML = ''; 
+
+        data.items.forEach((user, index) => {
+            const listItem = document.createElement('li');
+            listItem.textContent = `${index + 1}. ${user.display_name} - ${user.score} XP`;
+            leaderboardList.appendChild(listItem);
+        });
+
+    } catch (error) {
+        console.error('Lider tablosu yüklenirken bir hata oluştu:', error);
+        const leaderboardList = document.getElementById('leaderboard-list');
+        leaderboardList.innerHTML = '<li>Lider tablosu yüklenemedi.</li>';
+    }
+}
+
+// Bu fonksiyon, kullanıcıyı API'ye kaydeder
+async function signupUser() {
+    const nicknameInput = document.getElementById('nickname-input');
+    const messageElement = document.getElementById('signup-message');
+    const nickname = nicknameInput.value;
+
+    if (!nickname) {
+        messageElement.textContent = 'Lütfen bir kullanıcı adı girin.';
+        return;
+    }
+
+    try {
+        const response = await fetch('http://127.0.0.1:8000/auth/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: nickname, display_name: nickname }),
+        });
+        const data = await response.json();
+
+        if (data.ok) {
+            // YENİ EKLENEN KISIM BAŞLANGICI
+            currentUser = data.user; // Kullanıcıyı global değişkene ata
+
+            // Arayüzü güncelle
+            document.getElementById('signup-section').style.display = 'none';
+            document.getElementById('welcome-message').textContent = `Hoş geldin, ${currentUser.display_name}!`;
+            document.getElementById('game-section').style.display = 'block';
+            // YENİ EKLENEN KISIM SONU
+        } else {
+            messageElement.textContent = 'Kayıt sırasında bir hata oluştu.';
+        }
+    } catch (error) {
+        console.error('Kayıt olurken hata:', error);
+        messageElement.textContent = 'Sunucuya bağlanılamadı.';
+    }
+}
+
+// Giriş yapmış olan kullanıcıya XP ekler
+async function addXpForCurrentUser() {
+    if (!currentUser) {
+        alert("XP kazanmak için önce kayıt olmalısınız.");
+        return;
+    }
+
+    try {
+        const response = await fetch('http://127.0.0.1:8000/xp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                user_id: currentUser.user_id,
+                verb: "quiz_correct", // Şimdilik hep aynı sebeple XP veriyoruz
+                amount: 50
+            }),
+        });
+        const data = await response.json();
+
+        if (data.ok) {
+            console.log(`Yeni skor: ${data.new_score}`);
+            fetchLeaderboard(); // Lider tablosunu anında güncelle
+        }
+    } catch (error) {
+        console.error('XP eklenirken hata:', error);
+    }
+}

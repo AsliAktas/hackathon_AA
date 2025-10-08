@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware 
 from pydantic import BaseModel, Field
 from typing import Optional, List, Literal
 from sqlitedict import SqliteDict
@@ -6,6 +7,17 @@ from datetime import datetime
 import os, csv, json
 
 app = FastAPI(title="Hackathon API", version="0.1.0")
+
+
+origins = ["*"]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"], 
+    allow_headers=["*"],
+)
 
 DATA_DIR = os.environ.get("DATA_DIR", "../../data")
 DB_PATH = os.path.join(DATA_DIR, "demo.db")
@@ -51,11 +63,22 @@ def add_xp(evt: XpEvent):
     scores[evt.user_id] = scores.get(evt.user_id, 0) + evt.amount
     return {"ok": True, "new_score": scores[evt.user_id]}
 
+
 @app.get("/leaderboard")
 def leaderboard(limit: int = 20):
     # simple all-time
     items = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)[:limit]
-    return {"items": [{"user_id": uid, "score": sc} for uid, sc in items]}
+
+    leaderboard_with_names = []
+    for user_id, score in items:
+        user_info = users.get(user_id, {"display_name": "Bilinmeyen Kullanıcı"})
+        leaderboard_with_names.append({
+            "user_id": user_id,
+            "display_name": user_info.get("display_name"),
+            "score": score
+        })
+
+    return {"items": leaderboard_with_names}
 
 @app.get("/articles")
 def articles(city: Optional[str] = None, country: Optional[str] = None, limit: int = 20):
