@@ -39,19 +39,77 @@ const COUNTRY_EXTRA_ALIASES = {
     "Côte d’Ivoire": "Fildişi Sahili",
     "Ivory Coast": "Fildişi Sahili",
     "State of Palestine": "Filistin",
-    "Palestinian Territories": "Filistin"
+    "Palestinian Territories": "Filistin",
+    "United States of America": "Amerika Birleşik Devletleri",
+    "USA": "Amerika Birleşik Devletleri",
+    "US": "Amerika Birleşik Devletleri",
+    "United Kingdom of Great Britain and Northern Ireland": "Birleşik Krallık",
+    "ABD": "Amerika Birleşik Devletleri",
+    "İngiltere": "İngiltere",
+    "United Kingdom": "Birleşik Krallık",
+    "Great Britain": "Birleşik Krallık",
+    "Italia": "İtalya",
+    "Çekya": "Çek Cumhuriyeti",
+    "Bulgari stan": "Bulgaristan",
+    "Güney Kıbrıs": "Kıbrıs"
 };
 
-const COUNTRY_ALIASES = Object.freeze({
-    ...COUNTRY_TURKISH_DISPLAY_NAMES,
-    ...COUNTRY_EXTRA_ALIASES
+const COUNTRY_CANONICAL_NAME_OVERRIDES = Object.freeze({
+    "Amerika Birleşik Devletleri": "ABD",
+    "Güney Kıbrıs Rum Kesimi": "Kıbrıs",
+    "Birleşik Krallık": "İngiltere"
 });
+
+const COUNTRY_LOOKUP_ALIASES = (() => {
+    const map = {};
+    const assign = (alias, canonical) => {
+        if (!alias || !canonical) return;
+        const resolvedCanonical = COUNTRY_CANONICAL_NAME_OVERRIDES[canonical] || canonical;
+        map[alias] = resolvedCanonical;
+    };
+
+    Object.entries(COUNTRY_TURKISH_DISPLAY_NAMES).forEach(([englishName, displayName]) => {
+        const resolvedCanonical = COUNTRY_CANONICAL_NAME_OVERRIDES[displayName] || displayName;
+        assign(englishName, resolvedCanonical);
+        assign(displayName, resolvedCanonical);
+    });
+
+    Object.entries(COUNTRY_EXTRA_ALIASES).forEach(([alias, canonical]) => {
+        assign(alias, canonical);
+    });
+
+    const canonicalValues = new Set(Object.values(map));
+    canonicalValues.forEach((canonical) => {
+        if (canonical && !map[canonical]) {
+            map[canonical] = canonical;
+        }
+    });
+
+    return Object.freeze(map);
+})();
+
+const COUNTRY_LOOKUP_NORMALIZED_ALIASES = (() => {
+    const normalized = {};
+    Object.entries(COUNTRY_LOOKUP_ALIASES).forEach(([alias, canonical]) => {
+        const key = normalizeCountryName(alias);
+        if (key && !normalized[key]) {
+            normalized[key] = canonical;
+        }
+    });
+    return Object.freeze(normalized);
+})();
 
 let newsDataCache = null;
 let countryScoresCache = null;
 let countryScoresMeta = null;
 
 const countryFillOverrides = new Map();
+const svgCountryIndexByName = new Map();
+const canonicalToSvgNameMap = new Map();
+const canonicalToVectorMap = new Map();
+
+let countryLinksCache = null;
+let connectionsGroup = null;
 
 const importanceScoreEl = document.querySelector("#importanceScore");
 const importanceAvgEl = document.querySelector("#importanceAvg");
@@ -145,12 +203,134 @@ function normalizeCountryName(value) {
 
 function resolveAliasName(name, data) {
     if (!name || !data) return null;
-    if (data[name]) return name;
-    const alias = COUNTRY_ALIASES[name];
-    if (alias && data[alias]) return alias;
-    const target = normalizeCountryName(name);
-    const match = Object.keys(data).find((key) => normalizeCountryName(key) === target);
+    const hasKey = (key) => {
+        if (!key) return false;
+        if (typeof data.has === "function") return data.has(key);
+        return Object.prototype.hasOwnProperty.call(data, key);
+    };
+    const getKeys = () => {
+        if (typeof data.keys === "function") return Array.from(data.keys());
+        return Object.keys(data);
+    };
+
+    if (hasKey(name)) return name;
+    const alias = COUNTRY_LOOKUP_ALIASES[name];
+    if (alias && hasKey(alias)) return alias;
+    const normalizedTarget = normalizeCountryName(name);
+    if (normalizedTarget) {
+        const normalizedAlias = COUNTRY_LOOKUP_NORMALIZED_ALIASES[normalizedTarget];
+        if (normalizedAlias) {
+            if (hasKey(normalizedAlias)) return normalizedAlias;
+            const directAlias = COUNTRY_LOOKUP_ALIASES[normalizedAlias];
+            if (directAlias && hasKey(directAlias)) return directAlias;
+        }
+        const normalizedMatch = getKeys().find((key) => normalizeCountryName(key) === normalizedTarget);
+        if (normalizedMatch) return normalizedMatch;
+    }
+    const keys = getKeys();
+    const match = keys.find((key) => normalizeCountryName(key) === normalizedTarget);
     return match || null;
+}
+
+function canonicalizeCountryName(name) {
+    if (!name) return null;
+    const text = String(name).trim();
+    if (!text) return null;
+    const direct = COUNTRY_LOOKUP_ALIASES[text];
+    if (direct) return direct;
+    const normalized = normalizeCountryName(text);
+    if (normalized) {
+        const normalizedCanonical = COUNTRY_LOOKUP_NORMALIZED_ALIASES[normalized];
+        if (normalizedCanonical) return normalizedCanonical;
+    }
+    return text;
+}
+
+function buildCountryIndexMaps() {
+    if (!svgCountries.length) return;
+
+    svgCountryIndexByName.clear();
+    canonicalToSvgNameMap.clear();
+    svgCountries.forEach((path, idx) => {
+        const svgName = path.getAttribute("data-name");
+        if (svgName) {
+            svgCountryIndexByName.set(svgName, idx);
+        }
+    });
+
+    const svgNameSet = new Set(svgCountryIndexByName.keys());
+    Object.entries(COUNTRY_LOOKUP_ALIASES).forEach(([alias, canonical]) => {
+        if (!canonical || !svgNameSet.has(alias) || canonicalToSvgNameMap.has(canonical)) return;
+        canonicalToSvgNameMap.set(canonical, alias);
+    });
+
+    svgNameSet.forEach((svgName) => {
+        const canonical = canonicalizeCountryName(svgName);
+        if (canonical && !canonicalToSvgNameMap.has(canonical)) {
+            canonicalToSvgNameMap.set(canonical, svgName);
+        }
+    });
+
+    canonicalToVectorMap.clear();
+    canonicalToSvgNameMap.forEach((svgName, canonical) => {
+        const idx = svgCountryIndexByName.get(svgName);
+        if (typeof idx === "number") {
+            const vec = computeFocusVectorFromIdx(idx);
+            if (vec) {
+                canonicalToVectorMap.set(canonical, vec);
+            }
+        }
+    });
+}
+
+function getSvgNameForCanonical(canonicalName) {
+    if (!canonicalName) return null;
+    if (!canonicalToSvgNameMap.size) buildCountryIndexMaps();
+    return canonicalToSvgNameMap.get(canonicalName) || null;
+}
+
+function getCountryVectorByName(name) {
+    const canonical = canonicalizeCountryName(name);
+    if (!canonical) return null;
+    if (!canonicalToVectorMap.size) buildCountryIndexMaps();
+    let baseVector = canonicalToVectorMap.get(canonical);
+    if (!baseVector) {
+        const normalized = normalizeCountryName(canonical);
+        if (normalized) {
+            const fallbackCanonical = COUNTRY_LOOKUP_NORMALIZED_ALIASES[normalized];
+            if (fallbackCanonical && canonicalToVectorMap.has(fallbackCanonical)) {
+                baseVector = canonicalToVectorMap.get(fallbackCanonical);
+            }
+            if (!baseVector) {
+                const matchKey = Array.from(canonicalToVectorMap.keys()).find((key) => normalizeCountryName(key) === normalized);
+                if (matchKey) {
+                    baseVector = canonicalToVectorMap.get(matchKey);
+                }
+            }
+        }
+    }
+    return baseVector ? baseVector.clone() : null;
+}
+
+function disposeMaterial(material) {
+    if (!material) return;
+    if (Array.isArray(material)) {
+        material.forEach((m) => disposeMaterial(m));
+    } else if (typeof material.dispose === "function") {
+        material.dispose();
+    }
+}
+
+function clearGroup(group) {
+    if (!group) return;
+    for (let i = group.children.length - 1; i >= 0; i--) {
+        const child = group.children[i];
+        group.remove(child);
+        if (child.geometry && typeof child.geometry.dispose === "function") {
+            child.geometry.dispose();
+        }
+        disposeMaterial(child.material);
+    }
 }
 
 function updateLegendGradient() {
@@ -194,6 +374,9 @@ function bootstrap() {
             .catch((error) => {
                 console.warn("Önem skoru verisi ilk yüklemede alınamadı.", error);
             });
+        renderCountryConnections().catch((error) => {
+            console.warn("Ülke bağlantıları görselleştirilemedi.", error);
+        });
         // make the country panel inert by default to avoid focus being trapped
         try { if (countryPanelEl) countryPanelEl.inert = true; } catch (e) { /* ignore */ }
         window.addEventListener("resize", updateSize);
@@ -381,7 +564,7 @@ async function loadCountryScores(forceRefresh = false) {
             byNormalized.set(normalizeCountryName(entry.name), entry);
         });
 
-        Object.entries(COUNTRY_ALIASES).forEach(([alias, canonical]) => {
+        Object.entries(COUNTRY_LOOKUP_ALIASES).forEach(([alias, canonical]) => {
             const canonicalEntry = byName.get(canonical) || byName.get(alias) || byNormalized.get(normalizeCountryName(canonical));
             if (canonicalEntry) {
                 byName.set(alias, canonicalEntry);
@@ -402,6 +585,87 @@ async function loadCountryScores(forceRefresh = false) {
         countryScoresMeta = { generatedAt: null, decayDays: null, totalCountries: 0 };
         return countryScoresCache;
     }
+}
+
+async function loadCountryLinks(forceRefresh = false) {
+    if (countryLinksCache && !forceRefresh) {
+        return countryLinksCache;
+    }
+
+    try {
+        const resp = await fetch(`${API_BASE_URL}/country-links?limit=200`, {
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        });
+        if (!resp.ok) throw new Error(`Bağlantı verisi alınamadı (${resp.status})`);
+        const payload = await resp.json();
+        const links = Array.isArray(payload?.links) ? payload.links : [];
+        countryLinksCache = { links, generated_at: payload?.generated_at || null };
+    } catch (error) {
+        console.warn("Ülke bağlantıları yüklenemedi.", error);
+        countryLinksCache = { links: [], generated_at: null };
+    }
+
+    return countryLinksCache;
+}
+
+function createConnectionArc(startVec, endVec, weight = 1, options = {}) {
+    if (!startVec || !endVec) return null;
+    const start = startVec.clone().normalize().multiplyScalar(1.01);
+    const end = endVec.clone().normalize().multiplyScalar(1.01);
+    const mid = start.clone().add(end).normalize().multiplyScalar(1.2);
+    const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+    const segments = 64;
+    const radius = 0.003 + Math.min(Number.isFinite(weight) ? weight : 1, 12) * 0.0012;
+    const geometry = new THREE.TubeGeometry(curve, segments, radius, 12, false);
+    const color = options.color || "#ffe6a0";
+    const opacity = Math.max(0, Math.min(1, options.opacity ?? 0.7));
+    const material = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(color),
+        transparent: true,
+        opacity,
+        blending: options.blending || THREE.AdditiveBlending,
+        depthWrite: false
+    });
+    return new THREE.Mesh(geometry, material);
+}
+
+async function renderCountryConnections() {
+    if (!connectionsGroup) return;
+    const payload = await loadCountryLinks();
+    clearGroup(connectionsGroup);
+
+    const links = Array.isArray(payload?.links) ? payload.links : [];
+    if (!links.length) return;
+
+    links.slice(0, 120).forEach((link) => {
+        const sourceCanonical = canonicalizeCountryName(link?.source);
+        const targetCanonical = canonicalizeCountryName(link?.target);
+        const sourceVec = getCountryVectorByName(sourceCanonical || link?.source);
+        const targetVec = getCountryVectorByName(targetCanonical || link?.target);
+        if (!sourceVec || !targetVec) return;
+        const weight = Number(link?.weight) || 1;
+        const sourceImportance = findCountryImportanceEntry(link?.source) || findCountryImportanceEntry(sourceCanonical);
+        const targetImportance = findCountryImportanceEntry(link?.target) || findCountryImportanceEntry(targetCanonical);
+        const importanceValues = [];
+        if (sourceImportance && Number.isFinite(sourceImportance.normalized)) {
+            importanceValues.push(sourceImportance.normalized);
+        }
+        if (targetImportance && Number.isFinite(targetImportance.normalized)) {
+            importanceValues.push(targetImportance.normalized);
+        }
+        const avgImportance = importanceValues.length
+            ? importanceValues.reduce((sum, value) => sum + value, 0) / importanceValues.length
+            : null;
+        const arcColor = avgImportance !== null ? colorForImportance(avgImportance) : "#ffe6a0";
+        const arcOpacity = avgImportance !== null
+            ? Math.max(0.35, Math.min(0.85, 0.35 + avgImportance * 0.45))
+            : 0.55;
+        const mesh = createConnectionArc(sourceVec, targetVec, weight, { color: arcColor, opacity: arcOpacity });
+        if (mesh) {
+            connectionsGroup.add(mesh);
+        }
+    });
 }
 
 function findCountryImportanceEntry(countryName) {
@@ -559,6 +823,10 @@ function createGlobe() {
     globeStrokesMesh.renderOrder = 2;
 
     globeGroup.add(globeStrokesMesh, globeSelectionOuterMesh, globeColorMesh);
+
+    connectionsGroup = new THREE.Group();
+    connectionsGroup.renderOrder = 3;
+    globeGroup.add(connectionsGroup);
 }
 
 function setMapTexture(material, URI) {
@@ -630,6 +898,8 @@ function prepareLowResTextures() {
     })
     setMapTexture(globeSelectionOuterMesh.material, dataUris[hoveredCountryIdx]);
 
+    buildCountryIndexMaps();
+    renderCountryConnections().catch(() => {});
 }
 
 // Simple placeholder news store keyed by country name
@@ -681,7 +951,7 @@ function getCountryNameByIdx(idx, options = {}) {
     if (options.localized === false) {
         return englishName;
     }
-    return COUNTRY_ALIASES[englishName] || englishName;
+    return COUNTRY_TURKISH_DISPLAY_NAMES[englishName] || COUNTRY_LOOKUP_ALIASES[englishName] || englishName;
 }
 
 function ensureCountryNews(name) {

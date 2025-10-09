@@ -2,13 +2,14 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware 
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from typing import Optional, List, Literal, Dict
+from typing import Optional, List, Literal, Dict, Any, Tuple, Set
 from sqlitedict import SqliteDict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from functools import lru_cache
 import os, csv, json, math
 from collections import defaultdict
+from itertools import combinations
 
 app = FastAPI(title="Hackathon API", version="0.1.0")
 
@@ -34,6 +35,50 @@ scores = SqliteDict(DB_PATH, tablename="scores", autocommit=True)
 AUDIO_DIR = Path(DATA_DIR) / "tts_out" / "all"
 if AUDIO_DIR.exists():
     app.mount("/assets/audio", StaticFiles(directory=str(AUDIO_DIR.resolve())), name="article-audio")
+
+
+CONNECTION_COUNTRY_ALIASES = {
+    "ABD": "ABD",
+    "Amerika Birleşik Devletleri": "ABD",
+    "Birleşik Devletler": "ABD",
+    "USA": "ABD",
+    "US": "ABD",
+    "United States": "ABD",
+    "Birleşik Krallık": "Birleşik Krallık",
+    "İngiltere": "Birleşik Krallık",
+    "United Kingdom": "Birleşik Krallık",
+    "Great Britain": "Birleşik Krallık",
+    "Güney Kıbrıs": "Güney Kıbrıs Rum Kesimi",
+    "Güney Kıbrıs Rum Kesimi": "Güney Kıbrıs Rum Kesimi",
+    "Italia": "İtalya",
+    "Bulgari stan": "Bulgaristan",
+    "Çekya": "Çek Cumhuriyeti",
+    "Çek Cumhuriyeti": "Çek Cumhuriyeti",
+    "İsviçre": "İsviçre",
+    "Gazze Şeridi": "Filistin",
+    "Kuzey Kıbrıs Türk Cumhuriyeti": None,
+    "Kuzey Kıbrıs Türk Cumhuriyeti (KKTC)": None,
+    "Avrupa": None,
+    "Batı ülkeleri": None,
+    "Birleşmiş Milletler Gıda ve Tarım Örgütü (FAO)": None,
+    "Real Madrid": None,
+    "Tüm dünya": None,
+}
+
+
+def _normalize_link_country(name: Optional[str]) -> Optional[str]:
+    if not name:
+        return None
+    cleaned = str(name).strip()
+    if not cleaned:
+        return None
+    alias = CONNECTION_COUNTRY_ALIASES.get(cleaned)
+    if alias is None:
+        # explicit skip
+        if cleaned in CONNECTION_COUNTRY_ALIASES:
+            return None
+        return cleaned
+    return alias
 
 class Signup(BaseModel):
     user_id: str = Field(..., description="Client-generated or UUID")
@@ -77,6 +122,25 @@ class CountryScoresResponse(BaseModel):
     countries: Dict[str, CountryScore]
     generated_at: str
     decay_days: int
+
+
+class CountryLinkArticle(BaseModel):
+    guid: str
+    title: Optional[str] = None
+    url: Optional[str] = None
+    published_at: Optional[str] = None
+
+
+class CountryLink(BaseModel):
+    source: str
+    target: str
+    weight: int = Field(ge=1)
+    articles: List[CountryLinkArticle] = []
+
+
+class CountryLinksResponse(BaseModel):
+    generated_at: str
+    links: List[CountryLink]
 
 @app.post("/auth/signup")
 def signup(payload: Signup):
@@ -185,6 +249,56 @@ def country_scores(decay_days: int = Query(default=7, ge=1, le=30)):
         "countries": scores,
         "generated_at": now.isoformat(),
         "decay_days": decay_days,
+    }
+
+
+@app.get("/country-links", response_model=CountryLinksResponse)
+def country_links(limit: int = Query(default=200, ge=1, le=500)):
+    edges = get_country_links(DATA_DIR)
+    if not edges:
+        return {
+            "generated_at": datetime.utcnow().isoformat(),
+            "links": [],
+        }
+
+    articles = _load_articles_from_disk(DATA_DIR)
+    article_lookup = {article.guid: article for article in articles if article.guid}
+
+    links: List[CountryLink] = []
+    for entry in edges[:limit]:
+        source = entry.get("source")
+        target = entry.get("target")
+        weight = int(entry.get("weight", 0))
+        if not source or not target or weight <= 0:
+            continue
+
+        article_refs: List[CountryLinkArticle] = []
+        for guid in entry.get("article_guids", [])[:5]:
+            article = article_lookup.get(guid)
+            if article:
+                article_refs.append(
+                    CountryLinkArticle(
+                        guid=article.guid,
+                        title=article.title,
+                        url=article.url,
+                        published_at=article.published_at,
+                    )
+                )
+            elif guid:
+                article_refs.append(CountryLinkArticle(guid=guid))
+
+        links.append(
+            CountryLink(
+                source=source,
+                target=target,
+                weight=weight,
+                articles=article_refs,
+            )
+        )
+
+    return {
+        "generated_at": datetime.utcnow().isoformat(),
+        "links": links,
     }
 
 
@@ -299,6 +413,12 @@ IMPORTANCE_SUBDIR = (
 
 MIN_DECAY_WEIGHT = 0.25
 
+COUNTRY_LINK_SUBDIR = (
+    "harita_eklentisi_verileri",
+    "baglanti_cizgi_haberler",
+    "baglanti_cizgi_veriler",
+)
+
 
 def _load_importance_index(base_dir: str) -> Dict[str, float]:
     index: Dict[str, float] = {}
@@ -339,6 +459,96 @@ def _load_importance_index(base_dir: str) -> Dict[str, float]:
 @lru_cache(maxsize=4)
 def get_importance_index(base_dir: str) -> Dict[str, float]:
     return _load_importance_index(base_dir)
+
+
+def _load_country_link_sources(base_dir: str) -> List[dict]:
+    link_dir = Path(base_dir).joinpath(*COUNTRY_LINK_SUBDIR)
+    if not link_dir.exists() or not link_dir.is_dir():
+        return []
+
+    entries: List[dict] = []
+    for path in sorted(link_dir.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+
+        if isinstance(payload, list):
+            entries.extend(item for item in payload if isinstance(item, dict))
+    return entries
+
+
+def _load_country_links(base_dir: str) -> List[Dict[str, object]]:
+    raw_entries = _load_country_link_sources(base_dir)
+    if not raw_entries:
+        return []
+
+    edge_map: Dict[Tuple[str, str], Dict[str, object]] = {}
+
+    for item in raw_entries:
+        locations = item.get("yerler")
+        if not isinstance(locations, list):
+            continue
+
+        countries: List[str] = []
+        for loc in locations:
+            if not isinstance(loc, dict):
+                continue
+            loc_type = loc.get("tip")
+            country_name = None
+            if loc_type == "Ulke":
+                country_name = loc.get("ad") or loc.get("ulke")
+            elif loc_type == "Sehir":
+                country_name = loc.get("ulke")
+            if not country_name:
+                continue
+            normalized = _normalize_link_country(country_name)
+            if normalized:
+                countries.append(normalized)
+
+        unique_countries = list(dict.fromkeys(countries))
+        if len(unique_countries) < 2:
+            continue
+
+        guid = _coerce_str(item.get("guid"))
+
+        for src, dst in combinations(sorted(unique_countries), 2):
+            key = (src, dst)
+            bucket = edge_map.setdefault(
+                key,
+                {
+                    "source": src,
+                    "target": dst,
+                    "weight": 0,
+                    "article_guids": set(),
+                },
+            )
+            bucket["weight"] = int(bucket.get("weight", 0)) + 1
+            if guid:
+                bucket.setdefault("article_guids", set()).add(guid)
+
+    results: List[Dict[str, object]] = []
+    for data in edge_map.values():
+        weight = int(data.get("weight", 0))
+        if weight <= 0:
+            continue
+        guids: Set[str] = data.get("article_guids") or set()
+        results.append(
+            {
+                "source": data["source"],
+                "target": data["target"],
+                "weight": weight,
+                "article_guids": sorted(guids),
+            }
+        )
+
+    results.sort(key=lambda entry: entry["weight"], reverse=True)
+    return results
+
+
+@lru_cache(maxsize=2)
+def get_country_links(base_dir: str) -> List[Dict[str, object]]:
+    return _load_country_links(base_dir)
 
 
 def _load_articles_from_disk(base_dir: str) -> List[Article]:
