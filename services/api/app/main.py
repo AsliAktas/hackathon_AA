@@ -2,11 +2,13 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware 
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from typing import Optional, List, Literal
+from typing import Optional, List, Literal, Dict
 from sqlitedict import SqliteDict
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
-import os, csv, json
+from functools import lru_cache
+import os, csv, json, math
+from collections import defaultdict
 
 app = FastAPI(title="Hackathon API", version="0.1.0")
 
@@ -55,10 +57,26 @@ class Article(BaseModel):
     published_at: Optional[str] = Field(None, description="ISO 8601 timestamp if available")
     image_url: Optional[str] = None
     audio_url: Optional[str] = None
+    importance_score: Optional[float] = Field(None, ge=0, le=10, description="0-10 ölçeğinde haber önemi")
 
 
 class ArticlesResponse(BaseModel):
     items: List[Article] = []
+
+
+class CountryScore(BaseModel):
+    normalized: float = Field(..., ge=0, le=1)
+    score: float = Field(..., ge=0)
+    article_count: int = Field(..., ge=0)
+    avg_importance: Optional[float] = Field(None, ge=0, le=10)
+    latest_importance: Optional[float] = Field(None, ge=0, le=10)
+    latest_published_at: Optional[str] = None
+
+
+class CountryScoresResponse(BaseModel):
+    countries: Dict[str, CountryScore]
+    generated_at: str
+    decay_days: int
 
 @app.post("/auth/signup")
 def signup(payload: Signup):
@@ -136,21 +154,9 @@ def articles(
     filtering. Missing or malformed files are skipped silently (with room for later logging).
     """
 
-    root = Path(DATA_DIR) / "processed" / "articles"
-    if not root.exists() or not root.is_dir():
+    articles = _load_articles_from_disk(DATA_DIR)
+    if not articles:
         return {"items": []}
-
-    articles: List[Article] = []
-    for path in sorted(root.glob("*.json")):
-        try:
-            raw = json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
-            continue
-
-        article = _normalise_article(raw, fallback_guid=path.stem)
-        if not article:
-            continue
-        articles.append(article)
 
     def matches_filters(article: Article) -> bool:
         if city and (not article.city or city.lower() not in article.city.lower()):
@@ -170,6 +176,18 @@ def articles(
     return {"items": filtered[:limit]}
 
 
+@app.get("/country-scores", response_model=CountryScoresResponse)
+def country_scores(decay_days: int = Query(default=7, ge=1, le=30)):
+    articles = _load_articles_from_disk(DATA_DIR)
+    now = datetime.now(timezone.utc)
+    scores = _aggregate_country_scores(articles, now=now, decay_days=decay_days)
+    return {
+        "countries": scores,
+        "generated_at": now.isoformat(),
+        "decay_days": decay_days,
+    }
+
+
 def _coerce_str(value) -> Optional[str]:
     if value is None:
         return None
@@ -178,6 +196,24 @@ def _coerce_str(value) -> Optional[str]:
     if isinstance(value, str):
         cleaned = value.strip()
         return cleaned or None
+    return None
+
+
+def _coerce_float(value) -> Optional[float]:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        text = value.strip().replace(",", ".")
+        if not text:
+            return None
+        try:
+            return float(text)
+        except ValueError:
+            return None
     return None
 
 
@@ -234,6 +270,11 @@ def _normalise_article(raw: dict, fallback_guid: str) -> Optional[Article]:
     )
     image_url = _coerce_str(raw.get("image_url") or raw.get("image") or raw.get("cover_url"))
     audio_url = _coerce_str(raw.get("audio_url") or raw.get("audio") or raw.get("tts_url"))
+    importance_score = _coerce_float(
+        raw.get("importance_score")
+        or raw.get("importanceScore")
+        or raw.get("importance")
+    )
 
     return Article(
         guid=guid,
@@ -246,7 +287,224 @@ def _normalise_article(raw: dict, fallback_guid: str) -> Optional[Article]:
         published_at=published_at,
         image_url=image_url,
         audio_url=audio_url,
+        importance_score=importance_score,
     )
+
+
+IMPORTANCE_SUBDIR = (
+    "harita_eklentisi_verileri",
+    "onem_skorlariyla_siniflandirilmis_haberler",
+    "onem_derecelendirilmis_veriler",
+)
+
+MIN_DECAY_WEIGHT = 0.25
+
+
+def _load_importance_index(base_dir: str) -> Dict[str, float]:
+    index: Dict[str, float] = {}
+    importance_dir = Path(base_dir).joinpath(*IMPORTANCE_SUBDIR)
+    if not importance_dir.exists() or not importance_dir.is_dir():
+        return index
+
+    for path in sorted(importance_dir.glob("*.json")):
+        try:
+            entries = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+
+        if not isinstance(entries, list):
+            continue
+
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            guid = _coerce_str(entry.get("guid"))
+            if not guid:
+                continue
+            score = entry.get("onem_puani")
+            if isinstance(score, (int, float)):
+                score_value = float(score)
+            else:
+                try:
+                    score_value = float(score)
+                except (TypeError, ValueError):
+                    continue
+            previous = index.get(guid)
+            if previous is None or score_value > previous:
+                index[guid] = score_value
+
+    return index
+
+
+@lru_cache(maxsize=4)
+def get_importance_index(base_dir: str) -> Dict[str, float]:
+    return _load_importance_index(base_dir)
+
+
+def _load_articles_from_disk(base_dir: str) -> List[Article]:
+    root = Path(base_dir) / "processed" / "articles"
+    if not root.exists() or not root.is_dir():
+        return []
+
+    articles: List[Article] = []
+    importance_index = get_importance_index(base_dir)
+
+    def append_article(raw_entry, fallback_guid: str):
+        article = _normalise_article(raw_entry, fallback_guid=fallback_guid)
+        if not article:
+            return
+
+        importance_value = importance_index.get(article.guid)
+        if importance_value is not None:
+            if article.importance_score is None or importance_value > article.importance_score:
+                article.importance_score = importance_value
+
+        articles.append(article)
+
+    aggregated_file = root / "articles.json"
+    if aggregated_file.exists():
+        try:
+            payload = json.loads(aggregated_file.read_text(encoding="utf-8"))
+        except Exception:
+            payload = []
+
+        if isinstance(payload, dict):
+            payload = payload.get("items")
+
+        if isinstance(payload, list):
+            for idx, raw in enumerate(payload):
+                append_article(raw, fallback_guid=f"{aggregated_file.stem}_{idx}")
+
+    for path in sorted(root.glob("*.json")):
+        if path.name == "articles.json":
+            continue
+
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+
+        append_article(raw, fallback_guid=path.stem)
+
+    return articles
+
+
+def _aggregate_country_scores(
+    articles: List[Article],
+    *,
+    now: datetime,
+    decay_days: int,
+) -> Dict[str, Dict[str, Optional[float]]]:
+    if not articles:
+        return {}
+
+    tau = max(decay_days, 1)
+    tau_seconds = timedelta(days=tau).total_seconds()
+
+    buckets = defaultdict(
+        lambda: {
+            "score": 0.0,
+            "raw_total": 0.0,
+            "count": 0,
+            "latest_importance": None,
+            "latest_published_at": None,
+        }
+    )
+
+    for article in articles:
+        country = article.country
+        if not country:
+            continue
+
+        importance = article.importance_score or 0.0
+        if importance <= 0:
+            continue
+
+        published_dt = _parse_datetime(article.published_at)
+        if published_dt:
+            published_dt = _ensure_timezone(published_dt, default_tz=timezone.utc)
+            delta_seconds = max(0.0, (now - published_dt).total_seconds())
+            if tau_seconds > 0:
+                decay = math.exp(-delta_seconds / tau_seconds)
+            else:
+                decay = 1.0
+        else:
+            decay = MIN_DECAY_WEIGHT
+
+        decay = max(MIN_DECAY_WEIGHT, min(1.0, decay))
+
+        bucket = buckets[country]
+        bucket["score"] += importance * decay
+        bucket["raw_total"] += importance
+        bucket["count"] += 1
+
+        if published_dt:
+            latest_dt = bucket["latest_published_at"]
+            if latest_dt is None or published_dt > latest_dt:
+                bucket["latest_published_at"] = published_dt
+                bucket["latest_importance"] = importance
+
+    if not buckets:
+        return {}
+
+    scores = [bucket["score"] for bucket in buckets.values() if bucket["score"] > 0]
+    if scores:
+        min_score = min(scores)
+        max_score = max(scores)
+    else:
+        min_score = 0.0
+        max_score = 0.0
+    range_score = max_score - min_score
+
+    result: Dict[str, Dict[str, Optional[float]]] = {}
+
+    for country, bucket in buckets.items():
+        score = bucket["score"]
+        if range_score <= 0:
+            normalized = 1.0 if score > 0 else 0.0
+        else:
+            normalized = (score - min_score) / range_score
+        normalized = max(0.0, min(1.0, normalized))
+
+        avg_importance = (
+            bucket["raw_total"] / bucket["count"] if bucket["count"] else None
+        )
+
+        latest_dt = bucket["latest_published_at"]
+        result[country] = {
+            "normalized": normalized,
+            "score": score,
+            "article_count": bucket["count"],
+            "avg_importance": avg_importance,
+            "latest_importance": bucket.get("latest_importance"),
+            "latest_published_at": latest_dt.isoformat() if latest_dt else None,
+        }
+
+    return result
+
+
+def _parse_datetime(value: Optional[str]) -> Optional[datetime]:
+    if not value:
+        return None
+
+    try:
+        clean = value.strip()
+    except AttributeError:
+        return None
+
+    if clean.endswith("Z"):
+        clean = clean[:-1] + "+00:00"
+
+    try:
+        return datetime.fromisoformat(clean)
+    except ValueError:
+        return None
+
+
+def _ensure_timezone(dt: datetime, *, default_tz: timezone) -> datetime:
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=default_tz)
+    return dt.astimezone(default_tz)
 
 
 @app.get("/health")

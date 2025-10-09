@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {GUI} from "https://cdn.skypack.dev/lil-gui@0.17.0";
+import {COUNTRY_TURKISH_DISPLAY_NAMES} from "./country-names-tr.js";
 
 // --- YENİ KONTROL KODUNU BURAYA EKLE ---
 console.log("Script çalışmaya başladı. #map elementi:", document.querySelector("#map"));
@@ -29,7 +30,38 @@ const leaderboardOverlay = document.querySelector(".leaderboard-overlay");
 const leaderboardModal = document.querySelector(".leaderboard-modal");
 const leaderboardListEl = document.querySelector("#leaderboard-list");
 const leaderboardCloseBtn = document.querySelector(".leaderboard-close-btn");
+
+const COUNTRY_EXTRA_ALIASES = {
+    "Turkiye": "Türkiye",
+    "Republic of Türkiye": "Türkiye",
+    "Republic of Turkey": "Türkiye",
+    "Cote d'Ivoire": "Fildişi Sahili",
+    "Côte d’Ivoire": "Fildişi Sahili",
+    "Ivory Coast": "Fildişi Sahili",
+    "State of Palestine": "Filistin",
+    "Palestinian Territories": "Filistin"
+};
+
+const COUNTRY_ALIASES = Object.freeze({
+    ...COUNTRY_TURKISH_DISPLAY_NAMES,
+    ...COUNTRY_EXTRA_ALIASES
+});
+
 let newsDataCache = null;
+let countryScoresCache = null;
+let countryScoresMeta = null;
+
+const countryFillOverrides = new Map();
+
+const importanceScoreEl = document.querySelector("#importanceScore");
+const importanceAvgEl = document.querySelector("#importanceAvg");
+const importanceCountEl = document.querySelector("#importanceCount");
+const importanceLatestEl = document.querySelector("#importanceLatest");
+const importanceNormalizedEl = document.querySelector("#importanceNormalized");
+const importanceRankEl = document.querySelector("#importanceRank");
+const importanceProgressEl = document.querySelector(".importance-progress");
+const importanceProgressFillEl = document.querySelector(".importance-progress-fill");
+const legendGradientEl = document.querySelector(".legend-gradient");
 
 let renderer, scene, camera, rayCaster, pointer, controls;
 let globeGroup, globeColorMesh, globeStrokesMesh, globeSelectionOuterMesh;
@@ -47,6 +79,17 @@ const params = {
     hiResScalingFactor: 2,
     lowResScalingFactor: .7
 }
+
+const importanceColorStops = [
+    { stop: 0.0, color: [154, 149, 145] },
+    { stop: 0.35, color: [79, 120, 196] },
+    { stop: 0.7, color: [241, 181, 81] },
+    { stop: 1.0, color: [215, 75, 59] }
+];
+
+const numberFormatter = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
+const percentFormatter = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const integerFormatter = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 
 
 let hoveredCountryIdx = 6;
@@ -69,8 +112,57 @@ let staticMapUri;
 const bBoxes = [];
 const dataUris = [];
 
+function rgbToHex([r, g, b]) {
+    const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+    return `#${[clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function interpolateColor(stops, value) {
+    const v = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
+    for (let i = 1; i < stops.length; i++) {
+        const prev = stops[i - 1];
+        const next = stops[i];
+        if (v <= next.stop) {
+            const localSpan = next.stop - prev.stop || 1;
+            const t = (v - prev.stop) / localSpan;
+            return [
+                prev.color[0] + (next.color[0] - prev.color[0]) * t,
+                prev.color[1] + (next.color[1] - prev.color[1]) * t,
+                prev.color[2] + (next.color[2] - prev.color[2]) * t,
+            ];
+        }
+    }
+    return stops[stops.length - 1].color;
+}
+
+function colorForImportance(value) {
+    return rgbToHex(interpolateColor(importanceColorStops, value));
+}
+
+function normalizeCountryName(value) {
+    return (value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+function resolveAliasName(name, data) {
+    if (!name || !data) return null;
+    if (data[name]) return name;
+    const alias = COUNTRY_ALIASES[name];
+    if (alias && data[alias]) return alias;
+    const target = normalizeCountryName(name);
+    const match = Object.keys(data).find((key) => normalizeCountryName(key) === target);
+    return match || null;
+}
+
+function updateLegendGradient() {
+    if (!legendGradientEl) return;
+    const gradientStops = importanceColorStops
+        .map((stop) => `${rgbToHex(stop.color)} ${Math.round(stop.stop * 100)}%`)
+        .join(", ");
+    legendGradientEl.style.background = `linear-gradient(90deg, ${gradientStops})`;
+}
 
 bootstrap();
+updateLegendGradient();
 leaderboardBtn.addEventListener('click', showLeaderboard);
 leaderboardOverlay.addEventListener('click', hideLeaderboard);
 leaderboardCloseBtn.addEventListener('click', hideLeaderboard);
@@ -95,6 +187,13 @@ function bootstrap() {
         initUserProfile();
         initScene();
         createControls();
+        loadCountryScores()
+            .then(() => {
+                applyCountryImportanceColors();
+            })
+            .catch((error) => {
+                console.warn("Önem skoru verisi ilk yüklemede alınamadı.", error);
+            });
         // make the country panel inert by default to avoid focus being trapped
         try { if (countryPanelEl) countryPanelEl.inert = true; } catch (e) { /* ignore */ }
         window.addEventListener("resize", updateSize);
@@ -235,25 +334,165 @@ async function loadNewsData() {
 // Resolve a country key in data using case/diacritic-insensitive compare and aliases
 function resolveCountryKey(countryName, dataObj) {
     if (!dataObj) return null;
-    if (countryName in dataObj) return countryName;
+    return resolveAliasName(countryName, dataObj);
+}
 
-    const aliases = {
-        "Turkey": "Türkiye",
-        "Turkiye": "Türkiye",
-        "Palestine": "Filistin",
-        "State of Palestine": "Filistin",
-        "Israel": "İsrail",
-        "Cote d'Ivoire": "Côte d’Ivoire",
-        "Ivory Coast": "Côte d’Ivoire"
-    };
-    if (aliases[countryName] && dataObj[aliases[countryName]]) {
-        return aliases[countryName];
+async function loadCountryScores(forceRefresh = false) {
+    if (countryScoresCache && !forceRefresh) {
+        return countryScoresCache;
     }
 
-    const normalize = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    const target = normalize(countryName);
-    const match = Object.keys(dataObj).find((k) => normalize(k) === target);
-    return match || null;
+    const emptyPayload = {
+        byName: new Map(),
+        byNormalized: new Map(),
+        list: []
+    };
+
+    try {
+        const resp = await fetch(`${API_BASE_URL}/country-scores`, {
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        });
+        if (!resp.ok) throw new Error(`Önem skorları alınamadı (${resp.status})`);
+
+        const payload = await resp.json();
+        const countries = payload?.countries || {};
+        const entries = Object.entries(countries).map(([name, stats]) => {
+            const normalized = Math.max(0, Math.min(1, Number(stats?.normalized ?? 0)));
+            return {
+                name,
+                normalized,
+                score: Number(stats?.score ?? 0),
+                articleCount: Number(stats?.article_count ?? 0),
+                avgImportance: typeof stats?.avg_importance === "number" ? stats.avg_importance : null,
+                latestImportance: typeof stats?.latest_importance === "number" ? stats.latest_importance : null,
+                latestPublishedAt: stats?.latest_published_at || null
+            };
+        });
+
+        entries.sort((a, b) => b.normalized - a.normalized);
+
+        const byName = new Map();
+        const byNormalized = new Map();
+
+        entries.forEach((entry, idx) => {
+            entry.rank = idx + 1;
+            byName.set(entry.name, entry);
+            byNormalized.set(normalizeCountryName(entry.name), entry);
+        });
+
+        Object.entries(COUNTRY_ALIASES).forEach(([alias, canonical]) => {
+            const canonicalEntry = byName.get(canonical) || byName.get(alias) || byNormalized.get(normalizeCountryName(canonical));
+            if (canonicalEntry) {
+                byName.set(alias, canonicalEntry);
+                byNormalized.set(normalizeCountryName(alias), canonicalEntry);
+            }
+        });
+
+        countryScoresCache = { byName, byNormalized, list: entries };
+        countryScoresMeta = {
+            generatedAt: payload?.generated_at || null,
+            decayDays: payload?.decay_days || null,
+            totalCountries: entries.length
+        };
+        return countryScoresCache;
+    } catch (error) {
+        console.warn("Önem skorları alınamadı, varsayılan renklere geri dönülüyor.", error);
+        countryScoresCache = emptyPayload;
+        countryScoresMeta = { generatedAt: null, decayDays: null, totalCountries: 0 };
+        return countryScoresCache;
+    }
+}
+
+function findCountryImportanceEntry(countryName) {
+    if (!countryScoresCache) return null;
+    if (!countryName) return null;
+    const direct = countryScoresCache.byName.get(countryName);
+    if (direct) return direct;
+    const normalizedKey = normalizeCountryName(countryName);
+    return countryScoresCache.byNormalized.get(normalizedKey) || null;
+}
+
+function rebuildGlobeColorTexture() {
+    if (!svgMapDomEl || !globeColorMesh) return;
+    svgMapDomEl.setAttribute("fill", params.defaultColor);
+    const svgData = new XMLSerializer().serializeToString(svgMapDomEl);
+    const uri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgData);
+    setMapTexture(globeColorMesh.material, uri);
+}
+
+function applyCountryImportanceColors() {
+    if (!countryScoresCache || !svgCountries.length) return;
+    svgCountries.forEach((path) => {
+        const countryName = path.getAttribute("data-name");
+        const entry = findCountryImportanceEntry(countryName);
+        const color = entry ? colorForImportance(entry.normalized) : params.defaultColor;
+        path.setAttribute("fill", color);
+        if (entry) {
+            countryFillOverrides.set(countryName, color);
+        } else {
+            countryFillOverrides.delete(countryName);
+        }
+    });
+    rebuildGlobeColorTexture();
+}
+
+async function updateCountryImportanceUI(countryName) {
+    const needsUi = [
+        importanceScoreEl,
+        importanceAvgEl,
+        importanceCountEl,
+        importanceLatestEl,
+        importanceNormalizedEl,
+        importanceRankEl,
+        importanceProgressEl,
+        importanceProgressFillEl
+    ].some(Boolean);
+    if (!needsUi) return;
+
+    await loadCountryScores();
+    const entry = findCountryImportanceEntry(countryName);
+
+    const setText = (el, value) => {
+        if (!el) return;
+        el.textContent = value;
+    };
+
+    if (!entry) {
+        setText(importanceScoreEl, "—");
+        setText(importanceAvgEl, "—");
+        setText(importanceCountEl, "0");
+        setText(importanceLatestEl, "—");
+        setText(importanceNormalizedEl, "—");
+        setText(importanceRankEl, "Veri yok");
+        if (importanceProgressFillEl) importanceProgressFillEl.style.width = "0%";
+        if (importanceProgressEl) {
+            importanceProgressEl.setAttribute("aria-valuenow", "0");
+            importanceProgressEl.setAttribute("aria-valuemin", "0");
+            importanceProgressEl.setAttribute("aria-valuemax", "100");
+        }
+        return;
+    }
+
+    const normalizedPct = Math.round(entry.normalized * 100);
+    const totalCountries = countryScoresMeta?.totalCountries || entry.rank;
+
+    setText(importanceScoreEl, numberFormatter.format(entry.score));
+    setText(importanceAvgEl, entry.avgImportance != null ? numberFormatter.format(entry.avgImportance) : "—");
+    setText(importanceCountEl, integerFormatter.format(entry.articleCount));
+    setText(importanceLatestEl, entry.latestPublishedAt ? formatPublishedDate(entry.latestPublishedAt) : "—");
+    setText(importanceNormalizedEl, percentFormatter.format(normalizedPct) + "%");
+    setText(importanceRankEl, `#${integerFormatter.format(entry.rank)} / ${integerFormatter.format(totalCountries)}`);
+
+    if (importanceProgressFillEl) {
+        importanceProgressFillEl.style.width = `${normalizedPct}%`;
+        importanceProgressFillEl.setAttribute("aria-hidden", "true");
+    }
+    if (importanceProgressEl) {
+        importanceProgressEl.setAttribute("aria-valuenow", String(normalizedPct));
+        importanceProgressEl.setAttribute("aria-valuemin", "0");
+        importanceProgressEl.setAttribute("aria-valuemax", "100");
+    }
 }
 
 
@@ -357,7 +596,15 @@ function prepareHiResTextures() {
     svgData = new XMLSerializer().serializeToString(svgMapDomEl);
     staticMapUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgData);
     setMapTexture(globeStrokesMesh.material, staticMapUri);
-    countryNameEl.innerHTML = svgCountries[hoveredCountryIdx].getAttribute("data-name");
+    svgMapDomEl.setAttribute("fill", params.defaultColor);
+    svgMapDomEl.setAttribute("stroke", params.strokeColor);
+    if (countryNameEl) {
+        countryNameEl.textContent = getCountryNameByIdx(hoveredCountryIdx);
+    }
+
+    if (countryScoresCache) {
+        applyCountryImportanceColors();
+    }
 
 }
 
@@ -427,9 +674,14 @@ function formatPublishedDate(value) {
     return value;
 }
 
-function getCountryNameByIdx(idx) {
+function getCountryNameByIdx(idx, options = {}) {
     const el = svgCountries[idx];
-    return el ? (el.getAttribute("data-name") || "Bilinmeyen Ülke") : "Bilinmeyen Ülke";
+    if (!el) return "Bilinmeyen Ülke";
+    const englishName = el.getAttribute("data-name") || "Bilinmeyen Ülke";
+    if (options.localized === false) {
+        return englishName;
+    }
+    return COUNTRY_ALIASES[englishName] || englishName;
 }
 
 function ensureCountryNews(name) {
@@ -582,13 +834,17 @@ function createAudioFallbackBadge() {
 
 function enterCountry(idx, focusPoint = null) {
     selectedCountryIdx = idx;
+    const countryName = getCountryNameByIdx(idx);
     if (Number.isInteger(idx) && dataUris[idx]) {
         setMapTexture(globeSelectionOuterMesh.material, dataUris[idx]);
     }
     if (countryNameEl) {
-        countryNameEl.textContent = getCountryNameByIdx(idx);
+        countryNameEl.textContent = countryName;
     }
     populateCountryDetail(idx);
+    updateCountryImportanceUI(countryName).catch((error) => {
+        console.warn("Önem skoru paneli güncellenemedi.", error);
+    });
     // show panel and make main app inert for accessibility
     document.body.classList.add("country-open");
     if (countryPanelEl) {
@@ -613,6 +869,7 @@ function exitCountry() {
     resetGlobeFocus();
     selectedCountryIdx = null;
     lastIntersectionPoint = null;
+    updateCountryImportanceUI(null).catch(() => {});
 }
 
 function computeFocusVectorFromIdx(idx) {
@@ -750,7 +1007,9 @@ function updateMap(uv = {x: 0, y: 0}) {
                     hoveredCountryIdx = i;
                     if (selectedCountryIdx === null) {
                         setMapTexture(globeSelectionOuterMesh.material, dataUris[hoveredCountryIdx]);
-                        countryNameEl.innerHTML = svgCountries[hoveredCountryIdx].getAttribute("data-name");
+                        if (countryNameEl) {
+                            countryNameEl.textContent = getCountryNameByIdx(hoveredCountryIdx);
+                        }
                     }
                     break;
                 }
