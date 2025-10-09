@@ -52,6 +52,17 @@ const params = {
 let hoveredCountryIdx = 6;
 let isTouchScreen = false;
 let isHoverable = true;
+let selectedCountryIdx = null;
+let lastIntersectionPoint = null;
+let storedCameraState = null;
+let cameraZoomTween = null;
+let globeRotationTween = null;
+
+const baseMaterialOpacity = {
+    color: 1,
+    stroke: 1,
+    selection: 1
+};
 
 const textureLoader = new THREE.TextureLoader();
 let staticMapUri;
@@ -116,7 +127,9 @@ containerEl && containerEl.addEventListener("click", (e) => {
 
     if (intersects.length > 0) {
         console.log("Panel açılıyor, ülke indeksi:", hoveredCountryIdx); 
-        enterCountry(hoveredCountryIdx);
+        const intersectionPoint = intersects[0].point.clone();
+        lastIntersectionPoint = intersectionPoint;
+        enterCountry(hoveredCountryIdx, intersectionPoint);
     } else {
         console.log("Tıklama küre ile kesişmedi."); 
     }
@@ -161,22 +174,62 @@ function initScene() {
 
     gsap.ticker.add(render);
 }
+function cloneGroupedNews(obj) {
+    try {
+        return obj ? JSON.parse(JSON.stringify(obj)) : {};
+    } catch (_) {
+        return obj || {};
+    }
+}
+
+function mergeGroupedNews(base = {}, extra = {}) {
+    const result = cloneGroupedNews(base);
+    Object.entries(extra || {}).forEach(([country, categories]) => {
+        if (!country) return;
+        if (!result[country]) result[country] = {};
+        Object.entries(categories || {}).forEach(([categoryName, items]) => {
+            if (!categoryName) return;
+            if (!result[country][categoryName]) result[country][categoryName] = [];
+            result[country][categoryName] = result[country][categoryName].concat(items || []);
+        });
+    });
+    return result;
+}
+
+function resolveMediaUrl(url) {
+    if (!url) return null;
+    if (/^https?:\/\//i.test(url)) return url;
+    if (url.startsWith("/")) return `${API_BASE_URL}${url}`;
+    return url;
+}
+
 async function loadNewsData() {
     if (newsDataCache) return newsDataCache;
-    // prefer inline data if provided
-    if (window.NEWS_DATA) {
-        newsDataCache = window.NEWS_DATA;
-        return newsDataCache;
-    }
+
+    const legacyData = window.NEWS_DATA && Object.keys(window.NEWS_DATA).length
+        ? cloneGroupedNews(window.NEWS_DATA)
+        : {};
+
+    newsDataCache = legacyData;
+
     try {
-        const resp = await fetch("data/news.json", { cache: "no-store" });
-        if (!resp.ok) throw new Error("news.json yüklenemedi");
-        newsDataCache = await resp.json();
-    } catch (e) {
-        newsDataCache = {};
-        console.warn(e);
+        const resp = await fetch(`${API_BASE_URL}/articles?limit=200`, {
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        });
+        if (!resp.ok) throw new Error(`Makale API hatası: ${resp.status}`);
+        const payload = await resp.json();
+        const items = Array.isArray(payload?.items) ? payload.items : [];
+        if (items.length) {
+            const grouped = groupArticlesByCountry(items);
+            newsDataCache = mergeGroupedNews(newsDataCache, grouped);
+        }
+    } catch (error) {
+        if (!newsDataCache) newsDataCache = {};
+        console.warn("Makale API erişilemedi, yerel verilere dönülüyor.", error);
     }
-    return newsDataCache;
+
+    return newsDataCache || {};
 }
 
 // Resolve a country key in data using case/diacritic-insensitive compare and aliases
@@ -260,6 +313,10 @@ function createGlobe() {
     globeStrokesMesh = new THREE.Mesh(globeGeometry, globeStrokeMaterial);
     globeSelectionOuterMesh = new THREE.Mesh(globeGeometry, outerSelectionColorMaterial);
 
+    baseMaterialOpacity.color = globeColorMesh.material.opacity ?? 1;
+    baseMaterialOpacity.stroke = globeStrokesMesh.material.opacity ?? 1;
+    baseMaterialOpacity.selection = globeSelectionOuterMesh.material.opacity ?? 1;
+
     globeStrokesMesh.renderOrder = 2;
 
     globeGroup.add(globeStrokesMesh, globeSelectionOuterMesh, globeColorMesh);
@@ -331,6 +388,45 @@ function prepareLowResTextures() {
 // Simple placeholder news store keyed by country name
 const countryNews = {};
 
+function groupArticlesByCountry(items) {
+    const grouped = {};
+    items.forEach((article) => {
+        if (!article || typeof article !== "object") return;
+        const countryKey = article.country || "Diğer";
+        const categoryKey = article.category || "Genel";
+        if (!grouped[countryKey]) grouped[countryKey] = {};
+        if (!grouped[countryKey][categoryKey]) grouped[countryKey][categoryKey] = [];
+
+        grouped[countryKey][categoryKey].push({
+            title: article.title || "Başlıksız haber",
+            summary: article.summary || "",
+            city: article.city || "",
+            date: article.published_at || "",
+            url: article.url || "",
+            image_url: article.image_url || "",
+            audio_url: article.audio_url || ""
+        });
+    });
+    return grouped;
+}
+
+function formatPublishedDate(value) {
+    if (!value) return "";
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) {
+        try {
+            return parsed.toLocaleDateString("tr-TR", {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            });
+        } catch (_) {
+            // fallback to ISO string if locale fails
+        }
+    }
+    return value;
+}
+
 function getCountryNameByIdx(idx) {
     const el = svgCountries[idx];
     return el ? (el.getAttribute("data-name") || "Bilinmeyen Ülke") : "Bilinmeyen Ülke";
@@ -365,20 +461,23 @@ function populateCountryDetail(idx) {
             try { console.debug("Country:", name, "-> key:", key); } catch(_) {}
             const perCountry = key ? data[key] : undefined;
             try { console.debug('perCountry exists:', !!perCountry, 'keys:', Object.keys(data || {}).slice(0,10)); } catch(_) {}
-            if (!perCountry) {
-                // fallback: placeholder items
-                const items = ensureCountryNews(name);
-                if (!items || !items.length) {
+            const countryArticles = perCountry && Object.keys(perCountry).length ? perCountry : null;
+
+            if (!countryArticles) {
+                const fallbackItems = ensureCountryNews(name);
+                if (!fallbackItems || !fallbackItems.length) {
                     const empty = document.createElement("div");
                     empty.className = "news-empty";
                     empty.textContent = "Bu ülke için haber bulunamadı.";
                     newsListEl.appendChild(empty);
                 } else {
-                    items.forEach((item) => {
+                    fallbackItems.forEach((item) => {
                         const li = document.createElement("li");
+                        li.className = "news-item";
                         const a = document.createElement("a");
+                        a.className = "news-title";
                         a.href = item.url || "#";
-                        a.textContent = item.title + " (" + item.date + ")";
+                        a.textContent = item.title + (item.date ? " (" + item.date + ")" : "");
                         if (!item.url) a.addEventListener("click", (ev) => ev.preventDefault());
                         li.appendChild(a);
                         newsListEl.appendChild(li);
@@ -387,10 +486,9 @@ function populateCountryDetail(idx) {
                 return;
             }
 
-            // Render categories
             newsListEl.innerHTML = "";
-            Object.keys(perCountry).forEach((categoryName) => {
-                const catItems = perCountry[categoryName] || [];
+            Object.keys(countryArticles).forEach((categoryName) => {
+                const catItems = countryArticles[categoryName] || [];
                 const header = document.createElement("h4");
                 header.className = "news-category";
                 header.textContent = categoryName;
@@ -398,44 +496,98 @@ function populateCountryDetail(idx) {
 
                 const ul = document.createElement("ul");
                 ul.className = "category-items";
+
                 if (!catItems.length) {
                     const li = document.createElement("li");
+                    li.className = "news-item empty";
                     li.textContent = "Bu kategoride haber yok.";
                     ul.appendChild(li);
                 } else {
                     catItems.forEach((item) => {
                         const li = document.createElement("li");
-                        const a = document.createElement("a");
-                        a.textContent = (item.title || "Haber") + (item.date ? " (" + item.date + ")" : "");
+                        li.className = "news-item";
+
+                        const titleLink = document.createElement("a");
+                        titleLink.className = "news-title";
+                        titleLink.textContent = item.title || "Haber";
                         if (item.url) {
-                            a.href = item.url;
-                            a.target = "_blank";
-                            a.rel = "noopener noreferrer";
-
-                            a.addEventListener('click', (event) => {
+                            titleLink.href = item.url;
+                            titleLink.target = "_blank";
+                            titleLink.rel = "noopener noreferrer";
+                            titleLink.addEventListener("click", (event) => {
                                 event.preventDefault();
-
                                 const refId = `read:${item.url}`;
                                 grantXp('read', refId, 10);
-                                
                                 window.open(item.url, '_blank');
                             });
-
                         } else {
-                            a.href = "#";
-                            a.addEventListener("click", (ev) => ev.preventDefault());
+                            titleLink.href = "#";
+                            titleLink.setAttribute("aria-disabled", "true");
+                            titleLink.addEventListener("click", (ev) => ev.preventDefault());
                         }
-                        li.appendChild(a);
+                        li.appendChild(titleLink);
+
+                        const metaParts = [];
+                        if (item.city) metaParts.push(item.city);
+                        if (item.date) metaParts.push(formatPublishedDate(item.date));
+                        if (metaParts.length) {
+                            const meta = document.createElement("div");
+                            meta.className = "news-meta";
+                            meta.textContent = metaParts.join(" • ");
+                            li.appendChild(meta);
+                        }
+
+                        if (item.summary) {
+                            const summary = document.createElement("p");
+                            summary.className = "news-summary";
+                            summary.textContent = item.summary;
+                            li.appendChild(summary);
+                        }
+
+                        if (item.audio_url) {
+                            const resolvedAudio = resolveMediaUrl(item.audio_url);
+                            if (resolvedAudio) {
+                                const audio = document.createElement("audio");
+                                audio.controls = true;
+                                audio.preload = "none";
+                                audio.src = resolvedAudio;
+                                audio.className = "news-audio";
+                                audio.onerror = () => {
+                                    console.warn("Ses kaynağı yüklenemedi, varsayılan uyarı gösteriliyor.", item.audio_url);
+                                    audio.pause();
+                                    audio.replaceWith(createAudioFallbackBadge());
+                                };
+                                li.appendChild(audio);
+                            } else {
+                                li.appendChild(createAudioFallbackBadge());
+                            }
+                        }
+
                         ul.appendChild(li);
                     });
                 }
+
                 newsListEl.appendChild(ul);
             });
         });
     }
 }
 
-function enterCountry(idx) {
+function createAudioFallbackBadge() {
+    const badge = document.createElement("div");
+    badge.className = "audio-fallback";
+    badge.textContent = "Ses kaynağı şu anda kullanılamıyor";
+    return badge;
+}
+
+function enterCountry(idx, focusPoint = null) {
+    selectedCountryIdx = idx;
+    if (Number.isInteger(idx) && dataUris[idx]) {
+        setMapTexture(globeSelectionOuterMesh.material, dataUris[idx]);
+    }
+    if (countryNameEl) {
+        countryNameEl.textContent = getCountryNameByIdx(idx);
+    }
     populateCountryDetail(idx);
     // show panel and make main app inert for accessibility
     document.body.classList.add("country-open");
@@ -444,12 +596,9 @@ function enterCountry(idx) {
         // remove inert from panel so it can be focused
         countryPanelEl.inert = false;
     }
-    // inert the rest of the page to prevent focus being trapped behind aria-hidden
-    setMainContentInert(true);
     // move focus to back button for keyboard users
     try { backButtonEl && backButtonEl.focus(); } catch(_) {}
-    // optionally pause globe rotation for clarity
-    if (controls) controls.autoRotate = false;
+    focusGlobeOnCountry(focusPoint);
 }
 
 function exitCountry() {
@@ -459,27 +608,127 @@ function exitCountry() {
         countryPanelEl.setAttribute("aria-hidden", "true");
         countryPanelEl.inert = true;
     }
-    setMainContentInert(false);
     // remove focus from back button to avoid aria-hidden warnings
     try { document.activeElement && document.activeElement.blur(); } catch(_) {}
-    if (controls) controls.autoRotate = true;
+    resetGlobeFocus();
+    selectedCountryIdx = null;
+    lastIntersectionPoint = null;
 }
 
-// Helper: inert the main app content except the country panel and overlays
-function setMainContentInert(val) {
-    // mark everything under body as inert except elements that should remain interactive
-    const skipSelectors = ['.country-panel', '.leaderboard-overlay', '.leaderboard-modal'];
-    const children = Array.from(document.body.children);
-    children.forEach((el) => {
-        // if element is the panel or overlay, skip
-        if (skipSelectors.some(sel => el.matches && el.matches(sel))) return;
-        try {
-            el.inert = !!val;
-        } catch (e) {
-            // browsers without inert polyfill may throw; set aria-hidden as fallback
-            if (val) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
-        }
+function computeFocusVectorFromIdx(idx) {
+    const bbox = bBoxes[idx];
+    if (!bbox) return null;
+    const centerX = bbox.x + bbox.width / 2;
+    const centerY = bbox.y + bbox.height / 2;
+    const u = centerX / svgViewBox[0];
+    const v = centerY / svgViewBox[1];
+    const longitude = (u - 0.5) * Math.PI * 2;
+    const latitude = (0.5 - v) * Math.PI;
+    const x = Math.cos(latitude) * Math.sin(longitude);
+    const y = Math.sin(latitude);
+    const z = Math.cos(latitude) * Math.cos(longitude);
+    return new THREE.Vector3(x, y, z).normalize();
+}
+
+function focusGlobeOnCountry(point = null) {
+    if (!globeGroup || !camera) return;
+
+    let focusVector = null;
+    if (point instanceof THREE.Vector3) {
+        globeGroup.updateMatrixWorld();
+        const localPoint = globeGroup.worldToLocal(point.clone());
+        focusVector = localPoint.normalize();
+    }
+
+    if (!focusVector && typeof selectedCountryIdx === "number") {
+        focusVector = computeFocusVectorFromIdx(selectedCountryIdx);
+    }
+
+    if (!focusVector && lastIntersectionPoint) {
+        globeGroup.updateMatrixWorld();
+        focusVector = globeGroup.worldToLocal(lastIntersectionPoint.clone()).normalize();
+    }
+
+    if (!focusVector) {
+        focusVector = new THREE.Vector3(0, 0, 1);
+    }
+
+    if (!storedCameraState) {
+        storedCameraState = {
+            rotation: globeGroup.rotation.clone(),
+            zoom: camera.zoom,
+            autoRotate: controls ? controls.autoRotate : false,
+            autoRotateSpeed: controls ? controls.autoRotateSpeed : 0.4
+        };
+    }
+
+    const targetQuaternion = new THREE.Quaternion().setFromUnitVectors(focusVector, new THREE.Vector3(0, 0, 1));
+    const targetEuler = new THREE.Euler().setFromQuaternion(targetQuaternion, "XYZ");
+
+    if (globeRotationTween) globeRotationTween.kill();
+    globeRotationTween = gsap.to(globeGroup.rotation, {
+        duration: 1.1,
+        x: targetEuler.x,
+        y: targetEuler.y,
+        z: targetEuler.z,
+        ease: "power2.inOut"
     });
+
+    if (controls) {
+        controls.autoRotate = false;
+    }
+
+    const targetZoom = storedCameraState.zoom * 1.25;
+    if (cameraZoomTween) cameraZoomTween.kill();
+    cameraZoomTween = gsap.to(camera, {
+        duration: 1.0,
+        zoom: Math.min(targetZoom, 2.0),
+        onUpdate: () => camera.updateProjectionMatrix(),
+        ease: "power2.inOut"
+    });
+
+    gsap.to(globeColorMesh.material, { duration: 0.5, opacity: 0.25, ease: "power2.out" });
+    gsap.to(globeStrokesMesh.material, { duration: 0.5, opacity: 0.15, ease: "power2.out" });
+    gsap.to(globeSelectionOuterMesh.material, { duration: 0.5, opacity: 0.9, ease: "power2.out" });
+}
+
+function resetGlobeFocus() {
+    if (!globeGroup || !camera) return;
+
+    if (globeRotationTween) {
+        globeRotationTween.kill();
+        globeRotationTween = null;
+    }
+    if (cameraZoomTween) {
+        cameraZoomTween.kill();
+        cameraZoomTween = null;
+    }
+
+    if (storedCameraState) {
+        const {rotation, zoom, autoRotate, autoRotateSpeed} = storedCameraState;
+        globeRotationTween = gsap.to(globeGroup.rotation, {
+            duration: 1.0,
+            x: rotation.x,
+            y: rotation.y,
+            z: rotation.z,
+            ease: "power2.inOut"
+        });
+        cameraZoomTween = gsap.to(camera, {
+            duration: 1.0,
+            zoom: zoom,
+            onUpdate: () => camera.updateProjectionMatrix(),
+            ease: "power2.inOut"
+        });
+        if (controls) {
+            controls.autoRotate = autoRotate;
+            controls.autoRotateSpeed = autoRotateSpeed;
+        }
+        storedCameraState = null;
+    }
+
+    gsap.to(globeColorMesh.material, { duration: 0.5, opacity: baseMaterialOpacity.color, ease: "power2.out" });
+    gsap.to(globeStrokesMesh.material, { duration: 0.5, opacity: baseMaterialOpacity.stroke, ease: "power2.out" });
+    gsap.to(globeSelectionOuterMesh.material, { duration: 0.5, opacity: baseMaterialOpacity.selection, ease: "power2.out" });
 }
 
 function updateMap(uv = {x: 0, y: 0}) {
@@ -499,8 +748,10 @@ function updateMap(uv = {x: 0, y: 0}) {
             if (isHovering) {
                 if (i !== hoveredCountryIdx) {
                     hoveredCountryIdx = i;
-                    setMapTexture(globeSelectionOuterMesh.material, dataUris[hoveredCountryIdx]);
-                    countryNameEl.innerHTML = svgCountries[hoveredCountryIdx].getAttribute("data-name");
+                    if (selectedCountryIdx === null) {
+                        setMapTexture(globeSelectionOuterMesh.material, dataUris[hoveredCountryIdx]);
+                        countryNameEl.innerHTML = svgCountries[hoveredCountryIdx].getAttribute("data-name");
+                    }
                     break;
                 }
             }
@@ -601,7 +852,17 @@ async function updateUserProfileUI(userId) {
     if (!userId) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/me/${userId}`);
+        let response = await fetch(`${API_BASE_URL}/me/${userId}`);
+        if (response.status === 404) {
+            const displayName = `Oyuncu-${userId.substring(0, 4)}`;
+            const signupResp = await fetch(`${API_BASE_URL}/auth/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId, display_name: displayName })
+            });
+            if (!signupResp.ok) throw new Error('User auto signup failed');
+            response = await fetch(`${API_BASE_URL}/me/${userId}`);
+        }
         if (!response.ok) throw new Error('User data fetch failed');
         
         const data = await response.json();
