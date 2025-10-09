@@ -1,0 +1,224 @@
+/* Resetting default styles */
+body {
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    font-family: sans-serif;
+}
+
+/* Page container */
+.page {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 3;
+}
+
+/* Container for the globe */
+.globe-wrapper {
+    margin-top: 9vh; /* Adjust as needed */
+    position: relative;
+}
+
+/* Info overlay */
+.info {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+}
+
+.info span {
+    font-weight: bold;
+    text-shadow: 0 0 5px #ffffff; /* Adding text shadow for better visibility */
+    padding: .2em .6em;
+    border-radius: 2px;
+    font-size: 2em;
+}
+
+/* Prevent selection and provide better touch interaction */
+canvas {
+    cursor: pointer;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+/* SVG haritayı görünür yap */
+svg#map {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    position: static;   /* sabitleme yok */
+    visibility: visible;
+}
+
+/* Ülkelerin temel stili (opsiyonel) */
+#map path {
+    fill: #e6e6e6;
+    stroke: #555;
+    stroke-width: .5;
+    transition: fill .15s ease;
+}
+#map path:hover {
+    fill: #5aa7ff;
+}
+
+/* Country detail view */
+body.country-open .page {
+    align-items: center;
+    justify-content: center;
+    padding-right: clamp(0px, 32vw, 380px);
+}
+body.country-open {
+    overflow: hidden;
+}
+body.country-open #country,
+body.country-open .country-panel {
+    display: block;
+}
+
+@media (max-width: 900px) {
+    body.country-open .page {
+        padding-right: 0;
+    }
+}
+
+/* Country SVG shown when open */
+#country {
+    display: none;
+    width: min(90vw, 900px);
+    height: auto;
+    margin: 0 auto 8px;
+    max-height: 30vh;
+}
+#country path {
+    fill: #00C9A2;
+    stroke: #111;
+    stroke-width: 1;
+}
+
+.country-panel {
+    display: none;
+    max-width: 900px;
+    margin: 8px auto 12px;
+    padding: 16px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    border-radius: 12px;
+}
+.country-panel .back-button {
+    cursor: pointer;
+    border: none;
+    background: #f2f2f2;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+.country-title {
+    margin: 12px 0 8px;
+}
+.country-news h3 {
+    margin: 8px 0 8px;
+}
+.news-category {
+    margin: 14px 0 6px;
+    font-size: 1rem;
+    color: #333;
+}
+.news-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+}
+.category-items {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+}
+.news-item {
+    list-style: none;
+    background: #f7f7f7;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 6px;
+}
+
+.news-item.empty {
+    background: #fbfbfb;
+    color: #777;
+    font-style: italic;
+}
+
+.news-title {
+    font-weight: 600;
+    color: #1a2c36;
+    text-decoration: none;
+}
+
+.news-title:hover {
+    color: #005a9c;
+    text-decoration: underline;
+}
+
+.news-meta {
+    font-size: 0.85rem;
+    color: #5c6267;
+}
+
+.news-summary {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #2f3438;
+    line-height: 1.4;
+}
+
+.news-audio {
+    width: 100%;
+}
+
+.audio-fallback {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: #f2f2f2;
+    color: #666;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+
+/* Little GUI styles */
+.lil-gui {
+    --width: 350px; /* Adjust as needed */
+    max-width: 90%;
+    --widget-height: 20px;
+    font-size: 15px;
+    --input-font-size: 15px;
+    --padding: 10px;
+    --spacing: 10px;
+    --slider-knob-width: 5px;
+    --background-color: rgba(5, 0, 15, .8);
+    --widget-color: rgba(255, 255, 255, .3);
+    --focus-color: rgba(255, 255, 255, .4);
+    --hover-color: rgba(255, 255, 255, .5);
+    --font-family: monospace; /* Define font family */
+}
