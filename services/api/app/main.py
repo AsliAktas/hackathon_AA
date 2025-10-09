@@ -1,15 +1,19 @@
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Depends, status
 from fastapi.middleware.cors import CORSMiddleware 
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from fastapi.security import OAuth2PasswordBearer
+from pydantic import BaseModel, Field, EmailStr
 from typing import Optional, List, Literal, Dict, Any, Tuple, Set
 from sqlitedict import SqliteDict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from functools import lru_cache
+from uuid import uuid4
 import os, csv, json, math
 from collections import defaultdict
 from itertools import combinations
+from jose import JWTError, jwt
+from passlib.context import CryptContext
 
 app = FastAPI(title="Hackathon API", version="0.1.0")
 
@@ -29,8 +33,97 @@ DB_PATH = os.path.join(DATA_DIR, "demo.db")
 
 # Simple persistent dicts
 users = SqliteDict(DB_PATH, tablename="users", autocommit=True)
+user_email_index = SqliteDict(DB_PATH, tablename="user_email_index", autocommit=True)
 xp_events = SqliteDict(DB_PATH, tablename="xp_events", autocommit=True)
 scores = SqliteDict(DB_PATH, tablename="scores", autocommit=True)
+
+SECRET_KEY = os.environ.get("API_SECRET_KEY", "change-me-dev-secret")
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+
+def get_password_hash(password: str) -> str:
+    return pwd_context.hash(password)
+
+
+def verify_password(plain_password: str, hashed_password: Optional[str]) -> bool:
+    if not hashed_password:
+        return False
+    try:
+        return pwd_context.verify(plain_password, hashed_password)
+    except Exception:
+        return False
+
+
+def create_access_token(data: Dict[str, Any], expires_delta: Optional[timedelta] = None) -> str:
+    to_encode = data.copy()
+    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def normalise_email(value: str) -> str:
+    return value.strip().lower()
+
+
+def get_user_by_id(user_id: str) -> Optional[Dict[str, Any]]:
+    record = users.get(user_id)
+    if record:
+        # ensure legacy records have user_id field
+        record.setdefault("user_id", user_id)
+    return record
+
+
+def get_user_by_email(email: str) -> Optional[Dict[str, Any]]:
+    user_id = user_email_index.get(normalise_email(email))
+    if not user_id:
+        return None
+    return get_user_by_id(user_id)
+
+
+def serialise_user(user: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "user_id": user.get("user_id"),
+        "email": user.get("email"),
+        "display_name": user.get("display_name"),
+        "created_at": user.get("created_at"),
+    }
+
+
+def ensure_score_record(user_id: str) -> None:
+    if user_id not in scores:
+        scores[user_id] = 0
+
+
+def get_credentials_exception() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Kimlik doğrulaması başarısız oldu.",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+def get_current_user(token: str = Depends(oauth2_scheme)) -> Dict[str, Any]:
+    credentials_exception = get_credentials_exception()
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id: Optional[str] = payload.get("sub")
+        if user_id is None:
+            raise credentials_exception
+    except JWTError:
+        raise credentials_exception
+
+    user = get_user_by_id(user_id)
+    if user is None:
+        raise credentials_exception
+    return user
+
+
+def get_current_active_user(current_user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
+    return current_user
 
 AUDIO_DIR = Path(DATA_DIR) / "tts_out" / "all"
 if AUDIO_DIR.exists():
@@ -38,24 +131,36 @@ if AUDIO_DIR.exists():
 
 
 CONNECTION_COUNTRY_ALIASES = {
+    # ABD aliases
     "ABD": "ABD",
     "Amerika Birleşik Devletleri": "ABD",
     "Birleşik Devletler": "ABD",
     "USA": "ABD",
     "US": "ABD",
     "United States": "ABD",
-    "Birleşik Krallık": "Birleşik Krallık",
-    "İngiltere": "Birleşik Krallık",
-    "United Kingdom": "Birleşik Krallık",
-    "Great Britain": "Birleşik Krallık",
-    "Güney Kıbrıs": "Güney Kıbrıs Rum Kesimi",
-    "Güney Kıbrıs Rum Kesimi": "Güney Kıbrıs Rum Kesimi",
+    "United States of America": "ABD",
+    
+    # UK aliases  
+    "Birleşik Krallık": "İngiltere",
+    "İngiltere": "İngiltere",
+    "United Kingdom": "İngiltere",
+    "Great Britain": "İngiltere",
+    "United Kingdom of Great Britain and Northern Ireland": "İngiltere",
+    
+    # Kıbrıs aliases
+    "Güney Kıbrıs": "Kıbrıs",
+    "Güney Kıbrıs Rum Kesimi": "Kıbrıs",
+    
+    # Diğer aliases
     "Italia": "İtalya",
     "Bulgari stan": "Bulgaristan",
     "Çekya": "Çek Cumhuriyeti",
-    "Çek Cumhuriyeti": "Çek Cumhuriyeti",
     "İsviçre": "İsviçre",
     "Gazze Şeridi": "Filistin",
+    "State of Palestine": "Filistin",
+    "Palestinian Territories": "Filistin",
+    
+    # Gölge ülkeler/bölgeler - bunları yok say
     "Kuzey Kıbrıs Türk Cumhuriyeti": None,
     "Kuzey Kıbrıs Türk Cumhuriyeti (KKTC)": None,
     "Avrupa": None,
@@ -80,15 +185,42 @@ def _normalize_link_country(name: Optional[str]) -> Optional[str]:
         return cleaned
     return alias
 
-class Signup(BaseModel):
-    user_id: str = Field(..., description="Client-generated or UUID")
-    display_name: Optional[str] = None
-
 class XpEvent(BaseModel):
-    user_id: str
-    verb: Literal["read","quiz_correct","share","streak","bonus","custom"]
+    user_id: Optional[str] = Field(
+        None,
+        description="İstemciden gelen kullanıcı kimliği yok sayılır; sunucu jetondan elde eder."
+    )
+    verb: Literal["read", "quiz_correct", "share", "streak", "bonus", "custom"]
     amount: int = Field(ge=1, le=1000)
     ref_id: Optional[str] = Field(None, description="Idempotency key, e.g., article:123:quiz")
+
+
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(..., min_length=8)
+    display_name: Optional[str] = None
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(..., min_length=8)
+
+
+class TokenData(BaseModel):
+    sub: Optional[str] = None
+
+
+class UserProfile(BaseModel):
+    user_id: str
+    email: EmailStr
+    display_name: Optional[str] = None
+    created_at: Optional[str] = None
+
+
+class AuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserProfile
 
 
 class Article(BaseModel):
@@ -142,17 +274,55 @@ class CountryLinksResponse(BaseModel):
     generated_at: str
     links: List[CountryLink]
 
-@app.post("/auth/signup")
-def signup(payload: Signup):
-    if payload.user_id in users:
-        return {"ok": True, "user": users[payload.user_id]}
-    users[payload.user_id] = {"user_id": payload.user_id, "display_name": payload.display_name, "created_at": datetime.utcnow().isoformat()}
-    scores[payload.user_id] = 0
-    return {"ok": True, "user": users[payload.user_id]}
+@app.post("/auth/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
+def register(payload: RegisterRequest):
+    email = normalise_email(payload.email)
+    if user_email_index.get(email):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bu e-posta ile oluşturulmuş bir hesap zaten var.")
+
+    user_id = str(uuid4())
+    display_name = (payload.display_name or email.split("@")[0]).strip() or "Yeni Kullanıcı"
+    password_hash = get_password_hash(payload.password)
+
+    user_record = {
+        "user_id": user_id,
+        "email": email,
+        "display_name": display_name,
+        "password_hash": password_hash,
+        "created_at": datetime.utcnow().isoformat(),
+    }
+
+    users[user_id] = user_record
+    user_email_index[email] = user_id
+    ensure_score_record(user_id)
+
+    token = create_access_token({"sub": user_id})
+    profile = UserProfile(**serialise_user(user_record))
+    return AuthResponse(access_token=token, user=profile)
+
+
+@app.post("/auth/login", response_model=AuthResponse)
+def login(payload: LoginRequest):
+    email = normalise_email(payload.email)
+    user = get_user_by_email(email)
+    if not user or not verify_password(payload.password, user.get("password_hash")):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "E-posta veya şifre hatalı.")
+
+    ensure_score_record(user["user_id"])
+    token = create_access_token({"sub": user["user_id"]})
+    profile = UserProfile(**serialise_user(user))
+    return AuthResponse(access_token=token, user=profile)
+
+
+@app.get("/auth/me")
+def auth_me(current_user: Dict[str, Any] = Depends(get_current_active_user)):
+    ensure_score_record(current_user["user_id"])
+    return me(current_user["user_id"])
 
 @app.get("/me/{user_id}")
 def me(user_id: str):
-    if user_id not in users:
+    user = get_user_by_id(user_id)
+    if not user:
         raise HTTPException(404, "User not found")
 
     # --- YENİ EKLENEN SEVİYE HESAPLAMA MANTIĞI ---
@@ -166,7 +336,7 @@ def me(user_id: str):
     current_level_progress_xp = score - xp_for_current_level_start
 
     return {
-        "user": users[user_id],
+        "user": serialise_user(user),
         "score": score,
         "level": level,
         "level_progress_xp": current_level_progress_xp, # Mevcut seviyedeki ilerleme
@@ -174,16 +344,28 @@ def me(user_id: str):
     }
 
 @app.post("/xp")
-def add_xp(evt: XpEvent):
-    # idempotency via ref_id
+def add_xp(evt: XpEvent, current_user: Dict[str, Any] = Depends(get_current_active_user)):
+    user_id = current_user["user_id"]
+    ensure_score_record(user_id)
+
+    event_payload = {
+        "ts": datetime.utcnow().isoformat(),
+        "user_id": user_id,
+        "verb": evt.verb,
+        "amount": evt.amount,
+        "ref_id": evt.ref_id,
+    }
+
     if evt.ref_id:
-        key = f"{evt.user_id}:{evt.ref_id}"
+        key = f"{user_id}:{evt.ref_id}"
         if key in xp_events:
             return {"ok": True, "dedup": True}
-        xp_events[key] = {"ts": datetime.utcnow().isoformat(), **evt.dict()}
-    # update leaderboard score
-    scores[evt.user_id] = scores.get(evt.user_id, 0) + evt.amount
-    return {"ok": True, "new_score": scores[evt.user_id]}
+        xp_events[key] = event_payload
+    else:
+        xp_events[str(uuid4())] = event_payload
+
+    scores[user_id] = scores.get(user_id, 0) + evt.amount
+    return {"ok": True, "new_score": scores[user_id]}
 
 
 @app.get("/leaderboard")
@@ -193,7 +375,7 @@ def leaderboard(limit: int = 20):
 
     leaderboard_with_names = []
     for user_id, score in items:
-        user_info = users.get(user_id, {"display_name": "Bilinmeyen Kullanıcı"})
+        user_info = get_user_by_id(user_id) or {"display_name": "Bilinmeyen Kullanıcı"}
         leaderboard_with_names.append({
             "user_id": user_id,
             "display_name": user_info.get("display_name"),
@@ -657,23 +839,53 @@ def _aggregate_country_scores(
     if not buckets:
         return {}
 
-    scores = [bucket["score"] for bucket in buckets.values() if bucket["score"] > 0]
+    # İYİLEŞTİRİLMİŞ NORMALİZASYON:
+    # Az haberli ülkelerdeki önemli haberleri de görünür kılmak için
+    # logaritmik ölçekleme ve haber yoğunluğu bazlı hesaplama
+    
+    scores = []
+    for bucket in buckets.values():
+        if bucket["score"] > 0:
+            # Ortalama önem skorunu da hesaba kat
+            avg_imp = bucket["raw_total"] / bucket["count"] if bucket["count"] else 0
+            # Logaritmik ölçekleme: az haberli ama yüksek önemli ülkeler de görünsün
+            # count'a göre bonus: 1-5 haber için bonus ver
+            count_weight = min(1.0, bucket["count"] / 10.0)  # 10 habere kadar artış
+            # Skor = (decay'li skor) + (ortalama önem × sayı faktörü)
+            adjusted_score = bucket["score"] + (avg_imp * (1 - count_weight) * 2)
+            scores.append(adjusted_score)
+            bucket["adjusted_score"] = adjusted_score
+
     if scores:
-        min_score = min(scores)
-        max_score = max(scores)
+        # Logaritmik normalizasyon
+        log_scores = [math.log1p(s) for s in scores]  # log1p = log(1+x), sıfır hatası önler
+        min_log = min(log_scores)
+        max_log = max(log_scores)
     else:
-        min_score = 0.0
-        max_score = 0.0
-    range_score = max_score - min_score
+        min_log = 0.0
+        max_log = 0.0
+    
+    range_log = max_log - min_log
 
     result: Dict[str, Dict[str, Optional[float]]] = {}
 
     for country, bucket in buckets.items():
         score = bucket["score"]
-        if range_score <= 0:
+        adjusted_score = bucket.get("adjusted_score", score)
+        
+        if range_log <= 0:
             normalized = 1.0 if score > 0 else 0.0
         else:
-            normalized = (score - min_score) / range_score
+            log_score = math.log1p(adjusted_score)
+            normalized = (log_score - min_log) / range_log
+        
+        # Minimum görünürlük: Eğer önem skoru yüksekse, az haber bile olsa görünsün
+        avg_imp = bucket["raw_total"] / bucket["count"] if bucket["count"] else 0
+        if avg_imp >= 5.0 and normalized < 0.3:  # Çok önemli haberler için minimum görünürlük
+            normalized = max(normalized, 0.3)
+        elif avg_imp >= 3.0 and normalized < 0.15:  # Orta önemli haberler için minimum görünürlük
+            normalized = max(normalized, 0.15)
+        
         normalized = max(0.0, min(1.0, normalized))
 
         avg_importance = (

@@ -30,6 +30,17 @@ const leaderboardOverlay = document.querySelector(".leaderboard-overlay");
 const leaderboardModal = document.querySelector(".leaderboard-modal");
 const leaderboardListEl = document.querySelector("#leaderboard-list");
 const leaderboardCloseBtn = document.querySelector(".leaderboard-close-btn");
+const logoutBtn = document.querySelector("#logoutBtn");
+
+const AUTH_TOKEN_KEY = "ykAuthToken";
+const AUTH_USER_KEY = "ykAuthUser";
+
+const authOverlayEl = document.querySelector(".auth-overlay");
+const authTabs = authOverlayEl ? Array.from(authOverlayEl.querySelectorAll("[data-auth-tab]")) : [];
+const loginForm = authOverlayEl ? authOverlayEl.querySelector("#authLoginForm") : null;
+const registerForm = authOverlayEl ? authOverlayEl.querySelector("#authRegisterForm") : null;
+const authErrorEl = authOverlayEl ? authOverlayEl.querySelector(".auth-error") : null;
+const authTitleEl = authOverlayEl ? authOverlayEl.querySelector(".auth-title") : null;
 
 const COUNTRY_EXTRA_ALIASES = {
     "Turkiye": "Türkiye",
@@ -57,7 +68,9 @@ const COUNTRY_EXTRA_ALIASES = {
 const COUNTRY_CANONICAL_NAME_OVERRIDES = Object.freeze({
     "Amerika Birleşik Devletleri": "ABD",
     "Güney Kıbrıs Rum Kesimi": "Kıbrıs",
-    "Birleşik Krallık": "İngiltere"
+    "Birleşik Krallık": "İngiltere",
+    // Backend API'den gelen İngiltere adını Birleşik Krallık olarak eşle
+    "İngiltere": "İngiltere"
 });
 
 const COUNTRY_LOOKUP_ALIASES = (() => {
@@ -110,6 +123,7 @@ const canonicalToVectorMap = new Map();
 
 let countryLinksCache = null;
 let connectionsGroup = null;
+let authState = { token: null, user: null };
 
 const importanceScoreEl = document.querySelector("#importanceScore");
 const importanceAvgEl = document.querySelector("#importanceAvg");
@@ -133,7 +147,7 @@ const params = {
     hoverColor: "#00C9A2",
     fogColor: "#e4e5e6",
     fogDistance: 2.65,
-    strokeWidth: 2,
+    strokeWidth: 0.75,  // Optimal sınır kalınlığı
     hiResScalingFactor: 2,
     lowResScalingFactor: .7
 }
@@ -341,6 +355,13 @@ function updateLegendGradient() {
     legendGradientEl.style.background = `linear-gradient(90deg, ${gradientStops})`;
 }
 
+authTabs.forEach((tab) => {
+    tab.addEventListener('click', () => setAuthMode(tab.dataset.authTab));
+});
+if (loginForm) loginForm.addEventListener('submit', handleLoginSubmit);
+if (registerForm) registerForm.addEventListener('submit', handleRegisterSubmit);
+if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+
 bootstrap();
 updateLegendGradient();
 leaderboardBtn.addEventListener('click', showLeaderboard);
@@ -424,8 +445,9 @@ if (backButtonEl) {
 }
 
 function updateMousePosition(eX, eY) {
-    pointer.x = (eX - containerEl.offsetLeft) / containerEl.offsetWidth * 2 - 1;
-    pointer.y = -((eY - containerEl.offsetTop) / containerEl.offsetHeight) * 2 + 1;
+    const rect = containerEl.getBoundingClientRect();
+    pointer.x = ((eX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -(((eY - rect.top) / rect.height) * 2 - 1);
 }
 
 
@@ -436,14 +458,15 @@ function initScene() {
     scene = new THREE.Scene();
     scene.fog = new THREE.Fog(params.fogColor, 0, params.fogDistance);
 
-    camera = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, 0, 3);
-    camera.position.z = 1.3;
+    // Kamera boyutları ve pozisyonu küre büyümesine göre ayarlandı
+    camera = new THREE.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, 0, 3.5);
+    camera.position.z = 1.6;  // 1.3'ten 1.6'ya artırıldı
 
     globeGroup = new THREE.Group();
     scene.add(globeGroup);
 
     rayCaster = new THREE.Raycaster();
-    rayCaster.far = 1.15;
+    rayCaster.far = 1.44;  // Küre büyüdüğü için 1.15'ten 1.44'e artırıldı (1.15 * 1.25)
     pointer = new THREE.Vector2(-1, -1);
 
     createOrbitControls();
@@ -611,9 +634,10 @@ async function loadCountryLinks(forceRefresh = false) {
 
 function createConnectionArc(startVec, endVec, weight = 1, options = {}) {
     if (!startVec || !endVec) return null;
-    const start = startVec.clone().normalize().multiplyScalar(1.01);
-    const end = endVec.clone().normalize().multiplyScalar(1.01);
-    const mid = start.clone().add(end).normalize().multiplyScalar(1.2);
+    // Küre 1.25 kat büyük olduğu için vektörleri de ölçeklendiriyoruz
+    const start = startVec.clone().normalize().multiplyScalar(1.26);  // 1.01 * 1.25
+    const end = endVec.clone().normalize().multiplyScalar(1.26);
+    const mid = start.clone().add(end).normalize().multiplyScalar(1.5);  // 1.2 * 1.25
     const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
     const segments = 64;
     const radius = 0.003 + Math.min(Number.isFinite(weight) ? weight : 1, 12) * 0.0012;
@@ -796,7 +820,8 @@ function createOrbitControls() {
 }
 
 function createGlobe() {
-    const globeGeometry = new THREE.IcosahedronGeometry(1, 20);
+    // Küre boyutu %25 artırıldı: 1.0'dan 1.25'e
+    const globeGeometry = new THREE.IcosahedronGeometry(1.25, 20);
 
     const globeColorMaterial = new THREE.MeshBasicMaterial({
         transparent: true,
@@ -1307,7 +1332,9 @@ function render() {
 }
 
 function updateSize() {
-    const side = Math.min(500, Math.min(window.innerWidth, window.innerHeight) - 50);
+    // Canvas boyutu artırıldı: 500'den 700'e, padding 50'den 20'ye
+    // Böylece harita ekranda daha fazla yer kaplıyor
+    const side = Math.min(700, Math.min(window.innerWidth, window.innerHeight) - 20);
     containerEl.style.width = side + "px";
     containerEl.style.height = side + "px";
     renderer.setSize(side, side);
@@ -1347,71 +1374,227 @@ function createControls() {
         .name("fog distance");
 }
 
-async function getOrCreateUser() {
-    let userId = localStorage.getItem("yapayKalemUserId");
-    if (userId) {
-        return userId;
+function restoreAuthState() {
+    const storedToken = localStorage.getItem(AUTH_TOKEN_KEY);
+    const storedUser = localStorage.getItem(AUTH_USER_KEY);
+    let parsedUser = null;
+    if (storedUser) {
+        try {
+            parsedUser = JSON.parse(storedUser);
+        } catch (_) {
+            parsedUser = null;
+        }
+    }
+    authState = {
+        token: storedToken || null,
+        user: parsedUser,
+    };
+}
+
+function persistAuthState() {
+    if (authState.token) {
+        localStorage.setItem(AUTH_TOKEN_KEY, authState.token);
+    } else {
+        localStorage.removeItem(AUTH_TOKEN_KEY);
     }
 
-    userId = crypto.randomUUID();
-    const displayName = `Oyuncu-${userId.substring(0, 4)}`;
-
-    try {
-        const response = await fetch(`${API_BASE_URL}/auth/signup`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                user_id: userId,
-                display_name: displayName
-            })
-        });
-
-        if (!response.ok) throw new Error('Signup failed');
-
-        localStorage.setItem("yapayKalemUserId", userId);
-        return userId;
-
-    } catch (error) {
-        console.error("Kullanıcı oluşturulamadı:", error);
-        return null;
+    if (authState.user) {
+        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(authState.user));
+    } else {
+        localStorage.removeItem(AUTH_USER_KEY);
     }
 }
 
-async function updateUserProfileUI(userId) {
-    if (!userId) return;
+function setAuthState(token, user) {
+    authState.token = token || null;
+    authState.user = user || null;
+    persistAuthState();
+}
+
+function setLoggedOutUI() {
+    if (displayNameEl) displayNameEl.textContent = "Lütfen giriş yapın";
+    if (userLevelEl) userLevelEl.textContent = "-";
+    if (xpTextEl) xpTextEl.textContent = "0 / 100 XP";
+    if (xpProgressBarEl) xpProgressBarEl.style.width = "0%";
+}
+
+function renderAuthError(message = "") {
+    if (!authErrorEl) return;
+    authErrorEl.textContent = message;
+    authErrorEl.classList.toggle("visible", Boolean(message));
+}
+
+function setAuthMode(mode = "login") {
+    if (authOverlayEl) {
+        authOverlayEl.setAttribute("data-mode", mode);
+    }
+    if (authTitleEl) {
+        authTitleEl.textContent = mode === "login" ? "Giriş Yap" : "Kayıt Ol";
+    }
+    authTabs.forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.authTab === mode);
+    });
+    if (loginForm) loginForm.classList.toggle("hidden", mode !== "login");
+    if (registerForm) registerForm.classList.toggle("hidden", mode !== "register");
+    renderAuthError("");
+}
+
+function openAuthModal(mode = "login") {
+    if (!authOverlayEl) return;
+    setAuthMode(mode);
+    authOverlayEl.classList.remove("hidden");
+    authOverlayEl.classList.add("visible");
+    try {
+        const focusTarget = mode === "login" ? loginForm?.querySelector("input") : registerForm?.querySelector("input");
+        focusTarget && focusTarget.focus();
+    } catch (_) {
+        // ignore focus issues
+    }
+}
+
+function closeAuthModal() {
+    if (!authOverlayEl) return;
+    authOverlayEl.classList.remove("visible");
+    authOverlayEl.classList.add("hidden");
+    renderAuthError("");
+}
+
+async function onAuthSuccess(payload) {
+    if (!payload || !payload.access_token || !payload.user) {
+        throw new Error("Eksik kimlik doğrulama yanıtı");
+    }
+    setAuthState(payload.access_token, payload.user);
+    closeAuthModal();
+    await updateUserProfileUI();
+}
+
+async function handleLoginSubmit(event) {
+    event.preventDefault();
+    if (!loginForm) return;
+
+    const formData = new FormData(loginForm);
+    const email = String(formData.get("email") || "").trim();
+    const password = String(formData.get("password") || "");
+
+    if (!email || !password) {
+        renderAuthError("E-posta ve şifre zorunlu.");
+        return;
+    }
 
     try {
-        let response = await fetch(`${API_BASE_URL}/me/${userId}`);
-        if (response.status === 404) {
-            const displayName = `Oyuncu-${userId.substring(0, 4)}`;
-            const signupResp = await fetch(`${API_BASE_URL}/auth/signup`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: userId, display_name: displayName })
-            });
-            if (!signupResp.ok) throw new Error('User auto signup failed');
-            response = await fetch(`${API_BASE_URL}/me/${userId}`);
+        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                renderAuthError("E-posta veya şifre hatalı.");
+                return;
+            }
+            throw new Error(`Giriş başarısız (${response.status})`);
         }
-        if (!response.ok) throw new Error('User data fetch failed');
-        
+
+        const payload = await response.json();
+        await onAuthSuccess(payload);
+        loginForm.reset();
+    } catch (error) {
+        console.error("Giriş yapılamadı:", error);
+        renderAuthError("Giriş sırasında bir hata oluştu. Lütfen tekrar deneyin.");
+    }
+}
+
+async function handleRegisterSubmit(event) {
+    event.preventDefault();
+    if (!registerForm) return;
+
+    const formData = new FormData(registerForm);
+    const email = String(formData.get("email") || "").trim();
+    const password = String(formData.get("password") || "");
+    const displayName = String(formData.get("display_name") || "").trim();
+
+    if (!email || !password) {
+        renderAuthError("E-posta ve şifre zorunlu.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password, display_name: displayName || null })
+        });
+
+        if (!response.ok) {
+            if (response.status === 400) {
+                renderAuthError("Bu e-posta ile kayıtlı bir kullanıcı zaten var.");
+                return;
+            }
+            throw new Error(`Kayıt başarısız (${response.status})`);
+        }
+
+        const payload = await response.json();
+        await onAuthSuccess(payload);
+        registerForm.reset();
+    } catch (error) {
+        console.error("Kayıt başarısız:", error);
+        renderAuthError("Kayıt sırasında bir hata oluştu. Lütfen tekrar deneyin.");
+    }
+}
+
+function handleLogout() {
+    setAuthState(null, null);
+    setLoggedOutUI();
+    openAuthModal("login");
+}
+
+async function updateUserProfileUI() {
+    if (!authState.token) {
+        setLoggedOutUI();
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/auth/me`, {
+            headers: {
+                "Accept": "application/json",
+                "Authorization": `Bearer ${authState.token}`
+            }
+        });
+
+        if (response.status === 401) {
+            handleLogout();
+            return;
+        }
+
+        if (!response.ok) throw new Error(`Kullanıcı verisi alınamadı (${response.status})`);
+
         const data = await response.json();
+        if (data?.user) {
+            setAuthState(authState.token, data.user);
+        }
 
         displayNameEl.textContent = data.user.display_name;
         userLevelEl.textContent = data.level;
         xpTextEl.textContent = `${data.level_progress_xp} / ${data.level_total_xp} XP`;
-        
         const progressPercentage = (data.level_progress_xp / data.level_total_xp) * 100;
         xpProgressBarEl.style.width = `${progressPercentage}%`;
-
     } catch (error) {
         console.error("Profil güncellenemedi:", error);
-        displayNameEl.textContent = "Profil Yüklenemedi";
+        renderAuthError("Profil bilgileri alınamadı. Lütfen tekrar giriş yapın.");
+        handleLogout();
     }
 }
 
 async function initUserProfile() {
-    const userId = await getOrCreateUser();
-    await updateUserProfileUI(userId);
+    restoreAuthState();
+    if (authState.token && authState.user) {
+        await updateUserProfileUI();
+    } else {
+        setLoggedOutUI();
+        openAuthModal("login");
+    }
 }
 
 
@@ -1444,13 +1627,20 @@ function showXpGainAnimation(amount) {
 }
 
 async function grantXp(verb, ref_id, amount) {
-    const userId = localStorage.getItem("yapayKalemUserId");
-    if (!userId) return;
+    const userId = authState.user?.user_id;
+    const token = authState.token;
+    if (!userId || !token) {
+        openAuthModal("login");
+        return;
+    }
 
     try {
         const response = await fetch(`${API_BASE_URL}/xp`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
             body: JSON.stringify({
                 user_id: userId,
                 verb: verb,
@@ -1468,7 +1658,7 @@ async function grantXp(verb, ref_id, amount) {
             return;
         }
 
-        await updateUserProfileUI(userId);
+    await updateUserProfileUI();
         showXpGainAnimation(amount);
 
     } catch (error) {

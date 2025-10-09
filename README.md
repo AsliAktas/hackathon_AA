@@ -53,14 +53,37 @@ uvicorn app.main:app --reload --port 8000
 <script>window.API_BASE="http://localhost:8000";</script>
 ```
 
-### 3) XP & Leaderboard örneği
-```js
-await HackathonAPI.ensureUser("demo-user");
-await HackathonAPI.addXp("demo-user", "quiz_correct", 10, "article:123:quiz");
-await HackathonAPI.getLeaderboard();
+### 3) JWT ile kimlik doğrulama
+```bash
+# Yeni kullanıcı oluştur
+curl -X POST http://localhost:8000/auth/register \
+	-H "Content-Type: application/json" \
+	-d '{"email":"demo@example.com","password":"Sifre123","display_name":"Demo"}'
+
+# Giriş yap (aynı kullanıcı)
+curl -X POST http://localhost:8000/auth/login \
+	-H "Content-Type: application/json" \
+	-d '{"email":"demo@example.com","password":"Sifre123"}'
+
+# Kimliği doğrulanmış profili getir
+curl http://localhost:8000/auth/me \
+	-H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
-### 4) Makale uç noktası
+> `ACCESS_TOKEN` değeri `register` veya `login` yanıtındaki `access_token` alanından gelir. Üretimde `API_SECRET_KEY` ortam değişkenini güçlü bir değere ayarlamayı unutmayın.
+
+### 4) XP & Leaderboard örneği
+```bash
+TOKEN="<ACCESS_TOKEN>"
+curl -X POST http://localhost:8000/xp \
+	-H "Authorization: Bearer ${TOKEN}" \
+	-H "Content-Type: application/json" \
+	-d '{"verb":"quiz_correct","amount":25,"ref_id":"article:123:quiz"}'
+
+curl http://localhost:8000/leaderboard
+```
+
+### 5) Makale uç noktası
 `/articles` uç noktası `data/processed/articles/*.json` içinden veri döndürür.  
 Sorgu parametreleri: `?city=...` | `?country=...`.
 

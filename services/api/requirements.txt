@@ -5,3 +5,7 @@ python-multipart
 sqlitedict
 pytest
 httpx
+passlib[bcrypt]
+bcrypt==4.1.3
+python-jose[cryptography]
+email-validator
