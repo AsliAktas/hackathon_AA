@@ -49,7 +49,24 @@ def signup(payload: Signup):
 def me(user_id: str):
     if user_id not in users:
         raise HTTPException(404, "User not found")
-    return {"user": users[user_id], "score": scores.get(user_id, 0)}
+
+    # --- YENİ EKLENEN SEVİYE HESAPLAMA MANTIĞI ---
+    score = scores.get(user_id, 0)
+    xp_per_level = 100  # Her seviye için 100 XP
+
+    level = (score // xp_per_level) + 1
+    
+    # Mevcut seviyedeki ilerlemeyi hesapla
+    xp_for_current_level_start = (level - 1) * xp_per_level
+    current_level_progress_xp = score - xp_for_current_level_start
+
+    return {
+        "user": users[user_id],
+        "score": score,
+        "level": level,
+        "level_progress_xp": current_level_progress_xp, # Mevcut seviyedeki ilerleme
+        "level_total_xp": xp_per_level,
+    }
 
 @app.post("/xp")
 def add_xp(evt: XpEvent):
