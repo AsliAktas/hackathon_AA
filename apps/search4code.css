@@ -1,16 +1,14 @@
 /* Resetting default styles */
-<<<<<<< Updated upstream
 .badge {
     width: 48px;
     height: 48px;
     /* allow page scrolling */
     overflow: auto;
-=======
+}
 body {
     padding: 0;
     margin: 0;
     overflow: hidden;
->>>>>>> Stashed changes
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
