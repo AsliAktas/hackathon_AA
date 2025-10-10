@@ -1,10 +1,92 @@
 /* Resetting default styles */
+* {
+    /* Smooth scrolling için */
+    scroll-behavior: smooth;
+}
+
 .badge {
     width: 48px;
     height: 48px;
     /* allow page scrolling */
     overflow: auto;
+<<<<<<< Updated upstream
+=======
+}
+
+body {
+    padding: 0;
+    margin: 0;
+    overflow-x: hidden; /* Yatay scroll engelle */
+    overflow-y: auto;   /* Dikey scroll aktif */
+>>>>>>> Stashed changes
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    min-height: 100vh;
+}
+
+/* Custom Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(20, 20, 30, 0.3);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    border: 2px solid rgba(20, 20, 30, 0.3);
+    transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    border-color: rgba(20, 20, 30, 0.5);
+}
+
+/* Firefox scrollbar */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #667eea rgba(20, 20, 30, 0.3);
+}
+
+/* Scroll to Top Button */
+.scroll-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.scroll-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.scroll-to-top:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.scroll-to-top:active {
+    transform: translateY(-3px);
 }
 
 /* Top-center search bar */
@@ -260,13 +342,18 @@
 /* Page container */
 .page {
     width: 100%;
+<<<<<<< Updated upstream
     /* allow the page to grow and scroll when content overflows */
     min-height: 100vh;
     height: auto;
+=======
+    min-height: 100vh; /* height yerine min-height kullan, scroll için */
+>>>>>>> Stashed changes
     display: flex;
     justify-content: center;
     align-items: flex-start;
     padding-top: 12vh;
+    padding-bottom: 8vh; /* Alt boşluk ekle */
     position: relative;
     z-index: 3;
 }

@@ -3059,3 +3059,35 @@ function hideQuizAnalysis() {
 // Check quiz status on load
 checkQuizStatus();
 updateReadArticlesCount();
+
+// ============================================================================
+// SCROLL TO TOP FUNCTIONALITY
+// ============================================================================
+
+const scrollToTopBtn = document.getElementById('scrollToTop');
+
+// Show/hide scroll to top button based on scroll position
+function toggleScrollButton() {
+    if (window.scrollY > 300) {
+        scrollToTopBtn?.classList.add('visible');
+    } else {
+        scrollToTopBtn?.classList.remove('visible');
+    }
+}
+
+// Smooth scroll to top
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+// Event listeners
+window.addEventListener('scroll', toggleScrollButton);
+if (scrollToTopBtn) {
+    scrollToTopBtn.addEventListener('click', scrollToTop);
+}
+
+// Initial check
+toggleScrollButton();
