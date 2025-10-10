@@ -62,6 +62,13 @@ const modeCategoryBtn = document.getElementById("modeCategory");
 let topSearchMode = "country"; // country | category
 let selectedCategoryFilter = null; // active category filter for the open country panel
 
+// News category search elements
+const categorySearchBtn = document.getElementById("categorySearchBtn");
+const categorySearchDropdown = document.getElementById("categorySearchDropdown");
+const categorySearchInput = document.getElementById("categorySearchInput");
+const categorySearchList = document.getElementById("categorySearchList");
+let selectedNewsCategoryFilter = null; // active news category filter
+
 const authOverlayEl = document.querySelector(".auth-overlay");
 const authTabs = authOverlayEl ? Array.from(authOverlayEl.querySelectorAll("[data-auth-tab]")) : [];
 const loginForm = authOverlayEl ? authOverlayEl.querySelector("#authLoginForm") : null;
@@ -465,6 +472,25 @@ document.addEventListener('click', (e) => {
     if (!within) closePicker();
 });
 
+// News category search event listeners
+if (categorySearchBtn) {
+    categorySearchBtn.addEventListener('click', toggleCategorySearch);
+}
+
+if (categorySearchInput) {
+    categorySearchInput.addEventListener('input', filterCategories);
+}
+
+// Close category search when clicking outside
+document.addEventListener('click', (e) => {
+    if (categorySearchDropdown && !categorySearchDropdown.hidden) {
+        const within = e.target === categorySearchBtn || 
+                      categorySearchDropdown.contains(e.target) || 
+                      e.target === categorySearchBtn;
+        if (!within) closeCategorySearch();
+    }
+});
+
 function renderAllCountries() {
     if (!pickerDropdown) return;
     const container = document.createElement('div');
@@ -558,6 +584,126 @@ async function renderAllCategories() {
     pickerDropdown.innerHTML = '';
     pickerDropdown.appendChild(title);
     pickerDropdown.appendChild(list);
+}
+
+// News category search functions
+function toggleCategorySearch() {
+    if (!categorySearchDropdown) return;
+    
+    if (categorySearchDropdown.hidden) {
+        openCategorySearch();
+    } else {
+        closeCategorySearch();
+    }
+}
+
+function openCategorySearch() {
+    if (!categorySearchDropdown) return;
+    
+    categorySearchDropdown.hidden = false;
+    categorySearchInput.value = '';
+    renderNewsCategories();
+    categorySearchInput.focus();
+}
+
+function closeCategorySearch() {
+    if (!categorySearchDropdown) return;
+    
+    categorySearchDropdown.hidden = true;
+    categorySearchList.innerHTML = '';
+}
+
+async function renderNewsCategories() {
+    if (!categorySearchList) return;
+    
+    try {
+        const data = await loadNewsData();
+        const categorySet = new Set();
+        
+        // Get all categories from the current country's data
+        if (typeof selectedCountryIdx === 'number') {
+            const countryName = getCountryNameByIdx(selectedCountryIdx);
+            const key = resolveCountryKey(countryName, data);
+            const perCountry = key ? data[key] : undefined;
+            
+            if (perCountry) {
+                Object.keys(perCountry).forEach((cat) => {
+                    const categoryName = String(cat || '').trim();
+                    if (categoryName) categorySet.add(categoryName);
+                });
+            }
+        }
+        
+        // If no country is selected or no categories found, get all categories
+        if (categorySet.size === 0) {
+            Object.values(data || {}).forEach((perCountry) => {
+                Object.keys(perCountry || {}).forEach((cat) => {
+                    const key = String(cat || '').trim();
+                    if (key) categorySet.add(key);
+                });
+            });
+        }
+        
+        const categories = Array.from(categorySet).sort((a, b) => a.localeCompare(b, 'tr'));
+        
+        categorySearchList.innerHTML = '';
+        
+        // Add "Tüm Kategoriler" option
+        const allCategoriesItem = document.createElement('div');
+        allCategoriesItem.className = 'category-search-item';
+        allCategoriesItem.textContent = 'Tüm Kategoriler';
+        allCategoriesItem.addEventListener('click', () => {
+            selectedNewsCategoryFilter = null;
+            closeCategorySearch();
+            if (typeof selectedCountryIdx === 'number') {
+                populateCountryDetail(selectedCountryIdx);
+            }
+        });
+        if (!selectedNewsCategoryFilter) {
+            allCategoriesItem.classList.add('active');
+        }
+        categorySearchList.appendChild(allCategoriesItem);
+        
+        // Add individual categories
+        categories.forEach((category) => {
+            const item = document.createElement('div');
+            item.className = 'category-search-item';
+            item.textContent = category;
+            if (selectedNewsCategoryFilter === category) {
+                item.classList.add('active');
+            }
+            
+            item.addEventListener('click', () => {
+                selectedNewsCategoryFilter = category;
+                closeCategorySearch();
+                if (typeof selectedCountryIdx === 'number') {
+                    populateCountryDetail(selectedCountryIdx);
+                }
+            });
+            
+            categorySearchList.appendChild(item);
+        });
+        
+    } catch (error) {
+        console.error('Kategoriler yüklenirken hata oluştu:', error);
+        categorySearchList.innerHTML = '<div class="category-search-item">Kategoriler yüklenemedi</div>';
+    }
+}
+
+function filterCategories() {
+    if (!categorySearchInput || !categorySearchList) return;
+    
+    const searchTerm = categorySearchInput.value.toLowerCase();
+    const items = categorySearchList.querySelectorAll('.category-search-item');
+    
+    items.forEach((item) => {
+        const text = item.textContent.toLowerCase();
+        if (text.includes(searchTerm)) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
 }
 
 function bootstrap() {
@@ -1227,6 +1373,8 @@ function populateCountryDetail(idx) {
             newsListEl.innerHTML = "";
             const visibleCategories = selectedCategoryFilter
                 ? Object.keys(countryArticles).filter((c) => String(c).toLowerCase() === String(selectedCategoryFilter).toLowerCase())
+                : selectedNewsCategoryFilter
+                ? Object.keys(countryArticles).filter((c) => String(c).toLowerCase() === String(selectedNewsCategoryFilter).toLowerCase())
                 : Object.keys(countryArticles);
 
             visibleCategories.forEach((categoryName) => {
@@ -1368,6 +1516,7 @@ function exitCountry() {
     selectedCountryIdx = null;
     lastIntersectionPoint = null;
     selectedCategoryFilter = null;
+    selectedNewsCategoryFilter = null;
     updateCountryImportanceUI(null).catch(() => {});
 }
 

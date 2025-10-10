@@ -914,6 +914,22 @@ body.country-open .country-panel {
     <div class="country-panel" aria-hidden="true">
         <button class="back-button" type="button" title="Geri">← Geri</button>
         <h2 class="country-title"></h2>
+        
+        <!-- News Category Search -->
+        <div class="news-category-search">
+            <div class="category-search-header">
+                <h3>Haber Kategorisi</h3>
+                <button type="button" id="categorySearchBtn" class="category-search-btn" title="Kategori Ara">
+                    🔍
+                </button>
+            </div>
+            <div id="categorySearchDropdown" class="category-search-dropdown" hidden>
+                <div class="category-search-input-container">
+                    <input type="text" id="categorySearchInput" placeholder="Kategori ara..." class="category-search-input">
+                </div>
+                <div id="categorySearchList" class="category-search-list"></div>
+            </div>
+        </div>
             <!-- Önem Skoru kartı gizlendi - Globe sade tutuldu -->
             <!-- <section class="importance-card" aria-live="polite">
                   <div class="importance-header">
