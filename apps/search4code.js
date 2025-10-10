@@ -35,6 +35,13 @@ const logoutBtn = document.querySelector("#logoutBtn");
 const AUTH_TOKEN_KEY = "ykAuthToken";
 const AUTH_USER_KEY = "ykAuthUser";
 
+// Top search elements
+const pickerDropdown = document.getElementById("pickerDropdown");
+const modeCountryBtn = document.getElementById("modeCountry");
+const modeCategoryBtn = document.getElementById("modeCategory");
+let topSearchMode = "country"; // country | category
+let selectedCategoryFilter = null; // active category filter for the open country panel
+
 const authOverlayEl = document.querySelector(".auth-overlay");
 const authTabs = authOverlayEl ? Array.from(authOverlayEl.querySelectorAll("[data-auth-tab]")) : [];
 const loginForm = authOverlayEl ? authOverlayEl.querySelector("#authLoginForm") : null;
@@ -368,6 +375,144 @@ leaderboardBtn.addEventListener('click', showLeaderboard);
 leaderboardOverlay.addEventListener('click', hideLeaderboard);
 leaderboardCloseBtn.addEventListener('click', hideLeaderboard);
 leaderboardModal.addEventListener('click', (event) => event.stopPropagation());
+
+// Search mode toggle behavior
+if (modeCountryBtn && modeCategoryBtn) {
+    const toggleMode = (mode) => {
+        const isSame = topSearchMode === mode;
+        const isOpen = pickerDropdown && !pickerDropdown.hidden;
+        topSearchMode = mode;
+        modeCountryBtn.classList.toggle('active', mode === 'country');
+        modeCountryBtn.setAttribute('aria-selected', String(mode === 'country'));
+        modeCategoryBtn.classList.toggle('active', mode === 'category');
+        modeCategoryBtn.setAttribute('aria-selected', String(mode === 'category'));
+        if (isSame && isOpen) {
+            closePicker();
+        } else {
+            openPicker();
+        }
+    };
+    modeCountryBtn.addEventListener('click', () => toggleMode('country'));
+    modeCategoryBtn.addEventListener('click', () => toggleMode('category'));
+}
+
+// Picker open/close and population
+function closePicker() {
+    if (!pickerDropdown) return;
+    pickerDropdown.hidden = true;
+    pickerDropdown.innerHTML = '';
+}
+
+function openPicker() {
+    if (!pickerDropdown) return;
+    pickerDropdown.hidden = false;
+    if (topSearchMode === 'country') {
+        renderAllCountries();
+    } else {
+        renderAllCategories();
+    }
+}
+
+document.addEventListener('click', (e) => {
+    if (!pickerDropdown || pickerDropdown.hidden) return;
+    const within = e.target === pickerDropdown || pickerDropdown.contains(e.target) || e.target === modeCountryBtn || e.target === modeCategoryBtn;
+    if (!within) closePicker();
+});
+
+function renderAllCountries() {
+    if (!pickerDropdown) return;
+    const container = document.createElement('div');
+    const searchRow = document.createElement('div');
+    searchRow.className = 'picker-search';
+    const searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.placeholder = 'Ülke ara...';
+    searchInput.setAttribute('aria-label', 'Ülke ara');
+    searchRow.appendChild(searchInput);
+    const list = document.createElement('div');
+    list.className = 'picker-list';
+    // Ensure index is ready
+    if (!svgCountryIndexByName.size) buildCountryIndexMaps();
+    const names = Array.from(svgCountryIndexByName.keys()).sort((a,b)=>a.localeCompare(b,'tr'));
+    const addItems = (filterText = '') => {
+        list.innerHTML = '';
+        const ft = (filterText || '').toLocaleLowerCase('tr');
+        names.forEach((svgName) => {
+            const display = COUNTRY_TURKISH_DISPLAY_NAMES[svgName] || svgName;
+            const hay = display.toLocaleLowerCase('tr');
+            if (ft && !hay.includes(ft)) return;
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'picker-item';
+            item.textContent = display;
+            item.addEventListener('click', () => {
+                selectedCategoryFilter = null;
+                const idx = svgCountryIndexByName.get(svgName);
+                if (typeof idx === 'number') enterCountry(idx);
+                closePicker();
+            });
+            list.appendChild(item);
+        });
+    };
+    addItems('');
+
+    searchInput.addEventListener('input', () => addItems(searchInput.value));
+    const title = document.createElement('div');
+    title.className = 'picker-section-title';
+    title.textContent = 'Tüm Ülkeler';
+    pickerDropdown.innerHTML = '';
+    pickerDropdown.appendChild(title);
+    container.appendChild(searchRow);
+    container.appendChild(list);
+    pickerDropdown.appendChild(container);
+}
+
+async function renderAllCategories() {
+    if (!pickerDropdown) return;
+    const data = await loadNewsData();
+    const categorySet = new Set();
+    Object.values(data || {}).forEach((perCountry) => {
+        Object.keys(perCountry || {}).forEach((cat) => {
+            const key = String(cat || '').trim();
+            if (key) categorySet.add(key);
+        });
+    });
+    const categories = Array.from(categorySet).sort((a,b)=>a.localeCompare(b,'tr'));
+    const list = document.createElement('div');
+    list.className = 'picker-list';
+    categories.forEach((cat) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'picker-item';
+        item.textContent = cat;
+        item.addEventListener('click', async () => {
+            selectedCategoryFilter = cat;
+            if (typeof selectedCountryIdx === 'number') {
+                // Stay on current country and filter
+                populateCountryDetail(selectedCountryIdx);
+            } else {
+                // find first country that has this category
+                for (const [countryKey, perCountry] of Object.entries(data || {})) {
+                    if (perCountry && Object.prototype.hasOwnProperty.call(perCountry, cat)) {
+                        const canonical = canonicalizeCountryName(countryKey);
+                        const svgName = getSvgNameForCanonical(canonical) || countryKey;
+                        const idx = svgCountryIndexByName.get(svgName);
+                        if (typeof idx === 'number') enterCountry(idx);
+                        break;
+                    }
+                }
+            }
+            closePicker();
+        });
+        list.appendChild(item);
+    });
+    const title = document.createElement('div');
+    title.className = 'picker-section-title';
+    title.textContent = 'Tüm Kategoriler';
+    pickerDropdown.innerHTML = '';
+    pickerDropdown.appendChild(title);
+    pickerDropdown.appendChild(list);
+}
 
 function bootstrap() {
     try {
@@ -1034,7 +1179,11 @@ function populateCountryDetail(idx) {
             }
 
             newsListEl.innerHTML = "";
-            Object.keys(countryArticles).forEach((categoryName) => {
+            const visibleCategories = selectedCategoryFilter
+                ? Object.keys(countryArticles).filter((c) => String(c).toLowerCase() === String(selectedCategoryFilter).toLowerCase())
+                : Object.keys(countryArticles);
+
+            visibleCategories.forEach((categoryName) => {
                 const catItems = countryArticles[categoryName] || [];
                 const header = document.createElement("h4");
                 header.className = "news-category";
@@ -1164,6 +1313,7 @@ function exitCountry() {
     resetGlobeFocus();
     selectedCountryIdx = null;
     lastIntersectionPoint = null;
+    selectedCategoryFilter = null;
     updateCountryImportanceUI(null).catch(() => {});
 }
 
