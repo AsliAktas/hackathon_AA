@@ -304,6 +304,12 @@ def register(payload: RegisterRequest):
     user_email_index[email] = user_id
     ensure_score_record(user_id)
 
+    # Debug: show that a new user was created (do NOT log passwords)
+    try:
+        print(f"[auth.register] created user_id={user_id} email={email}")
+    except Exception:
+        pass
+
     token = create_access_token({"sub": user_id})
     profile = UserProfile(**serialise_user(user_record))
     return AuthResponse(access_token=token, user=profile)
@@ -318,6 +324,12 @@ def login(payload: LoginRequest):
     
     email = normalise_email(payload.email)
     user = get_user_by_email(email)
+    # Debug: surface whether the user record and password hash exist (no plaintext)
+    try:
+        print(f"[auth.login] attempt email={email} user_found={bool(user)} has_hash={bool(user and user.get('password_hash'))}")
+    except Exception:
+        pass
+
     if not user or not verify_password(password, user.get("password_hash")):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "E-posta veya şifre hatalı.")
 
