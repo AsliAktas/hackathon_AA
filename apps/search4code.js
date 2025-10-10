@@ -9,7 +9,27 @@ console.log("Script çalışmaya başladı. #map elementi:", document.querySelec
 console.log("#map içindeki path sayısı:", document.querySelector("#map")?.querySelectorAll("path").length); 
 // --- KONTROL KODU SONU ---
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = (() => {
+    try {
+        const metaValue = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content');
+        const globalValue = typeof window !== 'undefined' ? window.__API_BASE_URL__ : undefined;
+        const queryValue = (typeof location !== 'undefined') ? new URLSearchParams(location.search).get('api') : null;
+        const pick = (v) => (typeof v === 'string' && v.trim() ? v.trim().replace(/\/$/, '') : null);
+        const chosen = pick(globalValue) || pick(queryValue) || pick(metaValue);
+        if (chosen) return chosen;
+
+        const host = (typeof location !== 'undefined' ? location.hostname : '') || '';
+        if (host === 'localhost' || host === '127.0.0.1') {
+            return 'http://127.0.0.1:8000';
+        }
+        // Fallback to same origin (useful if API is reverse-proxied under same domain)
+        if (typeof location !== 'undefined' && location.origin) {
+            return location.origin.replace(/\/$/, '');
+        }
+    } catch (_) {}
+    // Last resort
+    return 'http://127.0.0.1:8000';
+})();
 const containerEl = document.querySelector(".globe-wrapper");
 const canvasEl = containerEl ? containerEl.querySelector("#globe-3d") : null;
 const svgMapDomEl = document.querySelector("#map");
