@@ -201,15 +201,67 @@ body {
 }
 
 .badge.locked {
-    opacity: 0.45;
-    filter: grayscale(60%);
+    opacity: 0.35;
+    filter: grayscale(80%) brightness(0.6);
     cursor: default;
 }
 
-.badge.demir { background-color: #6b6b6b; background-image: url("assets/badges/demir.svg"); }
-.badge.bakir { background-color: #b87333; background-image: url("assets/badges/bakir.svg"); }
-.badge.gumus { background-color: #c0c0c0; background-image: url("assets/badges/gumus.svg"); }
-.badge.altin { background-color: #ffd700; background-image: url("assets/badges/altin.svg"); }
+.badge.demir { 
+    background-color: #6b6b6b; 
+    background-image: url("assets/badges/demir.svg"); 
+}
+.badge.demir.earned { 
+    background: radial-gradient(circle, #8a8a8a 0%, #5a5a5a 100%);
+    box-shadow: 0 4px 20px rgba(107, 107, 107, 0.6);
+}
+
+.badge.bakir { 
+    background-color: #b87333; 
+    background-image: url("assets/badges/bakir.svg"); 
+}
+.badge.bakir.earned { 
+    background: radial-gradient(circle, #d4883f 0%, #9a5a26 100%);
+    box-shadow: 0 4px 20px rgba(184, 115, 51, 0.7);
+}
+
+.badge.gumus { 
+    background-color: #c0c0c0; 
+    background-image: url("assets/badges/gumus.svg"); 
+}
+.badge.gumus.earned { 
+    background: radial-gradient(circle, #e8e8e8 0%, #a0a0a0 100%);
+    box-shadow: 0 4px 20px rgba(192, 192, 192, 0.8);
+}
+
+.badge.altin { 
+    background-color: #ffd700; 
+    background-image: url("assets/badges/altin.svg"); 
+}
+.badge.altin.earned { 
+    background: radial-gradient(circle, #ffe84d 0%, #cc9a00 100%);
+    box-shadow: 0 4px 20px rgba(255, 215, 0, 0.9);
+}
+
+/* Achievement Badges - İlk Kez rozetleri */
+.badge.ilk_quiz,
+.badge.ilk_haber {
+    background-color: #667eea;
+    background-image: none;
+}
+
+.badge.ilk_quiz.earned,
+.badge.ilk_haber.earned {
+    background: radial-gradient(circle, #8b9cff 0%, #5a6fc9 100%) !important;
+    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.8) !important;
+    filter: brightness(1.3) saturate(1.4) !important;
+}
+
+.badge.ilk_quiz.earned:hover,
+.badge.ilk_haber.earned:hover {
+    background: radial-gradient(circle, #a4b3ff 0%, #6a7fd9 100%) !important;
+    box-shadow: 0 8px 30px rgba(102, 126, 234, 1) !important;
+    filter: brightness(1.5) saturate(1.6) !important;
+}
 
 
 #topSearchInput {
@@ -250,14 +302,14 @@ body {
 }
 
 .badge.earned {
-    opacity: 1;
-    filter: none;
+    opacity: 1 !important;
+    filter: brightness(1.2) saturate(1.3) !important;
     transform: translateY(0);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: all 0.3s ease;
 }
 .badge.earned:hover {
     transform: translateY(-8px) scale(1.12);
-    box-shadow: 0 16px 46px rgba(0,0,0,0.55);
+    filter: brightness(1.4) saturate(1.5) !important;
 }
 
 /* Unlock animation when a badge is first earned */
@@ -339,13 +391,9 @@ body {
 /* Page container */
 .page {
     width: 100%;
-<<<<<<< Updated upstream
     /* allow the page to grow and scroll when content overflows */
     min-height: 100vh; /* height yerine min-height kullan, scroll için */
     height: auto;
-=======
-    min-height: 100vh; /* height yerine min-height kullan, scroll için */
->>>>>>> Stashed changes
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -2392,11 +2440,18 @@ body.quiz-open .quiz-overlay {
     padding: 16px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     transition: all 0.3s ease;
+    cursor: pointer;
 }
 
 .score-category:hover {
-    background: rgba(255, 255, 255, 0.08);
-    transform: translateX(4px);
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(8px) scale(1.02);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.score-category:active {
+    transform: translateX(6px) scale(1.01);
 }
 
 .score-header {
@@ -2469,5 +2524,283 @@ body.quiz-open .quiz-overlay {
         flex-direction: column;
         align-items: flex-start;
         gap: 8px;
+    }
+}
+
+/* ====================================
+   FILTERED NEWS PANEL (Sliding from Right)
+   ==================================== */
+
+.filtered-news-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 15000;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.filtered-news-overlay.active {
+    visibility: visible;
+    opacity: 1;
+}
+
+.filtered-news-panel {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 480px;
+    max-width: 90vw;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(30, 30, 50, 0.98) 0%, rgba(20, 20, 35, 0.98) 100%);
+    backdrop-filter: blur(20px);
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.filtered-news-overlay.active .filtered-news-panel {
+    transform: translateX(0);
+}
+
+.filtered-news-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.filtered-news-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.filtered-news-close-btn {
+    background: none;
+    border: none;
+    font-size: 32px;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    line-height: 1;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+}
+
+.filtered-news-close-btn:hover {
+    color: #ffffff;
+    transform: rotate(90deg);
+}
+
+/* Filter Buttons */
+.filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.filter-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-color: #667eea;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* Filter Banner */
+.filtered-news-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: rgba(102, 126, 234, 0.1);
+    border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+#filterStatusText {
+    font-size: 14px;
+    font-weight: 600;
+    color: #a8b3ff;
+}
+
+.show-all-btn {
+    padding: 6px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.show-all-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+}
+
+.show-all-btn.hidden {
+    display: none;
+}
+
+/* News List */
+.filtered-news-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+}
+
+.filtered-news-item {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-left: 4px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.filtered-news-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(4px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.filtered-news-item .news-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: #f7fafc;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.filtered-news-item .news-title:hover {
+    color: #a8b3ff;
+}
+
+.filtered-news-item .news-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.filtered-news-item .news-summary {
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 8px 0;
+}
+
+/* Importance Score Badge in Filtered News */
+.filtered-news-item .news-importance-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Border colors based on importance */
+.filtered-news-item.importance-critical {
+    border-left-color: #dc2626;
+}
+
+.filtered-news-item.importance-high {
+    border-left-color: #f59e0b;
+}
+
+.filtered-news-item.importance-medium {
+    border-left-color: #3b82f6;
+}
+
+.filtered-news-item.importance-low {
+    border-left-color: #10b981;
+}
+
+/* Empty State */
+.empty-state-message {
+    text-align: center;
+    padding: 60px 40px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.empty-state-message h4 {
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.empty-state-message p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.loading-text {
+    text-align: center;
+    padding: 40px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .filtered-news-panel {
+        width: 100%;
+        max-width: 100vw;
+    }
+    
+    .filter-buttons {
+        padding: 12px 16px;
+    }
+    
+    .filter-btn {
+        font-size: 11px;
+        padding: 6px 12px;
+    }
+    
+    .filtered-news-list {
+        padding: 16px;
     }
 }
