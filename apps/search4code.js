@@ -1541,15 +1541,6 @@ function populateCountryDetail(idx) {
                         li.style.borderLeftWidth = '4px';
                         li.classList.add(importanceClass);
                         
-                        // Önem skoru göstergesi ekle
-                        if (importanceScore > 0) {
-                            const importanceIndicator = document.createElement("div");
-                            importanceIndicator.className = "importance-indicator";
-                            importanceIndicator.style.backgroundColor = importanceColor;
-                            importanceIndicator.title = `Önem Skoru: ${importanceScore}/10`;
-                            li.appendChild(importanceIndicator);
-                        }
-
                         const titleLink = document.createElement("a");
                         titleLink.className = "news-title";
                         titleLink.textContent = item.title || "Haber";
@@ -1626,6 +1617,30 @@ function populateCountryDetail(idx) {
                                 li.appendChild(createAudioFallbackBadge());
                             }
                         }
+
+                        // Önem skoru badge'i ekle
+                        const scoreBadge = document.createElement("div");
+                        scoreBadge.className = "news-importance-badge";
+                        
+                        // Skor göster, kritik (10) ise ünlem işareti ekle
+                        if (importanceScore === 10) {
+                            scoreBadge.innerHTML = `${importanceScore} <span class="badge-exclamation">!</span>`;
+                        } else {
+                            scoreBadge.textContent = importanceScore;
+                        }
+                        
+                        // Skora göre renk sınıfı ekle
+                        if (importanceScore >= 10) {
+                            scoreBadge.classList.add("badge-critical");
+                        } else if (importanceScore >= 7) {
+                            scoreBadge.classList.add("badge-high");
+                        } else if (importanceScore >= 4) {
+                            scoreBadge.classList.add("badge-medium");
+                        } else {
+                            scoreBadge.classList.add("badge-low");
+                        }
+                        
+                        li.appendChild(scoreBadge);
 
                         ul.appendChild(li);
                     });
@@ -3091,3 +3106,61 @@ if (scrollToTopBtn) {
 
 // Initial check
 toggleScrollButton();
+
+// ============================================================================
+// NEWS SCORING INFO MODAL
+// ============================================================================
+
+const newsInfoBtn = document.getElementById('newsInfoBtn');
+const newsInfoOverlay = document.getElementById('newsInfoOverlay');
+const newsInfoCloseBtn = document.getElementById('newsInfoCloseBtn');
+
+// Show news info modal
+function showNewsInfo() {
+    if (newsInfoOverlay) {
+        newsInfoOverlay.classList.add('active');
+    }
+}
+
+// Hide news info modal
+function hideNewsInfo() {
+    if (newsInfoOverlay) {
+        newsInfoOverlay.classList.remove('active');
+    }
+}
+
+// Event listeners
+if (newsInfoBtn) {
+    newsInfoBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent event bubbling
+        showNewsInfo();
+    });
+}
+
+if (newsInfoCloseBtn) {
+    newsInfoCloseBtn.addEventListener('click', hideNewsInfo);
+}
+
+// Close when clicking overlay background
+if (newsInfoOverlay) {
+    newsInfoOverlay.addEventListener('click', (e) => {
+        if (e.target === newsInfoOverlay) {
+            hideNewsInfo();
+        }
+    });
+}
+
+// Prevent modal content clicks from closing
+const newsInfoModal = document.querySelector('.news-info-modal');
+if (newsInfoModal) {
+    newsInfoModal.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+}
+
+// Close with Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && newsInfoOverlay?.classList.contains('active')) {
+        hideNewsInfo();
+    }
+});

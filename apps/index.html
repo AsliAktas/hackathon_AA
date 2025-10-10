@@ -980,8 +980,60 @@ body.country-open .country-panel {
                   </div>
             </section> -->
         <div class="country-news">
-            <h3 class="news-archive-title">Haber Arşivi</h3>
+            <div class="news-header-container">
+                <h3 class="news-archive-title">Haber Arşivi</h3>
+                <button class="news-info-btn" id="newsInfoBtn" title="Puanlama Bilgisi" aria-label="Puanlama Bilgisi">
+                    <span class="info-icon">i</span>
+                </button>
+            </div>
             <ul class="news-list"></ul>
+        </div>
+    </div>
+
+    <!-- News Scoring Info Modal -->
+    <div class="news-info-overlay" id="newsInfoOverlay">
+        <div class="news-info-modal">
+            <button class="news-info-close-btn" id="newsInfoCloseBtn">&times;</button>
+            <h3>📊 Haber Puanlama Sistemi</h3>
+            <div class="news-info-content">
+                <p class="info-intro">
+                    Puanlama, haberin potansiyel <strong>toplumsal etki, ulusal/uluslararası siyasi yankı, ekonomik sonuçlar ve kamu güvenliği üzerindeki ağırlığına</strong> göre yapılmaktadır.
+                </p>
+                
+                <div class="scoring-scale">
+                    <div class="score-category critical">
+                        <div class="score-header">
+                            <span class="score-range">10 Puan</span>
+                            <span class="score-label">Kritik</span>
+                        </div>
+                        <p>Ülke/Dünya düzenini değiştirebilecek, geniş kitleleri doğrudan etkileyen gelişmeler (doğal afet, büyük siyasi kriz, uluslararası savaş/barış kararları, merkez bankası faiz kararı).</p>
+                    </div>
+                    
+                    <div class="score-category high">
+                        <div class="score-header">
+                            <span class="score-range">7-9 Puan</span>
+                            <span class="score-label">Yüksek Önemli</span>
+                        </div>
+                        <p>Hükümet/devlet kurumlarının önemli kararları, bölgesel çatışmalar, ciddi ekonomik sektörleri etkileyen gelişmeler, toplumsal infial yaratan olaylar.</p>
+                    </div>
+                    
+                    <div class="score-category medium">
+                        <div class="score-header">
+                            <span class="score-range">4-6 Puan</span>
+                            <span class="score-label">Orta Önemli</span>
+                        </div>
+                        <p>Yerel yönetim kararları, güncel adli olaylar, bilimsel buluşlar, niş ekonomik veya sektörel gelişmeler.</p>
+                    </div>
+                    
+                    <div class="score-category low">
+                        <div class="score-header">
+                            <span class="score-range">1-3 Puan</span>
+                            <span class="score-label">Düşük Önemli</span>
+                        </div>
+                        <p>Spor sonuçları, magazin, hava durumu uyarıları, kişisel yaşam tarzı haberleri.</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
