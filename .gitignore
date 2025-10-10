@@ -15,4 +15,4 @@ dist/
 Thumbs.db
 
 # Builds / notebooks
-.ipynb_checkpoints/
+.ipynb_checkpoints/data/demo.db
