@@ -1443,11 +1443,11 @@ function populateCountryDetail(idx) {
                     li.textContent = "Bu kategoride haber yok.";
                     ul.appendChild(li);
                 } else {
-                    // Haberleri önem skoruna göre sırala (yüksekten düşüğe: yeşilden kırmızıya)
+                    // Haberleri önem skoruna göre sırala (düşükten yükseğe: kırmızıdan yeşile)
                     const sortedItems = [...catItems].sort((a, b) => {
                         const scoreA = a.importance_score || 0;
                         const scoreB = b.importance_score || 0;
-                        return scoreB - scoreA; // Yüksek skorlar önce (yeşil), düşük skorlar sonra (kırmızı)
+                        return scoreA - scoreB; // Düşük skorlar önce (kırmızı), yüksek skorlar sonra (yeşil)
                     });
                     
                     sortedItems.forEach((item) => {
