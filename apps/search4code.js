@@ -1283,7 +1283,8 @@ function groupArticlesByCountry(items) {
             date: article.published_at || "",
             url: article.url || "",
             image_url: article.image_url || "",
-            audio_url: article.audio_url || ""
+            audio_url: article.audio_url || "",
+            importance_score: article.importance_score || 0
         });
     });
     return grouped;
@@ -1304,6 +1305,35 @@ function formatPublishedDate(value) {
         }
     }
     return value;
+}
+
+// Önem skoruna göre renk hesaplama (1-10 arası, kırmızıdan yeşile)
+function getImportanceColor(importanceScore) {
+    if (!importanceScore || importanceScore <= 0) {
+        return "#6b7280"; // Gri - önem skoru yok
+    }
+    
+    // 10'a yaklaştıkça yeşil, 0'a yaklaştıkça kırmızı
+    if (importanceScore <= 3) {
+        return "#dc2626"; // Kırmızı - düşük önem (1-3)
+    } else if (importanceScore <= 6) {
+        return "#f59e0b"; // Turuncu - orta önem (4-6)
+    } else {
+        return "#10b981"; // Yeşil - yüksek önem (7-10)
+    }
+}
+
+// Önem skoruna göre CSS sınıfı döndür
+function getImportanceClass(importanceScore) {
+    if (!importanceScore || importanceScore <= 0) {
+        return "importance-none";
+    } else if (importanceScore <= 3) {
+        return "importance-low";
+    } else if (importanceScore <= 6) {
+        return "importance-medium";
+    } else {
+        return "importance-high";
+    }
 }
 
 function getCountryNameByIdx(idx, options = {}) {
@@ -1342,9 +1372,7 @@ function populateCountryDetail(idx) {
         newsListEl.innerHTML = "";
         loadNewsData().then((data) => {
             const key = resolveCountryKey(name, data);
-            try { console.debug("Country:", name, "-> key:", key); } catch(_) {}
             const perCountry = key ? data[key] : undefined;
-            try { console.debug('perCountry exists:', !!perCountry, 'keys:', Object.keys(data || {}).slice(0,10)); } catch(_) {}
             const countryArticles = perCountry && Object.keys(perCountry).length ? perCountry : null;
 
             if (!countryArticles) {
@@ -1377,11 +1405,33 @@ function populateCountryDetail(idx) {
                 ? Object.keys(countryArticles).filter((c) => String(c).toLowerCase() === String(selectedNewsCategoryFilter).toLowerCase())
                 : Object.keys(countryArticles);
 
-            visibleCategories.forEach((categoryName) => {
+            // Kategorileri de önem skoruna göre sırala (yüksekten düşüğe)
+            const sortedCategories = visibleCategories.sort((a, b) => {
+                const itemsA = countryArticles[a] || [];
+                const itemsB = countryArticles[b] || [];
+                
+                // Her kategorinin ortalama önem skorunu hesapla
+                const avgScoreA = itemsA.length > 0 
+                    ? itemsA.reduce((sum, item) => sum + (item.importance_score || 0), 0) / itemsA.length 
+                    : 0;
+                const avgScoreB = itemsB.length > 0 
+                    ? itemsB.reduce((sum, item) => sum + (item.importance_score || 0), 0) / itemsB.length 
+                    : 0;
+                
+                return avgScoreB - avgScoreA; // Yüksek ortalama skorlu kategoriler önce
+            });
+
+            sortedCategories.forEach((categoryName) => {
                 const catItems = countryArticles[categoryName] || [];
+                
+                // Kategori ortalama önem skorunu hesapla
+                const avgScore = catItems.length > 0 
+                    ? catItems.reduce((sum, item) => sum + (item.importance_score || 0), 0) / catItems.length 
+                    : 0;
+                
                 const header = document.createElement("h4");
                 header.className = "news-category";
-                header.textContent = categoryName;
+                header.innerHTML = `${categoryName} <span class="category-avg-score">(Ort. ${avgScore.toFixed(1)})</span>`;
                 newsListEl.appendChild(header);
 
                 const ul = document.createElement("ul");
@@ -1393,9 +1443,35 @@ function populateCountryDetail(idx) {
                     li.textContent = "Bu kategoride haber yok.";
                     ul.appendChild(li);
                 } else {
-                    catItems.forEach((item) => {
+                    // Haberleri önem skoruna göre sırala (yüksekten düşüğe: yeşilden kırmızıya)
+                    const sortedItems = [...catItems].sort((a, b) => {
+                        const scoreA = a.importance_score || 0;
+                        const scoreB = b.importance_score || 0;
+                        return scoreB - scoreA; // Yüksek skorlar önce (yeşil), düşük skorlar sonra (kırmızı)
+                    });
+                    
+                    sortedItems.forEach((item) => {
                         const li = document.createElement("li");
                         li.className = "news-item";
+                        
+                        // Önem skoruna göre renklendirme ekle
+                        const importanceScore = item.importance_score || 0;
+                        const importanceColor = getImportanceColor(importanceScore);
+                        const importanceClass = getImportanceClass(importanceScore);
+                        
+                        // Önem skoruna göre border rengi ve sınıf ekle
+                        li.style.borderLeftColor = importanceColor;
+                        li.style.borderLeftWidth = '4px';
+                        li.classList.add(importanceClass);
+                        
+                        // Önem skoru göstergesi ekle
+                        if (importanceScore > 0) {
+                            const importanceIndicator = document.createElement("div");
+                            importanceIndicator.className = "importance-indicator";
+                            importanceIndicator.style.backgroundColor = importanceColor;
+                            importanceIndicator.title = `Önem Skoru: ${importanceScore}/10`;
+                            li.appendChild(importanceIndicator);
+                        }
 
                         const titleLink = document.createElement("a");
                         titleLink.className = "news-title";
