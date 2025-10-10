@@ -290,6 +290,7 @@ body.country-open .country-panel {
             margin-top: 0;
             background: linear-gradient(135deg, #a8b3ff 0%, #c49fff 100%);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             font-size: 28px;
             font-weight: 800;
@@ -852,6 +853,17 @@ body.country-open .country-panel {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
 </head>
 <body>
+
+    <!-- Top-center search bar -->
+    <div class="top-search" role="search">
+        <div class="top-search-inner">
+            <div class="search-mode" role="tablist" aria-label="Arama modu">
+                <button type="button" class="mode-btn active" id="modeCountry" data-mode="country" role="tab" aria-selected="true">Ülke</button>
+                <button type="button" class="mode-btn" id="modeCategory" data-mode="category" role="tab" aria-selected="false">Kategori</button>
+            </div>
+        </div>
+        <div id="pickerDropdown" class="picker-dropdown" role="listbox" aria-label="Seçim listesi" hidden></div>
+    </div>
 
     <div class="user-profile">
         <div class="user-info">
