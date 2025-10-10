@@ -639,11 +639,19 @@ async function renderAllCategories() {
     const categories = Array.from(categorySet).sort((a,b)=>a.localeCompare(b,'tr'));
     const list = document.createElement('div');
     list.className = 'picker-list';
+    const categoryDisplayNames = {
+        'guncel': 'Güncel',
+        'dunya': 'Dünya',
+        'ekonomi': 'Ekonomi',
+        'spor': 'Spor'
+    };
+    
     categories.forEach((cat) => {
         const item = document.createElement('button');
         item.type = 'button';
         item.className = 'picker-item';
-        item.textContent = cat;
+        const displayName = categoryDisplayNames[cat.toLowerCase()] || cat;
+        item.textContent = displayName;
         item.addEventListener('click', async () => {
             selectedCategoryFilter = cat;
             if (typeof selectedCountryIdx === 'number') {
@@ -752,10 +760,18 @@ async function renderNewsCategories() {
         categorySearchList.appendChild(allCategoriesItem);
         
         // Add individual categories
+        const categoryDisplayNames = {
+            'guncel': 'Güncel',
+            'dunya': 'Dünya',
+            'ekonomi': 'Ekonomi',
+            'spor': 'Spor'
+        };
+        
         categories.forEach((category) => {
             const item = document.createElement('div');
             item.className = 'category-search-item';
-            item.textContent = category;
+            const displayName = categoryDisplayNames[category.toLowerCase()] || category;
+            item.textContent = displayName;
             if (selectedNewsCategoryFilter === category) {
                 item.classList.add('active');
             }
@@ -1882,9 +1898,18 @@ function populateCountryDetail(idx) {
                     ? catItems.reduce((sum, item) => sum + (item.importance_score || 0), 0) / catItems.length 
                     : 0;
                 
+                // Kategori isimlerini Türkçe karakterlerle düzgün göster
+                const categoryDisplayNames = {
+                    'guncel': 'Güncel',
+                    'dunya': 'Dünya',
+                    'ekonomi': 'Ekonomi',
+                    'spor': 'Spor'
+                };
+                const displayName = categoryDisplayNames[categoryName.toLowerCase()] || categoryName;
+                
                 const header = document.createElement("h4");
                 header.className = "news-category";
-                header.innerHTML = `${categoryName} <span class="category-avg-score">(Ort. ${avgScore.toFixed(1)})</span>`;
+                header.innerHTML = `${displayName} <span class="category-avg-score">(Ort. ${avgScore.toFixed(1)})</span>`;
                 newsListEl.appendChild(header);
 
                 const ul = document.createElement("ul");
@@ -2484,14 +2509,17 @@ async function updateUserProfileUI() {
                 badgeContainer.innerHTML = '';
                 const all = ['demir', 'bakir', 'gumus', 'altin'];
                 const req = { demir: 5, bakir: 15, gumus: 25, altin: 50 };
+                const badgeEmojis = { demir: '⚙️', bakir: '🥉', gumus: '🥈', altin: '🥇' };
                 all.forEach((b) => {
                     const el = document.createElement('span');
                     el.className = `badge ${b} locked`;
-                    const img = document.createElement('img');
-                    img.src = `assets/badges/${b}.svg`;
-                    img.alt = `${prettyNames[b]} rozeti`;
-                    img.loading = 'lazy';
-                    el.appendChild(img);
+                    
+                    // Emoji sembolü ekle
+                    const symbol = document.createElement('span');
+                    symbol.className = 'badge-symbol';
+                    symbol.textContent = badgeEmojis[b];
+                    el.appendChild(symbol);
+                    
                     const title = `${prettyNames[b]} — Seviye ${req[b]} (Giriş yapınca açılır)`;
                     el.setAttribute('aria-label', title);
                     el.setAttribute('title', title);
@@ -2539,17 +2567,20 @@ async function updateUserProfileUI() {
                 const all = ['demir', 'bakir', 'gumus', 'altin'];
                 const req = { demir: 5, bakir: 15, gumus: 25, altin: 50 };
                 const prettyNames = { demir: 'Demir', bakir: 'Bakır', gumus: 'Gümüş', altin: 'Altın' };
+                const badgeEmojis = { demir: '⚙️', bakir: '🥉', gumus: '🥈', altin: '🥇' };
                 console.log('Rozet render - Kullanıcı seviyesi:', level);
                 all.forEach((b) => {
                     const el = document.createElement('span');
                     const earned = level >= (req[b] || 999);
                     el.className = `badge ${b} ${earned ? 'earned' : 'locked'}`;
                     console.log(`Rozet ${b}: Seviye ${level} >= ${req[b]} ? ${earned ? 'EARNED ✓' : 'LOCKED ✗'}`);
-                    const img = document.createElement('img');
-                    img.src = `assets/badges/${b}.svg`;
-                    img.alt = `${prettyNames[b]} rozeti`;
-                    img.loading = 'lazy';
-                    el.appendChild(img);
+                    
+                    // Emoji sembolü ekle
+                    const symbol = document.createElement('span');
+                    symbol.className = 'badge-symbol';
+                    symbol.textContent = badgeEmojis[b];
+                    el.appendChild(symbol);
+                    
                     const title = earned ? `${prettyNames[b]} rozeti` : `${prettyNames[b]} — Seviye ${req[b]} gerekir`;
                     el.setAttribute('aria-label', title);
                     el.setAttribute('title', title);
@@ -2576,8 +2607,8 @@ async function updateUserProfileUI() {
                     console.log('Parsed server achievements:', serverAch);
 
                     const achievements = [
-                        { id: 'ilk_quiz', name: 'İlk quizini çözdün', file: 'ilk_quiz.svg' },
-                        { id: 'ilk_haber', name: 'İlk haberini okudun', file: 'ilk_haber.svg' }
+                        { id: 'ilk_quiz', name: 'İlk quizini çözdün', emoji: '🎯' },
+                        { id: 'ilk_haber', name: 'İlk haberini okudun', emoji: '📰' }
                     ];
 
                     achievements.forEach((ach) => {
@@ -2596,11 +2627,13 @@ async function updateUserProfileUI() {
                         });
                         const el = document.createElement('span');
                         el.className = `badge ${ach.id} ${earned ? 'earned' : 'locked'}`;
-                        const img = document.createElement('img');
-                        img.src = `assets/badges/${ach.file}`;
-                        img.alt = ach.name;
-                        img.loading = 'lazy';
-                        el.appendChild(img);
+                        
+                        // Emoji sembolü ekle
+                        const symbol = document.createElement('span');
+                        symbol.className = 'badge-symbol';
+                        symbol.textContent = ach.emoji;
+                        el.appendChild(symbol);
+                        
                         const title = earned ? ach.name : `${ach.name} — Kilitli`;
                         el.setAttribute('title', title);
                         el.setAttribute('aria-label', title);
@@ -3583,7 +3616,6 @@ const filteredNewsCloseBtn = document.getElementById('filteredNewsCloseBtn');
 const filteredNewsList = document.getElementById('filteredNewsList');
 const filteredNewsTitle = document.getElementById('filteredNewsTitle');
 const filterStatusText = document.getElementById('filterStatusText');
-const showAllBtn = document.getElementById('showAllBtn');
 const filterButtons = document.querySelectorAll('.filter-btn');
 
 // Load articles from articles.json
@@ -3659,15 +3691,6 @@ function updateFilterUI() {
     // Update banner
     if (filterStatusText) {
         filterStatusText.textContent = filterInfo.status;
-    }
-    
-    // Show/hide "Show All" button
-    if (showAllBtn) {
-        if (currentFilter === 'all') {
-            showAllBtn.classList.add('hidden');
-        } else {
-            showAllBtn.classList.remove('hidden');
-        }
     }
     
     // Update active button
@@ -3862,14 +3885,6 @@ filterButtons.forEach(btn => {
 });
 
 // Show all button
-if (showAllBtn) {
-    showAllBtn.addEventListener('click', () => {
-        currentFilter = 'all';
-        updateFilterUI();
-        renderFilteredNews();
-    });
-}
-
 // Add click handlers to score category cards in news info modal
 document.addEventListener('DOMContentLoaded', () => {
     const scoreCategories = document.querySelectorAll('.score-category');
