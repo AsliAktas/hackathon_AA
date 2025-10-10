@@ -202,10 +202,10 @@ const params = {
 }
 
 const importanceColorStops = [
-    { stop: 0.0, color: [154, 149, 145] },
-    { stop: 0.35, color: [79, 120, 196] },
-    { stop: 0.7, color: [241, 181, 81] },
-    { stop: 1.0, color: [215, 75, 59] }
+    { stop: 0.0, color: [16, 185, 129] },    // Yeşil - çok az önemli (1-2)
+    { stop: 0.3, color: [245, 158, 11] },   // Sarı - az önemli (3-4) 
+    { stop: 0.6, color: [251, 191, 36] },   // Turuncu - orta önemli (5-7)
+    { stop: 1.0, color: [220, 38, 38] }     // Kırmızı - çok önemli (8-10)
 ];
 
 const numberFormatter = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
@@ -809,9 +809,10 @@ function bootstrap() {
             .catch((error) => {
                 console.warn("Önem skoru verisi ilk yüklemede alınamadı.", error);
             });
-        renderCountryConnections().catch((error) => {
-            console.warn("Ülke bağlantıları görselleştirilemedi.", error);
-        });
+        // Bağlantı çizgileri kaldırıldı
+        // renderCountryConnections().catch((error) => {
+        //     console.warn("Ülke bağlantıları görselleştirilemedi.", error);
+        // });
         // make the country panel inert by default to avoid focus being trapped
         try { if (countryPanelEl) countryPanelEl.inert = true; } catch (e) { /* ignore */ }
         window.addEventListener("resize", updateSize);
@@ -1076,12 +1077,43 @@ async function renderCountryConnections() {
     const links = Array.isArray(payload?.links) ? payload.links : [];
     if (!links.length) return;
 
-    links.slice(0, 120).forEach((link) => {
+    // Çoklu bağlantıları grupla - aynı kaynak ülkeden çıkan bağlantıları say
+    const connectionCounts = new Map();
+    const importantLinks = links.filter((link) => {
+        const sourceCanonical = canonicalizeCountryName(link?.source);
+        const targetCanonical = canonicalizeCountryName(link?.target);
+        const sourceImportance = findCountryImportanceEntry(link?.source) || findCountryImportanceEntry(sourceCanonical);
+        const targetImportance = findCountryImportanceEntry(link?.target) || findCountryImportanceEntry(targetCanonical);
+        
+        const importanceValues = [];
+        if (sourceImportance && Number.isFinite(sourceImportance.normalized)) {
+            importanceValues.push(sourceImportance.normalized);
+        }
+        if (targetImportance && Number.isFinite(targetImportance.normalized)) {
+            importanceValues.push(targetImportance.normalized);
+        }
+        
+        const avgImportance = importanceValues.length
+            ? importanceValues.reduce((sum, value) => sum + value, 0) / importanceValues.length
+            : 0;
+            
+        // Bağlantı sayısını takip et
+        const sourceKey = sourceCanonical || link?.source;
+        if (sourceKey) {
+            connectionCounts.set(sourceKey, (connectionCounts.get(sourceKey) || 0) + 1);
+        }
+            
+        return avgImportance > 0.3; // Sadece önemli bağlantıları göster
+    });
+
+    // En önemli 50 bağlantıyı göster
+    importantLinks.slice(0, 50).forEach((link) => {
         const sourceCanonical = canonicalizeCountryName(link?.source);
         const targetCanonical = canonicalizeCountryName(link?.target);
         const sourceVec = getCountryVectorByName(sourceCanonical || link?.source);
         const targetVec = getCountryVectorByName(targetCanonical || link?.target);
         if (!sourceVec || !targetVec) return;
+        
         const weight = Number(link?.weight) || 1;
         const sourceImportance = findCountryImportanceEntry(link?.source) || findCountryImportanceEntry(sourceCanonical);
         const targetImportance = findCountryImportanceEntry(link?.target) || findCountryImportanceEntry(targetCanonical);
@@ -1095,15 +1127,39 @@ async function renderCountryConnections() {
         const avgImportance = importanceValues.length
             ? importanceValues.reduce((sum, value) => sum + value, 0) / importanceValues.length
             : null;
+            
+        // Önem skoruna göre dinamik renk ve kalınlık
         const arcColor = avgImportance !== null ? colorForImportance(avgImportance) : "#ffe6a0";
         const arcOpacity = avgImportance !== null
-            ? Math.max(0.35, Math.min(0.85, 0.35 + avgImportance * 0.45))
-            : 0.55;
-        const mesh = createConnectionArc(sourceVec, targetVec, weight, { color: arcColor, opacity: arcOpacity });
+            ? Math.max(0.4, Math.min(0.9, 0.4 + avgImportance * 0.5))
+            : 0.6;
+            
+        // Çoklu bağlantı desteği - aynı ülkeden çıkan bağlantı sayısına göre kalınlık
+        const sourceKey = sourceCanonical || link?.source;
+        const connectionCount = connectionCounts.get(sourceKey) || 1;
+        const multiConnectionWeight = weight * (avgImportance !== null ? (0.5 + avgImportance * 1.5) : 1) * Math.min(connectionCount, 3);
+        
+        const mesh = createConnectionArc(sourceVec, targetVec, multiConnectionWeight, { 
+            color: arcColor, 
+            opacity: arcOpacity 
+        });
         if (mesh) {
+            // Bağlantı animasyonu ekle
+            mesh.userData.originalOpacity = arcOpacity;
+            mesh.userData.animationTime = 0;
             connectionsGroup.add(mesh);
         }
     });
+    
+    // Çoklu bağlantı istatistiklerini konsola yazdır
+    console.log("Çoklu bağlantı istatistikleri:");
+    Array.from(connectionCounts.entries())
+        .filter(([country, count]) => count > 1)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10)
+        .forEach(([country, count]) => {
+            console.log(`${country}: ${count} bağlantı`);
+        });
 }
 
 function findCountryImportanceEntry(countryName) {
@@ -1129,14 +1185,26 @@ function applyCountryImportanceColors() {
         const countryName = path.getAttribute("data-name");
         const entry = findCountryImportanceEntry(countryName);
         const color = entry ? colorForImportance(entry.normalized) : params.defaultColor;
-        path.setAttribute("fill", color);
+        
+        // Smooth geçiş için CSS transition ekle
+        path.style.transition = "fill 0.8s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.8s cubic-bezier(0.4, 0, 0.2, 1)";
+        
+        // Renk değişimini animasyonlu olarak uygula
+        requestAnimationFrame(() => {
+            path.setAttribute("fill", color);
+        });
+        
         if (entry) {
             countryFillOverrides.set(countryName, color);
         } else {
             countryFillOverrides.delete(countryName);
         }
     });
-    rebuildGlobeColorTexture();
+    
+    // Globe texture'ını da smooth olarak güncelle
+    setTimeout(() => {
+        rebuildGlobeColorTexture();
+    }, 100);
 }
 
 async function updateCountryImportanceUI(countryName) {
@@ -1338,7 +1406,8 @@ function prepareLowResTextures() {
     setMapTexture(globeSelectionOuterMesh.material, dataUris[hoveredCountryIdx]);
 
     buildCountryIndexMaps();
-    renderCountryConnections().catch(() => {});
+    // Bağlantı çizgileri kaldırıldı
+    // renderCountryConnections().catch(() => {});
 }
 
 // Simple placeholder news store keyed by country name
@@ -1857,6 +1926,17 @@ function render() {
             updateMap(intersects[0].uv);
         }
     }
+
+    // Bağlantı animasyonları kaldırıldı
+    // if (connectionsGroup) {
+    //     connectionsGroup.children.forEach((mesh) => {
+    //         if (mesh.userData.originalOpacity !== undefined) {
+    //             mesh.userData.animationTime += 0.02;
+    //             const pulse = Math.sin(mesh.userData.animationTime) * 0.3 + 0.7;
+    //             mesh.material.opacity = mesh.userData.originalOpacity * pulse;
+    //         }
+    //     });
+    // }
 
     //if (isTouchScreen && isHoverable) {
       //  isHoverable = false;

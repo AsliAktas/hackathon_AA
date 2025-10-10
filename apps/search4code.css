@@ -149,13 +149,13 @@ body {
 /* New panel that sits below the user-profile box */
 .profile-badges {
     position: relative;
-    left: 24px; /* align with .user-profile left */
+    left: 12px; /* Sol kenardan daha az boşluk */
     top: 8px;
-    width: 280px;
+    width: 220px; /* Genişliği azalt */
     margin-top: 12px;
     background: rgba(255,255,255,0.02);
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 8px 10px; /* Padding azalt */
     box-shadow: 0 8px 30px rgba(0,0,0,0.45);
     border: 1px solid rgba(255,255,255,0.04);
     z-index: 99998;
@@ -172,13 +172,13 @@ body {
 /* Achievements panel (İlk Kez..) */
 .achievement-panel {
     position: relative;
-    left: 24px;
+    left: 12px; /* Sol kenardan daha az boşluk */
     top: 12px;
-    width: 280px;
+    width: 220px; /* Genişliği azalt */
     margin-top: 8px;
     background: rgba(255,255,255,0.02);
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 8px 10px; /* Padding azalt */
     box-shadow: 0 8px 30px rgba(0,0,0,0.45);
     border: 1px solid rgba(255,255,255,0.04);
     z-index: 99998;
@@ -339,13 +339,17 @@ body {
 /* Page container */
 .page {
     width: 100%;
+<<<<<<< Updated upstream
     /* allow the page to grow and scroll when content overflows */
     min-height: 100vh; /* height yerine min-height kullan, scroll için */
     height: auto;
+=======
+    min-height: 100vh; /* height yerine min-height kullan, scroll için */
+>>>>>>> Stashed changes
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding-top: 12vh;
+    padding-top: 8vh; /* Üst boşluğu azalt */
     padding-bottom: 8vh; /* Alt boşluk ekle */
     position: relative;
     z-index: 3;
@@ -353,12 +357,12 @@ body {
 
 /* Modern container for the globe with glassmorphic frame */
 .globe-wrapper {
-    /* pull the globe-up slightly so the canvas is more visible at the top */
-    margin-top: -80px;
+    /* pull the globe-up more so it's positioned higher on the page */
+    margin-top: -40px; /* Daha az yukarı çek, daha merkezi konum */
     position: relative;
     padding: 8px;
-    /* nudge a bit to the right so globe is slightly offset */
-    transform: translateX(40px);
+    /* Center the globe perfectly */
+    transform: translateX(0);
     background: rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(20px) saturate(180%);
     border-radius: 30px;
@@ -370,8 +374,8 @@ body {
 }
 
 .globe-wrapper:hover {
-    /* keep the original translateX while scaling on hover */
-    transform: translateX(40px) scale(1.02);
+    /* Center the globe and scale on hover */
+    transform: translateX(0) scale(1.02);
     box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25), 
                 inset 0 1px 0 rgba(255, 255, 255, 0.5),
                 0 0 120px rgba(102, 126, 234, 0.4);
@@ -480,10 +484,12 @@ svg#map {
     fill: #e6e6e6;
     stroke: #555;
     stroke-width: .5;
-    transition: fill .15s ease;
+    transition: fill 0.8s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 #map path:hover {
     fill: #5aa7ff;
+    stroke: #3b82f6;
+    stroke-width: 1;
 }
 
 /* Country detail view */
@@ -513,11 +519,13 @@ body.country-open .country-panel {
     height: auto;
     margin: 0 auto 8px;
     max-height: 30vh;
+    opacity: 0.3; /* Şeffaflık ekle */
 }
 #country path {
     fill: #00C9A2;
     stroke: #111;
     stroke-width: 1;
+    opacity: 0.3; /* Path'lerin de şeffaflığını ayarla */
 }
 
 .country-panel {
