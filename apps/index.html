@@ -864,9 +864,29 @@ body.country-open .country-panel {
         </div>
         <div class="button-container">
             <button type="button" id="logoutBtn" class="logout-btn">Çıkış Yap</button>
-            <button id="quizBtn" title="Günlük Quiz">🎯</button>
-        </div>
+            <div class="quiz-btn-wrapper">
+                <button id="quizBtn" title="Günlük Quiz">
+                    🎯
+                    <span id="quizBadge" class="quiz-badge">0/5</span>
+                </button>
+                <div class="quiz-progress-circle">
+                    <svg viewBox="0 0 100 100" class="progress-ring">
+                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                                stroke-dasharray="31.4 219" stroke-dashoffset="0" />
+                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                                stroke-dasharray="31.4 219" stroke-dashoffset="-50.24" />
+                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                                stroke-dasharray="31.4 219" stroke-dashoffset="-100.48" />
+                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                                stroke-dasharray="31.4 219" stroke-dashoffset="-150.72" />
+                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                                stroke-dasharray="31.4 219" stroke-dashoffset="-200.96" />
+                    </svg>
+                </div>
+            </div>
             <button id="leaderboardBtn" title="Liderlik Tablosu">🏆</button>
+            <button id="quizAnalysisBtn" title="Quiz Analizi">📊</button>
+        </div>
     </div>
 
     <div class="page" style="padding-top: 12vh !important; align-items: flex-start !important;">
@@ -930,6 +950,40 @@ body.country-open .country-panel {
             <ol id="leaderboard-list">
                 <li>Yükleniyor...</li>
             </ol>
+        </div>
+    </div>
+    
+    <!-- Quiz Analysis Modal -->
+    <div class="quiz-analysis-overlay">
+        <div class="quiz-analysis-modal">
+            <h2>📊 Quiz Analizi</h2>
+            <button class="quiz-analysis-close-btn">&times;</button>
+            
+            <div class="quiz-stats-summary">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalQuizzes">0</div>
+                    <div class="stat-label">Toplam Quiz</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCorrect">0</div>
+                    <div class="stat-label">Doğru Cevap</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalXP">0</div>
+                    <div class="stat-label">Toplam XP</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgScore">0%</div>
+                    <div class="stat-label">Ortalama Başarı</div>
+                </div>
+            </div>
+            
+            <div class="quiz-history-section">
+                <h3>Quiz Geçmişi</h3>
+                <div id="quizHistoryList" class="quiz-history-list">
+                    <p class="empty-state">Henüz quiz çözmediniz.</p>
+                </div>
+            </div>
         </div>
     </div>
 

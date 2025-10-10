@@ -5,11 +5,11 @@ from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel, Field, EmailStr
 from typing import Optional, List, Literal, Dict, Any, Tuple, Set
 from sqlitedict import SqliteDict
-from datetime import datetime, timezone, timedelta, date
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from functools import lru_cache
 from uuid import uuid4
-import os, csv, json, math, random
+import os, csv, json, math
 from collections import defaultdict
 from itertools import combinations
 from jose import JWTError, jwt
@@ -36,14 +36,16 @@ users = SqliteDict(DB_PATH, tablename="users", autocommit=True)
 user_email_index = SqliteDict(DB_PATH, tablename="user_email_index", autocommit=True)
 xp_events = SqliteDict(DB_PATH, tablename="xp_events", autocommit=True)
 scores = SqliteDict(DB_PATH, tablename="scores", autocommit=True)
-quiz_completions = SqliteDict(DB_PATH, tablename="quiz_completions", autocommit=True)
 
 SECRET_KEY = os.environ.get("API_SECRET_KEY", "change-me-dev-secret")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# PBKDF2 (SHA256) hem uzun parolaları destekler hem de harici `bcrypt` modülüne
+# bağımlı olmadığından Windows ortamlarında daha az sorun yaşatır.
+pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
 
 
 def get_password_hash(password: str) -> str:
@@ -275,58 +277,20 @@ class CountryLinksResponse(BaseModel):
     generated_at: str
     links: List[CountryLink]
 
-# Quiz Models
-class QuizOption(BaseModel):
-    text: str
-    is_correct: Optional[bool] = None  # Client'a gönderilirken None olacak
-
-class QuizQuestion(BaseModel):
-    question_id: str
-    question_text: str
-    options: List[QuizOption]
-    difficulty: str
-    source_url: Optional[str] = None
-
-class DailyQuizResponse(BaseModel):
-    date: str
-    questions: List[QuizQuestion]
-    completed: bool = False
-    user_score: Optional[int] = None
-
-class QuizAnswer(BaseModel):
-    question_id: str
-    selected_option_index: int
-
-class QuizCheckAnswerRequest(BaseModel):
-    question_id: str
-    selected_option_index: int
-    date: str
-
-class QuizCheckAnswerResponse(BaseModel):
-    is_correct: bool
-    correct_option_index: int
-    explanation: Optional[str] = None
-
-class QuizSubmitRequest(BaseModel):
-    date: str
-    answers: List[QuizAnswer]
-
-class QuizSubmitResponse(BaseModel):
-    correct_count: int
-    total_questions: int
-    xp_earned: int
-    new_total_xp: int
-    results: List[Dict[str, Any]]
-
 @app.post("/auth/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest):
+    # Gelen şifrenin uzunluğunu kontrol et ve gerekirse kes
+    password = payload.password
+    if len(password) > 72:
+        password = password[:72]
+    
     email = normalise_email(payload.email)
     if user_email_index.get(email):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bu e-posta ile oluşturulmuş bir hesap zaten var.")
 
     user_id = str(uuid4())
     display_name = (payload.display_name or email.split("@")[0]).strip() or "Yeni Kullanıcı"
-    password_hash = get_password_hash(payload.password)
+    password_hash = get_password_hash(password)
 
     user_record = {
         "user_id": user_id,
@@ -347,9 +311,14 @@ def register(payload: RegisterRequest):
 
 @app.post("/auth/login", response_model=AuthResponse)
 def login(payload: LoginRequest):
+    # Gelen şifrenin uzunluğunu kontrol et ve gerekirse kes
+    password = payload.password
+    if len(password) > 72:
+        password = password[:72]
+    
     email = normalise_email(payload.email)
     user = get_user_by_email(email)
-    if not user or not verify_password(payload.password, user.get("password_hash")):
+    if not user or not verify_password(password, user.get("password_hash")):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "E-posta veya şifre hatalı.")
 
     ensure_score_record(user["user_id"])
@@ -427,124 +396,6 @@ def leaderboard(limit: int = 20):
         })
 
     return {"items": leaderboard_with_names}
-
-@app.delete("/admin/delete-user-by-email/{email}")
-def delete_user_by_email(email: str):
-    """
-    Email ile kullanıcıyı ve tüm ilişkili verilerini siler (admin endpoint).
-    Quiz completion'ları, XP events, scores, ve user kaydı silinir.
-    NOT: Güvenlik için production'da authentication eklenmelidir!
-    """
-    normalized_email = normalise_email(email)
-    
-    # Email'den user_id bul
-    user_id = user_email_index.get(normalized_email)
-    if not user_id:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Email '{email}' ile kayıtlı kullanıcı bulunamadı"
-        )
-    
-    user = get_user_by_id(user_id)
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Kullanıcı kaydı bulunamadı"
-        )
-    
-    deleted_items = {
-        "user_id": user_id,
-        "email": email,
-        "display_name": user.get("display_name"),
-        "user": False,
-        "email_index": False,
-        "score": False,
-        "xp_events": 0,
-        "quiz_completions": 0
-    }
-    
-    # 1. User kaydını sil
-    if user_id in users:
-        del users[user_id]
-        deleted_items["user"] = True
-    
-    # 2. Email index'i sil
-    if normalized_email in user_email_index:
-        del user_email_index[normalized_email]
-        deleted_items["email_index"] = True
-    
-    # 3. Score'u sil
-    if user_id in scores:
-        del scores[user_id]
-        deleted_items["score"] = True
-    
-    # 4. XP events'leri sil
-    xp_keys_to_delete = [key for key in xp_events.keys() if key.startswith(f"{user_id}:")]
-    for key in xp_keys_to_delete:
-        del xp_events[key]
-        deleted_items["xp_events"] += 1
-    
-    # 5. Quiz completions'ları sil
-    quiz_keys_to_delete = [key for key in quiz_completions.keys() if key.startswith(f"{user_id}:")]
-    for key in quiz_keys_to_delete:
-        del quiz_completions[key]
-        deleted_items["quiz_completions"] += 1
-    
-    return {
-        "message": f"✅ Kullanıcı '{deleted_items['display_name']}' ve tüm verileri başarıyla silindi",
-        "deleted": deleted_items
-    }
-
-@app.delete("/admin/delete-user")
-def delete_user_and_data(current_user: Dict[str, Any] = Depends(get_current_active_user)):
-    """
-    Kullanıcıyı ve tüm ilişkili verilerini siler (self-deletion).
-    Quiz completion'ları, XP events, scores, ve user kaydı silinir.
-    """
-    user_id = current_user["user_id"]
-    email = current_user.get("email")
-    
-    deleted_items = {
-        "user": False,
-        "email_index": False,
-        "score": False,
-        "xp_events": 0,
-        "quiz_completions": 0
-    }
-    
-    # 1. User kaydını sil
-    if user_id in users:
-        del users[user_id]
-        deleted_items["user"] = True
-    
-    # 2. Email index'i sil
-    if email:
-        normalized_email = normalise_email(email)
-        if normalized_email in user_email_index:
-            del user_email_index[normalized_email]
-            deleted_items["email_index"] = True
-    
-    # 3. Score'u sil
-    if user_id in scores:
-        del scores[user_id]
-        deleted_items["score"] = True
-    
-    # 4. XP events'leri sil
-    xp_keys_to_delete = [key for key in xp_events.keys() if key.startswith(f"{user_id}:")]
-    for key in xp_keys_to_delete:
-        del xp_events[key]
-        deleted_items["xp_events"] += 1
-    
-    # 5. Quiz completions'ları sil
-    quiz_keys_to_delete = [key for key in quiz_completions.keys() if key.startswith(f"{user_id}:")]
-    for key in quiz_keys_to_delete:
-        del quiz_completions[key]
-        deleted_items["quiz_completions"] += 1
-    
-    return {
-        "message": "Kullanıcı ve tüm verileri başarıyla silindi",
-        "deleted": deleted_items
-    }
 
 @app.get("/articles", response_model=ArticlesResponse)
 def articles(
@@ -1096,328 +947,224 @@ def health():
     return {"status": "ok"}
 
 
-# ============================================================================
-# QUIZ ENDPOINTS
-# ============================================================================
+# ============ Quiz Endpoints ============
 
-QUIZ_DIR = Path(DATA_DIR) / "history_quiz_sorular"
-DAILY_QUIZ_COUNT = 5  # Her gün 5 soru
-XP_PER_CORRECT_ANSWER = 10  # Her doğru cevap 10 XP
-XP_PERFECT_BONUS = 25  # Hepsini doğru yapana bonus
+class QuizQuestion(BaseModel):
+    question_id: str
+    question_text: str
+    options: List[Dict[str, Any]]
+    difficulty: str
+    source_url: Optional[str] = None
+    original_news_url: Optional[str] = None
 
-def load_all_quiz_questions() -> List[Dict[str, Any]]:
-    """Load all quiz questions from JSON files with failsafe for empty/invalid files"""
+
+class QuizStatusResponse(BaseModel):
+    available_difficulties: List[str]
+    total_questions: int
+    user_progress: Optional[Dict[str, Any]] = None
+
+
+class QuizAnswerRequest(BaseModel):
+    question_id: str
+    selected_option: str
+
+
+class QuizAnswerResponse(BaseModel):
+    correct: bool
+    correct_answer: Optional[str] = None
+    xp_earned: int = 0
+
+
+@lru_cache(maxsize=10)
+def _load_quiz_questions(difficulty: str) -> List[Dict[str, Any]]:
+    """Quiz sorularını yükle ve cache'le"""
+    quiz_dir = Path(DATA_DIR) / "history_quiz_sorular"
+    
+    # Zorluk seviyesine göre dosya isimlerini kontrol et
+    possible_files = [
+        quiz_dir / f"history_quiz_{difficulty}_20.json",
+        quiz_dir / f"history_quiz_{difficulty}_30.json",
+    ]
+    
     all_questions = []
-    
-    if not QUIZ_DIR.exists():
-        print(f"UYARI: Quiz dizini bulunamadı: {QUIZ_DIR}")
-        return all_questions
-    
-    json_files = list(QUIZ_DIR.glob("*.json"))
-    if not json_files:
-        print(f"UYARI: Quiz dizininde JSON dosyası bulunamadı: {QUIZ_DIR}")
-        return all_questions
-    
-    for json_file in json_files:
-        try:
-            # Dosya boş mu kontrol et
-            if json_file.stat().st_size == 0:
-                print(f"UYARI: Boş dosya atlanıyor: {json_file.name}")
+    for file_path in possible_files:
+        if file_path.exists():
+            try:
+                questions = json.loads(file_path.read_text(encoding="utf-8"))
+                if isinstance(questions, list):
+                    all_questions.extend(questions)
+            except Exception:
                 continue
-                
-            with open(json_file, "r", encoding="utf-8") as f:
-                content = f.read().strip()
-                if not content:
-                    print(f"UYARI: Boş içerik atlanıyor: {json_file.name}")
-                    continue
-                    
-                questions = json.loads(content)
-                
-                # Liste mi kontrol et
-                if not isinstance(questions, list):
-                    print(f"UYARI: Geçersiz format (liste değil): {json_file.name}")
-                    continue
-                
-                # Boş liste mi kontrol et
-                if not questions:
-                    print(f"UYARI: Boş liste atlanıyor: {json_file.name}")
-                    continue
-                
-                # Her soruyu validate et
-                valid_questions = []
-                for q in questions:
-                    if not isinstance(q, dict):
-                        continue
-                    if "question_id" not in q or "question_text" not in q or "options" not in q:
-                        print(f"UYARI: Eksik alan içeren soru atlanıyor: {q.get('question_id', 'unknown')}")
-                        continue
-                    if not isinstance(q["options"], list) or len(q["options"]) < 2:
-                        print(f"UYARI: Yetersiz seçenek içeren soru atlanıyor: {q.get('question_id', 'unknown')}")
-                        continue
-                    valid_questions.append(q)
-                
-                if valid_questions:
-                    all_questions.extend(valid_questions)
-                    print(f"✓ {len(valid_questions)} soru yüklendi: {json_file.name}")
-                else:
-                    print(f"UYARI: Hiç geçerli soru bulunamadı: {json_file.name}")
-                    
-        except json.JSONDecodeError as e:
-            print(f"HATA: JSON parse hatası - {json_file.name}: {e}")
-        except Exception as e:
-            print(f"HATA: Dosya okuma hatası - {json_file.name}: {e}")
     
-    print(f"TOPLAM: {len(all_questions)} quiz sorusu yüklendi")
     return all_questions
 
 
-def get_daily_quiz_seed(target_date: date) -> int:
-    """Generate a consistent seed for a given date"""
-    return int(target_date.strftime("%Y%m%d"))
-
-
-def select_daily_questions(target_date: date, count: int = DAILY_QUIZ_COUNT) -> List[Dict[str, Any]]:
-    """Select consistent set of questions for a given date with failsafe"""
-    all_questions = load_all_quiz_questions()
-    
-    if not all_questions:
-        print(f"UYARI: Hiç quiz sorusu bulunamadı!")
-        return []
-    
-    # Yeterli soru var mı kontrol et
-    available_count = len(all_questions)
-    if available_count < count:
-        print(f"UYARI: İstenilen {count} soru yok, sadece {available_count} soru mevcut")
-        count = available_count
-    
-    # Use date-based seed for consistent daily selection
-    seed = get_daily_quiz_seed(target_date)
-    rng = random.Random(seed)
-    
-    # Shuffle with consistent seed
-    shuffled = all_questions.copy()
-    rng.shuffle(shuffled)
-    
-    selected = shuffled[:count]
-    print(f"✓ {len(selected)} soru seçildi (tarih: {target_date})")
-    return selected
-
-
-def remove_correct_answers(questions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Remove is_correct field from options for client response"""
-    cleaned = []
-    for q in questions:
-        q_copy = q.copy()
-        if "options" in q_copy:
-            # is_correct alanını kaldır
-            q_copy["options"] = [
-                {k: v for k, v in opt.items() if k != "is_correct"}
-                for opt in q_copy["options"]
-            ]
-        cleaned.append(q_copy)
-    return cleaned
-
-
-@app.get("/quiz/daily", response_model=DailyQuizResponse)
-def get_daily_quiz(current_user: Dict[str, Any] = Depends(get_current_active_user)):
-    """Get today's daily quiz questions"""
-    user_id = current_user["user_id"]
-    today = date.today()
-    today_str = today.isoformat()
-    
-    # Check if user already completed today's quiz
-    completion_key = f"{user_id}:{today_str}"
-    completion_data = quiz_completions.get(completion_key)
-    
-    # Select today's questions
-    questions = select_daily_questions(today, DAILY_QUIZ_COUNT)
-    
-    # Eğer hiç soru yoksa hata döndür
-    if not questions:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Quiz soruları şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin."
-        )
-    
-    if completion_data:
-        # User already completed today's quiz
-        return DailyQuizResponse(
-            date=today_str,
-            questions=remove_correct_answers(questions),
-            completed=True,
-            user_score=completion_data.get("correct_count", 0)
-        )
-    
-    # Return questions without correct answers
-    return DailyQuizResponse(
-        date=today_str,
-        questions=remove_correct_answers(questions),
-        completed=False,
-        user_score=None
-    )
-
-
-@app.post("/quiz/submit", response_model=QuizSubmitResponse)
-def submit_quiz(
-    payload: QuizSubmitRequest,
-    current_user: Dict[str, Any] = Depends(get_current_active_user)
-):
-    """Submit quiz answers and calculate score"""
-    user_id = current_user["user_id"]
-    quiz_date = payload.date
-    
-    # Check if already submitted today
-    completion_key = f"{user_id}:{quiz_date}"
-    if completion_key in quiz_completions:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Bu günün quiz'ini zaten tamamladınız!"
-        )
-    
-    # Load today's questions with correct answers
+def get_optional_current_user(token: Optional[str] = Depends(oauth2_scheme_optional)) -> Optional[Dict[str, Any]]:
+    """Token varsa kullanıcıyı döndür, yoksa None"""
+    if not token:
+        return None
     try:
-        target_date = date.fromisoformat(quiz_date)
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Geçersiz tarih formatı"
-        )
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id: Optional[str] = payload.get("sub")
+        if user_id is None:
+            return None
+        return get_user_by_id(user_id)
+    except JWTError:
+        return None
+
+
+@app.get("/quiz/status", response_model=QuizStatusResponse)
+def quiz_status(current_user: Optional[Dict[str, Any]] = Depends(get_optional_current_user)):
+    """Quiz durumunu ve kullanıcı ilerlemesini döndür"""
+    quiz_dir = Path(DATA_DIR) / "history_quiz_sorular"
     
-    questions = select_daily_questions(target_date, DAILY_QUIZ_COUNT)
+    if not quiz_dir.exists():
+        raise HTTPException(404, "Quiz soruları bulunamadı")
     
-    # Create question lookup
-    questions_map = {q["question_id"]: q for q in questions}
+    # Mevcut zorluk seviyelerini tespit et
+    difficulties = set()
+    total_questions = 0
     
-    # Grade answers
-    results = []
-    correct_count = 0
-    
-    for answer in payload.answers:
-        question = questions_map.get(answer.question_id)
-        if not question:
-            continue
-        
-        options = question.get("options", [])
-        if 0 <= answer.selected_option_index < len(options):
-            is_correct = options[answer.selected_option_index].get("is_correct", False)
-            if is_correct:
-                correct_count += 1
+    for file_path in quiz_dir.glob("history_quiz_*.json"):
+        # history_quiz_kolay_20.json -> kolay
+        parts = file_path.stem.split("_")
+        if len(parts) >= 3:
+            difficulty = parts[2]
+            difficulties.add(difficulty)
             
-            results.append({
-                "question_id": answer.question_id,
-                "selected_index": answer.selected_option_index,
-                "is_correct": is_correct,
-                "correct_index": next(
-                    (i for i, opt in enumerate(options) if opt.get("is_correct")),
-                    None
-                )
-            })
+            try:
+                questions = json.loads(file_path.read_text(encoding="utf-8"))
+                if isinstance(questions, list):
+                    total_questions += len(questions)
+            except Exception:
+                continue
     
-    # Calculate XP
-    xp_earned = correct_count * XP_PER_CORRECT_ANSWER
-    if correct_count == len(questions):
-        xp_earned += XP_PERFECT_BONUS  # Perfect bonus!
-    
-    # Save completion
-    quiz_completions[completion_key] = {
-        "user_id": user_id,
-        "date": quiz_date,
-        "correct_count": correct_count,
-        "total_questions": len(questions),
-        "xp_earned": xp_earned,
-        "completed_at": datetime.utcnow().isoformat()
-    }
-    
-    # Add XP to user
-    ensure_score_record(user_id)
-    scores[user_id] = scores.get(user_id, 0) + xp_earned
-    
-    # Log XP event
-    event_payload = {
-        "ts": datetime.utcnow().isoformat(),
-        "user_id": user_id,
-        "verb": "daily_quiz_completed",
-        "amount": xp_earned,
-        "ref_id": f"quiz:{quiz_date}",
-    }
-    xp_events[f"{user_id}:quiz:{quiz_date}"] = event_payload
-    
-    return QuizSubmitResponse(
-        correct_count=correct_count,
-        total_questions=len(questions),
-        xp_earned=xp_earned,
-        new_total_xp=scores[user_id],
-        results=results
-    )
-
-
-@app.post("/quiz/check-answer", response_model=QuizCheckAnswerResponse)
-def check_quiz_answer(
-    payload: QuizCheckAnswerRequest,
-    current_user: Dict[str, Any] = Depends(get_current_active_user)
-):
-    """Check if a single answer is correct (for instant feedback)"""
-    try:
-        target_date = date.fromisoformat(payload.date)
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Geçersiz tarih formatı"
-        )
-    
-    # Get today's questions with correct answers
-    questions = select_daily_questions(target_date, DAILY_QUIZ_COUNT)
-    questions_map = {q["question_id"]: q for q in questions}
-    
-    question = questions_map.get(payload.question_id)
-    if not question:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Soru bulunamadı"
-        )
-    
-    options = question.get("options", [])
-    if payload.selected_option_index < 0 or payload.selected_option_index >= len(options):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Geçersiz seçenek indeksi"
-        )
-    
-    # Check if correct
-    is_correct = options[payload.selected_option_index].get("is_correct", False)
-    
-    # Find correct answer index
-    correct_index = next(
-        (i for i, opt in enumerate(options) if opt.get("is_correct")),
-        0
-    )
-    
-    return QuizCheckAnswerResponse(
-        is_correct=is_correct,
-        correct_option_index=correct_index
-    )
-
-
-@app.get("/quiz/status")
-def get_quiz_status(current_user: Dict[str, Any] = Depends(get_current_active_user)):
-    """Check if user has completed today's quiz"""
-    user_id = current_user["user_id"]
-    today_str = date.today().isoformat()
-    completion_key = f"{user_id}:{today_str}"
-    
-    completion_data = quiz_completions.get(completion_key)
-    
-    if completion_data:
-        return {
-            "completed": True,
-            "date": today_str,
-            "score": completion_data.get("correct_count", 0),
-            "total": completion_data.get("total_questions", DAILY_QUIZ_COUNT),
-            "xp_earned": completion_data.get("xp_earned", 0)
+    user_progress = None
+    if current_user:
+        user_id = current_user["user_id"]
+        # Kullanıcının quiz ilerlemesini hesapla
+        answered_questions = set()
+        correct_answers = 0
+        
+        for event_key, event_data in xp_events.items():
+            if not isinstance(event_data, dict):
+                continue
+            if event_data.get("user_id") == user_id and event_data.get("verb") == "quiz_correct":
+                ref_id = event_data.get("ref_id", "")
+                if ref_id.startswith("quiz:"):
+                    question_id = ref_id.split(":", 1)[1] if ":" in ref_id else ""
+                    if question_id:
+                        answered_questions.add(question_id)
+                        correct_answers += 1
+        
+        user_progress = {
+            "answered_count": len(answered_questions),
+            "correct_count": correct_answers,
         }
     
     return {
-        "completed": False,
-        "date": today_str
+        "available_difficulties": sorted(list(difficulties)),
+        "total_questions": total_questions,
+        "user_progress": user_progress,
     }
 
+
+@app.get("/quiz/questions", response_model=List[QuizQuestion])
+def get_quiz_questions(
+    difficulty: str = Query(default="kolay", description="kolay, orta, zor"),
+    limit: int = Query(default=10, ge=1, le=50),
+):
+    """Belirtilen zorluk seviyesinden quiz soruları getir"""
+    questions = _load_quiz_questions(difficulty)
+    
+    if not questions:
+        raise HTTPException(404, f"{difficulty} seviyesinde soru bulunamadı")
+    
+    # Rastgele soru seçimi yerine ilk N soruyu döndür (gerekirse randomize edilebilir)
+    import random
+    selected = random.sample(questions, min(limit, len(questions)))
+    
+    # Doğru cevabı gizle
+    result = []
+    for q in selected:
+        q_copy = q.copy()
+        # Options'dan is_correct alanını kaldır (güvenlik)
+        if "options" in q_copy:
+            q_copy["options"] = [
+                {"text": opt.get("text", "")} for opt in q_copy["options"]
+            ]
+        result.append(q_copy)
+    
+    return result
+
+
+@app.post("/quiz/answer", response_model=QuizAnswerResponse)
+def submit_quiz_answer(
+    answer: QuizAnswerRequest,
+    current_user: Dict[str, Any] = Depends(get_current_active_user),
+):
+    """Quiz cevabını kontrol et ve XP kazandır"""
+    user_id = current_user["user_id"]
+    
+    # Soruyu bul
+    question_found = None
+    for difficulty in ["kolay", "orta", "zor"]:
+        questions = _load_quiz_questions(difficulty)
+        for q in questions:
+            if q.get("question_id") == answer.question_id:
+                question_found = q
+                break
+        if question_found:
+            break
+    
+    if not question_found:
+        raise HTTPException(404, "Soru bulunamadı")
+    
+    # Doğru cevabı bul
+    correct_option = None
+    for opt in question_found.get("options", []):
+        if opt.get("is_correct"):
+            correct_option = opt.get("text")
+            break
+    
+    is_correct = (answer.selected_option == correct_option)
+    
+    xp_earned = 0
+    if is_correct:
+        # XP kazandır (idempotency için ref_id kullan)
+        ref_id = f"quiz:{answer.question_id}"
+        
+        # Daha önce cevaplandı mı kontrol et
+        already_answered = False
+        for event_key, event_data in xp_events.items():
+            if not isinstance(event_data, dict):
+                continue
+            if event_data.get("user_id") == user_id and event_data.get("ref_id") == ref_id:
+                already_answered = True
+                break
+        
+        if not already_answered:
+            # Zorluk seviyesine göre XP
+            difficulty = question_found.get("difficulty", "kolay")
+            xp_map = {"kolay": 10, "orta": 20, "zor": 30}
+            xp_earned = xp_map.get(difficulty, 10)
+            
+            # XP kaydet
+            event_payload = {
+                "ts": datetime.utcnow().isoformat(),
+                "user_id": user_id,
+                "verb": "quiz_correct",
+                "amount": xp_earned,
+                "ref_id": ref_id,
+            }
+            xp_events[f"{user_id}:{ref_id}"] = event_payload
+            
+            # Skoru güncelle
+            ensure_score_record(user_id)
+            scores[user_id] = scores.get(user_id, 0) + xp_earned
+    
+    return {
+        "correct": is_correct,
+        "correct_answer": correct_option if not is_correct else None,
+        "xp_earned": xp_earned,
+    }
