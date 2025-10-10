@@ -304,12 +304,6 @@ def register(payload: RegisterRequest):
     user_email_index[email] = user_id
     ensure_score_record(user_id)
 
-    # Debug: show that a new user was created (do NOT log passwords)
-    try:
-        print(f"[auth.register] created user_id={user_id} email={email}")
-    except Exception:
-        pass
-
     token = create_access_token({"sub": user_id})
     profile = UserProfile(**serialise_user(user_record))
     return AuthResponse(access_token=token, user=profile)
@@ -324,12 +318,6 @@ def login(payload: LoginRequest):
     
     email = normalise_email(payload.email)
     user = get_user_by_email(email)
-    # Debug: surface whether the user record and password hash exist (no plaintext)
-    try:
-        print(f"[auth.login] attempt email={email} user_found={bool(user)} has_hash={bool(user and user.get('password_hash'))}")
-    except Exception:
-        pass
-
     if not user or not verify_password(password, user.get("password_hash")):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "E-posta veya şifre hatalı.")
 
@@ -1084,7 +1072,7 @@ def quiz_status(current_user: Optional[Dict[str, Any]] = Depends(get_optional_cu
 @app.get("/quiz/questions", response_model=List[QuizQuestion])
 def get_quiz_questions(
     difficulty: str = Query(default="kolay", description="kolay, orta, zor"),
-    limit: int = Query(default=10, ge=1, le=50),
+    limit: int = Query(default=5, ge=1, le=5),
 ):
     """Belirtilen zorluk seviyesinden quiz soruları getir"""
     questions = _load_quiz_questions(difficulty)
@@ -1094,7 +1082,7 @@ def get_quiz_questions(
     
     # Rastgele soru seçimi yerine ilk N soruyu döndür (gerekirse randomize edilebilir)
     import random
-    selected = random.sample(questions, min(limit, len(questions)))
+    selected = random.sample(questions, min(5, len(questions)))
     
     # Doğru cevabı gizle
     result = []

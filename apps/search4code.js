@@ -52,6 +52,21 @@ const leaderboardListEl = document.querySelector("#leaderboard-list");
 const leaderboardCloseBtn = document.querySelector(".leaderboard-close-btn");
 const logoutBtn = document.querySelector("#logoutBtn");
 
+// Quiz elements
+const quizBtn = document.querySelector("#quizBtn");
+const quizOverlay = document.querySelector(".quiz-overlay");
+const quizModal = document.querySelector(".quiz-modal");
+const quizCloseBtn = document.querySelector(".quiz-close-btn");
+const quizLoading = document.querySelector("#quizLoading");
+const quizContent = document.querySelector("#quizContent");
+const quizCompleted = document.querySelector("#quizCompleted");
+const quizResults = document.querySelector("#quizResults");
+const quizQuestionText = document.querySelector("#quizQuestionText");
+const quizOptions = document.querySelector("#quizOptions");
+const quizNextBtn = document.querySelector("#quizNextBtn");
+const quizProgressText = document.querySelector("#quizProgressText");
+const quizProgressFill = document.querySelector("#quizProgressFill");
+
 const AUTH_TOKEN_KEY = "ykAuthToken";
 const AUTH_USER_KEY = "ykAuthUser";
 
@@ -61,13 +76,6 @@ const modeCountryBtn = document.getElementById("modeCountry");
 const modeCategoryBtn = document.getElementById("modeCategory");
 let topSearchMode = "country"; // country | category
 let selectedCategoryFilter = null; // active category filter for the open country panel
-
-// News category search elements
-const categorySearchBtn = document.getElementById("categorySearchBtn");
-const categorySearchDropdown = document.getElementById("categorySearchDropdown");
-const categorySearchInput = document.getElementById("categorySearchInput");
-const categorySearchList = document.getElementById("categorySearchList");
-let selectedNewsCategoryFilter = null; // active news category filter
 
 const authOverlayEl = document.querySelector(".auth-overlay");
 const authTabs = authOverlayEl ? Array.from(authOverlayEl.querySelectorAll("[data-auth-tab]")) : [];
@@ -403,6 +411,13 @@ leaderboardOverlay.addEventListener('click', hideLeaderboard);
 leaderboardCloseBtn.addEventListener('click', hideLeaderboard);
 leaderboardModal.addEventListener('click', (event) => event.stopPropagation());
 
+// Quiz event listeners
+quizBtn.addEventListener('click', openQuiz);
+quizOverlay.addEventListener('click', closeQuiz);
+quizCloseBtn.addEventListener('click', closeQuiz);
+quizModal.addEventListener('click', (event) => event.stopPropagation());
+quizNextBtn.addEventListener('click', handleNextQuestion);
+
 // Search mode toggle behavior
 if (modeCountryBtn && modeCategoryBtn) {
     const toggleMode = (mode) => {
@@ -470,25 +485,6 @@ document.addEventListener('click', (e) => {
     if (!pickerDropdown || pickerDropdown.hidden) return;
     const within = e.target === pickerDropdown || pickerDropdown.contains(e.target) || e.target === modeCountryBtn || e.target === modeCategoryBtn;
     if (!within) closePicker();
-});
-
-// News category search event listeners
-if (categorySearchBtn) {
-    categorySearchBtn.addEventListener('click', toggleCategorySearch);
-}
-
-if (categorySearchInput) {
-    categorySearchInput.addEventListener('input', filterCategories);
-}
-
-// Close category search when clicking outside
-document.addEventListener('click', (e) => {
-    if (categorySearchDropdown && !categorySearchDropdown.hidden) {
-        const within = e.target === categorySearchBtn || 
-                      categorySearchDropdown.contains(e.target) || 
-                      e.target === categorySearchBtn;
-        if (!within) closeCategorySearch();
-    }
 });
 
 function renderAllCountries() {
@@ -584,126 +580,6 @@ async function renderAllCategories() {
     pickerDropdown.innerHTML = '';
     pickerDropdown.appendChild(title);
     pickerDropdown.appendChild(list);
-}
-
-// News category search functions
-function toggleCategorySearch() {
-    if (!categorySearchDropdown) return;
-    
-    if (categorySearchDropdown.hidden) {
-        openCategorySearch();
-    } else {
-        closeCategorySearch();
-    }
-}
-
-function openCategorySearch() {
-    if (!categorySearchDropdown) return;
-    
-    categorySearchDropdown.hidden = false;
-    categorySearchInput.value = '';
-    renderNewsCategories();
-    categorySearchInput.focus();
-}
-
-function closeCategorySearch() {
-    if (!categorySearchDropdown) return;
-    
-    categorySearchDropdown.hidden = true;
-    categorySearchList.innerHTML = '';
-}
-
-async function renderNewsCategories() {
-    if (!categorySearchList) return;
-    
-    try {
-        const data = await loadNewsData();
-        const categorySet = new Set();
-        
-        // Get all categories from the current country's data
-        if (typeof selectedCountryIdx === 'number') {
-            const countryName = getCountryNameByIdx(selectedCountryIdx);
-            const key = resolveCountryKey(countryName, data);
-            const perCountry = key ? data[key] : undefined;
-            
-            if (perCountry) {
-                Object.keys(perCountry).forEach((cat) => {
-                    const categoryName = String(cat || '').trim();
-                    if (categoryName) categorySet.add(categoryName);
-                });
-            }
-        }
-        
-        // If no country is selected or no categories found, get all categories
-        if (categorySet.size === 0) {
-            Object.values(data || {}).forEach((perCountry) => {
-                Object.keys(perCountry || {}).forEach((cat) => {
-                    const key = String(cat || '').trim();
-                    if (key) categorySet.add(key);
-                });
-            });
-        }
-        
-        const categories = Array.from(categorySet).sort((a, b) => a.localeCompare(b, 'tr'));
-        
-        categorySearchList.innerHTML = '';
-        
-        // Add "Tüm Kategoriler" option
-        const allCategoriesItem = document.createElement('div');
-        allCategoriesItem.className = 'category-search-item';
-        allCategoriesItem.textContent = 'Tüm Kategoriler';
-        allCategoriesItem.addEventListener('click', () => {
-            selectedNewsCategoryFilter = null;
-            closeCategorySearch();
-            if (typeof selectedCountryIdx === 'number') {
-                populateCountryDetail(selectedCountryIdx);
-            }
-        });
-        if (!selectedNewsCategoryFilter) {
-            allCategoriesItem.classList.add('active');
-        }
-        categorySearchList.appendChild(allCategoriesItem);
-        
-        // Add individual categories
-        categories.forEach((category) => {
-            const item = document.createElement('div');
-            item.className = 'category-search-item';
-            item.textContent = category;
-            if (selectedNewsCategoryFilter === category) {
-                item.classList.add('active');
-            }
-            
-            item.addEventListener('click', () => {
-                selectedNewsCategoryFilter = category;
-                closeCategorySearch();
-                if (typeof selectedCountryIdx === 'number') {
-                    populateCountryDetail(selectedCountryIdx);
-                }
-            });
-            
-            categorySearchList.appendChild(item);
-        });
-        
-    } catch (error) {
-        console.error('Kategoriler yüklenirken hata oluştu:', error);
-        categorySearchList.innerHTML = '<div class="category-search-item">Kategoriler yüklenemedi</div>';
-    }
-}
-
-function filterCategories() {
-    if (!categorySearchInput || !categorySearchList) return;
-    
-    const searchTerm = categorySearchInput.value.toLowerCase();
-    const items = categorySearchList.querySelectorAll('.category-search-item');
-    
-    items.forEach((item) => {
-        const text = item.textContent.toLowerCase();
-        if (text.includes(searchTerm)) {
-            item.style.display = 'block';
-        } else {
-            item.style.display = 'none';
-        }
-    });
 }
 
 function bootstrap() {
@@ -1373,8 +1249,6 @@ function populateCountryDetail(idx) {
             newsListEl.innerHTML = "";
             const visibleCategories = selectedCategoryFilter
                 ? Object.keys(countryArticles).filter((c) => String(c).toLowerCase() === String(selectedCategoryFilter).toLowerCase())
-                : selectedNewsCategoryFilter
-                ? Object.keys(countryArticles).filter((c) => String(c).toLowerCase() === String(selectedNewsCategoryFilter).toLowerCase())
                 : Object.keys(countryArticles);
 
             visibleCategories.forEach((categoryName) => {
@@ -1516,7 +1390,6 @@ function exitCountry() {
     selectedCountryIdx = null;
     lastIntersectionPoint = null;
     selectedCategoryFilter = null;
-    selectedNewsCategoryFilter = null;
     updateCountryImportanceUI(null).catch(() => {});
 }
 
@@ -2020,12 +1893,25 @@ async function grantXp(verb, ref_id, amount) {
 }
 
 function hideLeaderboard() {
-    document.body.classList.remove('leaderboard-open');
+    // Smooth transition için önce opacity kaldır
+    if (leaderboardOverlay) {
+        leaderboardOverlay.style.opacity = '0';
+    }
+    // Sonra class'ı kaldır ve display'i gizle
+    setTimeout(() => {
+        document.body.classList.remove('leaderboard-open');
+    }, 300);
 }
 
 async function showLeaderboard() {
     leaderboardListEl.innerHTML = "<li>Yükleniyor...</li>";
+    // Önce display göster, sonra class ekle (transition için)
     document.body.classList.add('leaderboard-open');
+    if (leaderboardOverlay) {
+        setTimeout(() => {
+            leaderboardOverlay.style.opacity = '1';
+        }, 10);
+    }
 
     try {
         const response = await fetch(`${API_BASE_URL}/leaderboard`);
@@ -2106,6 +1992,7 @@ async function openQuiz() {
         return;
     }
     
+
     // En az 5 haber okunmuş mu kontrol et
     if (readArticles.size < 5) {
         alert(`Quiz için en az 5 haber okumalısınız. Şu an ${readArticles.size}/5 haber okudunuz.`);
@@ -2118,8 +2005,13 @@ async function openQuiz() {
     userAnswers = [];
     quizDate = null;
 
-    // Show modal
+    // Show modal with smooth transition
     document.body.classList.add('quiz-open');
+    if (quizOverlay) {
+        setTimeout(() => {
+            quizOverlay.style.opacity = '1';
+        }, 10);
+    }
     
     // Show loading state
     quizLoading.classList.remove('hidden');
@@ -2139,9 +2031,9 @@ async function openQuiz() {
 
         const statusData = await statusResponse.json();
         
-        // Okunan haber sayısı kadar soru al (maksimum 10)
-        const questionCount = Math.min(readArticles.size, 10);
-        const questionsResponse = await fetch(`${API_BASE_URL}/quiz/questions?difficulty=kolay&limit=${questionCount}`, {
+
+        // Her zaman 5 soru al
+        const questionsResponse = await fetch(`${API_BASE_URL}/quiz/questions?difficulty=kolay&limit=5`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -2431,11 +2323,18 @@ function showQuizResults(result) {
 }
 
 function closeQuiz() {
-    console.log('closeQuiz çağrıldı - Stack trace:', new Error().stack);
-    document.body.classList.remove('quiz-open');
+    console.log('closeQuiz çağrıldı');
     
-    // Reset to loading state after a delay
+    // Önce overlay'i fade out yap
+    if (quizOverlay) {
+        quizOverlay.style.opacity = '0';
+    }
+    
+    // Sonra class'ı kaldır
     setTimeout(() => {
+        document.body.classList.remove('quiz-open');
+        
+        // Reset to loading state
         quizLoading.classList.remove('hidden');
         quizContent.classList.add('hidden');
         quizCompleted.classList.add('hidden');
@@ -2453,8 +2352,7 @@ function updateReadArticlesCount() {
     const count = readArticles.size;
     const quizBadge = document.querySelector('#quizBadge');
     if (quizBadge) {
-        quizBadge.textContent = `${count}/5`;
-        
+        quizBadge.textContent = `${Math.min(count, 5)}/5`;
         // 5'e ulaştıysa animasyon ekle
         if (count >= 5) {
             quizBadge.classList.add('quiz-ready');
@@ -2462,9 +2360,8 @@ function updateReadArticlesCount() {
             quizBadge.classList.remove('quiz-ready');
         }
     }
-    
-    // Daire progress'i güncelle
-    updateCircularProgress(count);
+    // Daire progress'i güncelle (en fazla 5 göster)
+    updateCircularProgress(Math.min(count, 5));
 }
 
 // 5 parçalı daireyi güncelle
