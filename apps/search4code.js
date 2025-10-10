@@ -417,16 +417,17 @@ function bootstrap() {
         initUserProfile();
         initScene();
         createControls();
-        loadCountryScores()
-            .then(() => {
-                applyCountryImportanceColors();
-            })
-            .catch((error) => {
-                console.warn("Önem skoru verisi ilk yüklemede alınamadı.", error);
-            });
-        renderCountryConnections().catch((error) => {
-            console.warn("Ülke bağlantıları görselleştirilemedi.", error);
-        });
+        // Globe sade tutuldu - ülke renklendirme ve bağlantı çizgileri devre dışı
+        // loadCountryScores()
+        //     .then(() => {
+        //         applyCountryImportanceColors();
+        //     })
+        //     .catch((error) => {
+        //         console.warn("Önem skoru verisi ilk yüklemede alınamadı.", error);
+        //     });
+        // renderCountryConnections().catch((error) => {
+        //     console.warn("Ülke bağlantıları görselleştirilemedi.", error);
+        // });
         // make the country panel inert by default to avoid focus being trapped
         try { if (countryPanelEl) countryPanelEl.inert = true; } catch (e) { /* ignore */ }
         window.addEventListener("resize", updateSize);
@@ -924,9 +925,10 @@ function prepareHiResTextures() {
         countryNameEl.textContent = getCountryNameByIdx(hoveredCountryIdx);
     }
 
-    if (countryScoresCache) {
-        applyCountryImportanceColors();
-    }
+    // Globe sade tutuldu - ülke renklendirme devre dışı
+    // if (countryScoresCache) {
+    //     applyCountryImportanceColors();
+    // }
 
 }
 
@@ -953,7 +955,8 @@ function prepareLowResTextures() {
     setMapTexture(globeSelectionOuterMesh.material, dataUris[hoveredCountryIdx]);
 
     buildCountryIndexMaps();
-    renderCountryConnections().catch(() => {});
+    // Globe sade tutuldu - bağlantı çizgileri devre dışı
+    // renderCountryConnections().catch(() => {});
 }
 
 // Simple placeholder news store keyed by country name
@@ -1166,9 +1169,10 @@ function enterCountry(idx, focusPoint = null) {
         countryNameEl.textContent = countryName;
     }
     populateCountryDetail(idx);
-    updateCountryImportanceUI(countryName).catch((error) => {
-        console.warn("Önem skoru paneli güncellenemedi.", error);
-    });
+    // Globe sade tutuldu - önem skoru devre dışı
+    // updateCountryImportanceUI(countryName).catch((error) => {
+    //     console.warn("Önem skoru paneli güncellenemedi.", error);
+    // });
     // show panel and make main app inert for accessibility
     document.body.classList.add("country-open");
     if (countryPanelEl) {
@@ -1193,7 +1197,8 @@ function exitCountry() {
     resetGlobeFocus();
     selectedCountryIdx = null;
     lastIntersectionPoint = null;
-    updateCountryImportanceUI(null).catch(() => {});
+    // Globe sade tutuldu - önem skoru devre dışı
+    // updateCountryImportanceUI(null).catch(() => {});
 }
 
 function computeFocusVectorFromIdx(idx) {
