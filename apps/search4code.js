@@ -515,8 +515,17 @@ const quizAnalysisOverlay = document.querySelector('.quiz-analysis-overlay');
 const quizAnalysisCloseBtn = document.querySelector('.quiz-analysis-close-btn');
 const quizAnalysisModal = document.querySelector('.quiz-analysis-modal');
 
+console.log('Quiz Analysis Btn bulundu mu?', quizAnalysisBtn);
+console.log('Quiz Analysis Overlay bulundu mu?', quizAnalysisOverlay);
+
 if (quizAnalysisBtn) {
-    quizAnalysisBtn.addEventListener('click', showQuizAnalysis);
+    quizAnalysisBtn.addEventListener('click', (e) => {
+        console.log('Quiz Analysis butonuna tıklandı!', e);
+        showQuizAnalysis();
+    });
+    console.log('Quiz Analysis butonu event listener eklendi');
+} else {
+    console.error('Quiz Analysis butonu bulunamadı!');
 }
 if (quizAnalysisOverlay) {
     quizAnalysisOverlay.addEventListener('click', hideQuizAnalysis);
@@ -1390,13 +1399,15 @@ function getImportanceColor(importanceScore) {
         return "#6b7280"; // Gri - önem skoru yok
     }
     
-    // 10'a yaklaştıkça yeşil, 0'a yaklaştıkça kırmızı
-    if (importanceScore <= 3) {
-        return "#dc2626"; // Kırmızı - düşük önem (1-3)
-    } else if (importanceScore <= 6) {
-        return "#f59e0b"; // Turuncu - orta önem (4-6)
+    // Yüksek skor (10'a yakın) kırmızı, düşük skor (1'e yakın) yeşil
+    if (importanceScore >= 10) {
+        return "#dc2626"; // Kırmızı - kritik önem (10)
+    } else if (importanceScore >= 7) {
+        return "#f59e0b"; // Turuncu - yüksek önem (7-9)
+    } else if (importanceScore >= 4) {
+        return "#3b82f6"; // Mavi - orta önem (4-6)
     } else {
-        return "#10b981"; // Yeşil - yüksek önem (7-10)
+        return "#10b981"; // Yeşil - düşük önem (1-3)
     }
 }
 
@@ -1404,12 +1415,14 @@ function getImportanceColor(importanceScore) {
 function getImportanceClass(importanceScore) {
     if (!importanceScore || importanceScore <= 0) {
         return "importance-none";
-    } else if (importanceScore <= 3) {
-        return "importance-low";
-    } else if (importanceScore <= 6) {
+    } else if (importanceScore >= 10) {
+        return "importance-critical";
+    } else if (importanceScore >= 7) {
+        return "importance-high";
+    } else if (importanceScore >= 4) {
         return "importance-medium";
     } else {
-        return "importance-high";
+        return "importance-low";
     }
 }
 
@@ -1622,8 +1635,8 @@ function populateCountryDetail(idx) {
                         const scoreBadge = document.createElement("div");
                         scoreBadge.className = "news-importance-badge";
                         
-                        // Skor göster, kritik (10) ise ünlem işareti ekle
-                        if (importanceScore === 10) {
+                        // Skor göster, 7 ve üstü ise kırmızı yanıp sönen ünlem işareti ekle
+                        if (importanceScore >= 7) {
                             scoreBadge.innerHTML = `${importanceScore} <span class="badge-exclamation">!</span>`;
                         } else {
                             scoreBadge.textContent = importanceScore;
@@ -2994,10 +3007,17 @@ function saveQuizResult(result) {
 
 // Quiz analiz modal fonksiyonları
 function showQuizAnalysis() {
+    console.log('showQuizAnalysis fonksiyonu çağrıldı!');
     const quizHistory = JSON.parse(localStorage.getItem('quizHistory') || '[]');
     const quizAnalysisOverlay = document.querySelector('.quiz-analysis-overlay');
     
-    if (!quizAnalysisOverlay) return;
+    console.log('Quiz History:', quizHistory);
+    console.log('Quiz Analysis Overlay:', quizAnalysisOverlay);
+    
+    if (!quizAnalysisOverlay) {
+        console.error('Quiz Analysis Overlay bulunamadı!');
+        return;
+    }
     
     // İstatistikleri hesapla
     let totalQuizzes = quizHistory.length;

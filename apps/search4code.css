@@ -802,24 +802,31 @@ body.country-open .country-panel {
 }
 
 .news-item.importance-low {
-    border-left-color: #dc2626 !important; /* Kırmızı - düşük önem (1-3) */
+    border-left-color: #10b981 !important; /* Yeşil - düşük önem (1-3) */
     border-left-width: 4px !important;
-    background: rgba(220, 38, 38, 0.1);
-    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.2);
+    background: rgba(16, 185, 129, 0.1);
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
 }
 
 .news-item.importance-medium {
-    border-left-color: #f59e0b !important; /* Turuncu - orta önem (4-6) */
+    border-left-color: #3b82f6 !important; /* Mavi - orta önem (4-6) */
+    border-left-width: 4px !important;
+    background: rgba(59, 130, 246, 0.1);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.2);
+}
+
+.news-item.importance-high {
+    border-left-color: #f59e0b !important; /* Turuncu - yüksek önem (7-9) */
     border-left-width: 4px !important;
     background: rgba(245, 158, 11, 0.1);
     box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
 }
 
-.news-item.importance-high {
-    border-left-color: #10b981 !important; /* Yeşil - yüksek önem (7-10) */
+.news-item.importance-critical {
+    border-left-color: #dc2626 !important; /* Kırmızı - kritik önem (10) */
     border-left-width: 4px !important;
-    background: rgba(16, 185, 129, 0.1);
-    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
+    background: rgba(220, 38, 38, 0.1);
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.2);
 }
 
 /* Önem skoru göstergesi */
@@ -837,18 +844,23 @@ body.country-open .country-panel {
 
 /* Önem skoruna göre hover efektleri */
 .news-item.importance-low:hover {
-    background: rgba(220, 38, 38, 0.1);
-    border-left-color: #ef4444 !important;
+    background: rgba(16, 185, 129, 0.15);
+    border-left-color: #34d399 !important;
 }
 
 .news-item.importance-medium:hover {
-    background: rgba(245, 158, 11, 0.1);
-    border-left-color: #fbbf24 !important;
+    background: rgba(59, 130, 246, 0.15);
+    border-left-color: #60a5fa !important;
 }
 
 .news-item.importance-high:hover {
-    background: rgba(16, 185, 129, 0.1);
-    border-left-color: #34d399 !important;
+    background: rgba(245, 158, 11, 0.15);
+    border-left-color: #fbbf24 !important;
+}
+
+.news-item.importance-critical:hover {
+    background: rgba(220, 38, 38, 0.15);
+    border-left-color: #ef4444 !important;
 }
 
 .news-title {
@@ -964,16 +976,26 @@ body.country-open .country-panel {
     border-color: rgba(129, 199, 132, 0.5);
 }
 
-/* Ünlem işareti özel stili */
+/* Ünlem işareti özel stili - Kırmızı ve yanıp sönen */
 .badge-exclamation {
     font-size: 1.1em;
     font-weight: 900;
-    animation: blink-exclamation 1.5s ease-in-out infinite;
+    color: #ff0000;
+    text-shadow: 0 0 8px rgba(255, 0, 0, 0.8);
+    animation: blink-exclamation 1s ease-in-out infinite;
+    display: inline-block;
+    margin-left: 2px;
 }
 
 @keyframes blink-exclamation {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
+    0%, 100% { 
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% { 
+        opacity: 0.3;
+        transform: scale(1.1);
+    }
 }
 
 /* Responsive adjustments */
@@ -1231,13 +1253,73 @@ body.country-open .country-panel {
     height: 48px;
     border-radius: 12px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    position: relative;
+    z-index: 10;
+    filter: brightness(1);
 }
 
 #leaderboardBtn:hover, #quizAnalysisBtn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.7);
+    filter: brightness(1.2);
+    background: linear-gradient(135deg, #7c8ef7 0%, #8b5cb5 100%);
+}
+
+#leaderboardBtn:active, #quizAnalysisBtn:active {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+    filter: brightness(0.95);
+}
+
+/* Quiz Analysis Button - Özel tıklanabilirlik göstergesi */
+#quizAnalysisBtn::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.4) 0%, rgba(118, 75, 162, 0.4) 100%);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+#quizAnalysisBtn:hover::before {
+    opacity: 1;
+    animation: pulse-ring 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.6;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Leaderboard Button - Özel tıklanabilirlik göstergesi */
+#leaderboardBtn::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.4) 0%, rgba(118, 75, 162, 0.4) 100%);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+#leaderboardBtn:hover::before {
+    opacity: 1;
+    animation: pulse-ring 1.5s ease-in-out infinite;
 }
 
 /* Quiz Progress Circle */
@@ -1348,16 +1430,18 @@ body.country-open .country-panel {
     height: 100%;
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(8px);
-    display: none;
+    display: flex;
     justify-content: center;
     align-items: center;
     z-index: 10000;
     opacity: 0;
-    transition: opacity 0.3s ease;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
 .quiz-analysis-overlay.active {
     opacity: 1;
+    visibility: visible;
 }
 
 .quiz-analysis-modal {
