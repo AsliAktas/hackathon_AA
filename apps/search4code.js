@@ -52,6 +52,21 @@ const leaderboardListEl = document.querySelector("#leaderboard-list");
 const leaderboardCloseBtn = document.querySelector(".leaderboard-close-btn");
 const logoutBtn = document.querySelector("#logoutBtn");
 
+// Quiz elements
+const quizBtn = document.querySelector("#quizBtn");
+const quizOverlay = document.querySelector(".quiz-overlay");
+const quizModal = document.querySelector(".quiz-modal");
+const quizCloseBtn = document.querySelector(".quiz-close-btn");
+const quizLoading = document.querySelector(".quiz-loading");
+const quizContent = document.querySelector("#quizContent");
+const quizCompleted = document.querySelector("#quizCompleted");
+const quizResults = document.querySelector("#quizResults");
+const quizQuestionText = document.querySelector("#quizQuestionText");
+const quizOptions = document.querySelector("#quizOptions");
+const quizNextBtn = document.querySelector("#quizNextBtn");
+const quizProgressText = document.querySelector("#quizProgressText");
+const quizProgressFill = document.querySelector("#quizProgressFill");
+
 const AUTH_TOKEN_KEY = "ykAuthToken";
 const AUTH_USER_KEY = "ykAuthUser";
 
@@ -398,10 +413,64 @@ if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
 
 bootstrap();
 updateLegendGradient();
+
+// Leaderboard event listeners
 leaderboardBtn.addEventListener('click', showLeaderboard);
 leaderboardOverlay.addEventListener('click', hideLeaderboard);
 leaderboardCloseBtn.addEventListener('click', hideLeaderboard);
 leaderboardModal.addEventListener('click', (event) => event.stopPropagation());
+
+// Quiz event listeners
+if (quizBtn) {
+    console.log('Quiz butonu bulundu, event listener ekleniyor');
+    quizBtn.addEventListener('click', () => {
+        console.log('Quiz butonuna tıklandı!');
+        openQuiz();
+    });
+} else {
+    console.error('Quiz butonu bulunamadı!');
+}
+
+if (quizNextBtn) {
+    console.log('Quiz Next butonu bulundu, event listener ekleniyor');
+    quizNextBtn.addEventListener('click', () => {
+        console.log('Quiz Next butonuna tıklandı!');
+        if (!quizNextBtn.disabled) {
+            handleNextQuestion();
+        }
+    });
+} else {
+    console.error('Quiz Next butonu bulunamadı!');
+}
+
+// Quiz X (close) button
+if (quizCloseBtn) {
+    console.log('Quiz X butonu bulundu, event listener ekleniyor');
+    quizCloseBtn.addEventListener('click', (e) => {
+        console.log('Quiz X butonuna tıklandı!');
+        e.stopPropagation(); // Modal'a ulaşmasın
+        closeQuiz();
+    });
+} else {
+    console.error('Quiz X butonu bulunamadı!');
+}
+
+if (quizOverlay) {
+    quizOverlay.addEventListener('click', (e) => {
+        if (e.target === quizOverlay) closeQuiz();
+    });
+}
+if (quizModal) {
+    // Quiz modal içindeki tıklamaların overlay'e ulaşmasını engelle
+    // AMA close butonlar için exception bırak
+    quizModal.addEventListener('click', (event) => {
+        // Eğer close button değilse, propagation'ı durdur
+        if (!event.target.classList.contains('quiz-close-action-btn') && 
+            !event.target.classList.contains('quiz-close-btn')) {
+            event.stopPropagation();
+        }
+    });
+}
 
 // Search mode toggle behavior
 if (modeCountryBtn && modeCategoryBtn) {
@@ -459,10 +528,18 @@ if (quizAnalysisModal) {
     quizAnalysisModal.addEventListener('click', (event) => event.stopPropagation());
 }
 
-// Quiz close action buttons
+// Quiz close action buttons (with double-click protection)
+let isQuizClosing = false;
 document.addEventListener('click', (e) => {
     if (e.target.classList.contains('quiz-close-action-btn')) {
+        console.log('Quiz close action butonuna tıklandı!');
+        if (isQuizClosing) {
+            console.log('Double-click koruması aktif, işlem iptal');
+            return; // Prevent double-click
+        }
+        isQuizClosing = true;
         closeQuiz();
+        setTimeout(() => { isQuizClosing = false; }, 500);
     }
 });
 
@@ -2290,17 +2367,23 @@ async function checkQuizStatus() {
 }
 
 async function openQuiz() {
+    console.log('openQuiz çağrıldı - readArticles.size:', readArticles.size);
+    
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
     if (!token) {
+        console.log('Token yok, giriş gerekli');
         alert('Quiz\'e katılmak için giriş yapmalısınız!');
         return;
     }
     
     // En az 5 haber okunmuş mu kontrol et
+    console.log('readArticles kontrol:', readArticles.size, 'adet haber okunmuş');
     if (readArticles.size < 5) {
         alert(`Quiz için en az 5 haber okumalısınız. Şu an ${readArticles.size}/5 haber okudunuz.`);
         return;
     }
+    
+    console.log('Quiz açılıyor...');
 
     // Reset state
     currentQuizData = null;
@@ -2368,6 +2451,18 @@ function showQuizCompleted(score) {
 }
 
 function startQuiz() {
+    console.log('startQuiz çağrıldı');
+    
+    if (!quizLoading || !quizContent || !quizCompleted || !quizResults) {
+        console.error('Quiz elementleri bulunamadı!', {
+            quizLoading: !!quizLoading,
+            quizContent: !!quizContent,
+            quizCompleted: !!quizCompleted,
+            quizResults: !!quizResults
+        });
+        return;
+    }
+    
     quizLoading.classList.add('hidden');
     quizContent.classList.remove('hidden');
     quizCompleted.classList.add('hidden');
@@ -2376,11 +2471,15 @@ function startQuiz() {
     userAnswers = [];
     currentQuestionIndex = 0;
     
+    console.log('İlk soru gösteriliyor...');
     showQuestion(0);
 }
 
 function showQuestion(index) {
+    console.log('showQuestion çağrıldı - index:', index);
+    
     const question = currentQuizData.questions[index];
+    console.log('Gösterilecek soru:', question.question_text);
     
     // Update progress
     quizProgressText.textContent = `Soru ${index + 1} / ${currentQuizData.questions.length}`;
@@ -2392,6 +2491,7 @@ function showQuestion(index) {
     
     // Clear and create options
     quizOptions.innerHTML = '';
+    console.log('Seçenekler oluşturuluyor:', question.options.length, 'adet');
     
     question.options.forEach((option, optionIndex) => {
         const button = document.createElement('button');
@@ -2400,20 +2500,33 @@ function showQuestion(index) {
         button.dataset.questionId = question.question_id;
         button.dataset.optionIndex = optionIndex;
         
-        button.addEventListener('click', () => selectOption(button, optionIndex));
+        button.addEventListener('click', () => {
+            console.log('Quiz option tıklandı:', option.text);
+            selectOption(button, optionIndex);
+        });
         
         quizOptions.appendChild(button);
     });
     
+    console.log('Seçenekler eklendi, Next butonu devre dışı bırakılıyor');
     // Disable next button
-    quizNextBtn.disabled = true;
+    if (quizNextBtn) {
+        quizNextBtn.disabled = true;
+        quizNextBtn.textContent = 'Sonraki';
+    }
 }
 
 async function selectOption(selectedButton, optionIndex) {
+    console.log('selectOption çağrıldı - optionIndex:', optionIndex);
+    
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    if (!token) return;
+    if (!token) {
+        console.error('Token yok, selectOption işlemi durduruluyor');
+        return;
+    }
     
     // Disable all options during check
+    console.log('Tüm seçenekler devre dışı bırakılıyor...');
     quizOptions.querySelectorAll('.quiz-option').forEach(btn => {
         btn.classList.add('disabled');
         btn.style.pointerEvents = 'none';
@@ -2489,9 +2602,15 @@ async function selectOption(selectedButton, optionIndex) {
             }
             
             // Enable next button after a short delay
+            console.log('Cevap işlendi, Next butonu aktif ediliyor...');
             setTimeout(() => {
                 quizNextBtn.disabled = false;
+                console.log('Next butonu aktif edildi');
             }, 800);
+        } else {
+            console.error('API cevap hatası:', response.status, response.statusText);
+            // Fallback: just enable next button
+            quizNextBtn.disabled = false;
         }
     } catch (error) {
         console.error('Cevap kontrol hatası:', error);
@@ -2501,18 +2620,24 @@ async function selectOption(selectedButton, optionIndex) {
 }
 
 function handleNextQuestion() {
+    console.log('handleNextQuestion çağrıldı - currentQuestionIndex:', currentQuestionIndex);
+    
     // Disable the next button immediately to prevent double-clicks
     quizNextBtn.disabled = true;
     
     currentQuestionIndex++;
+    console.log('Yeni questionIndex:', currentQuestionIndex, 'Toplam soru:', currentQuizData.questions.length);
     
     if (currentQuestionIndex < currentQuizData.questions.length) {
         // Show next question
+        console.log('Sonraki soru gösteriliyor...');
         showQuestion(currentQuestionIndex);
     } else {
         // Quiz completed, show results after a delay to let user see the last answer feedback
+        console.log('Quiz tamamlandı, sonuçlar hazırlanıyor...');
         quizNextBtn.textContent = 'Sonuçlar hazırlanıyor...';
         setTimeout(() => {
+            console.log('submitQuiz çağrılıyor...');
             submitQuiz();
         }, 2000); // 2 saniye bekle
     }
@@ -2716,10 +2841,10 @@ function closeQuiz() {
     
     // Reset to loading state after a delay
     setTimeout(() => {
-        quizLoading.classList.remove('hidden');
-        quizContent.classList.add('hidden');
-        quizCompleted.classList.add('hidden');
-        quizResults.classList.add('hidden');
+        if (quizLoading) quizLoading.classList.remove('hidden');
+        if (quizContent) quizContent.classList.add('hidden');
+        if (quizCompleted) quizCompleted.classList.add('hidden');
+        if (quizResults) quizResults.classList.add('hidden');
     }, 300);
 }
 
@@ -2921,8 +3046,7 @@ function showQuizAnalysis() {
         });
     }
     
-    quizAnalysisOverlay.style.display = 'flex';
-    setTimeout(() => quizAnalysisOverlay.classList.add('active'), 10);
+    quizAnalysisOverlay.classList.add('active');
 }
 
 function hideQuizAnalysis() {
@@ -2930,7 +3054,6 @@ function hideQuizAnalysis() {
     if (!quizAnalysisOverlay) return;
     
     quizAnalysisOverlay.classList.remove('active');
-    setTimeout(() => quizAnalysisOverlay.style.display = 'none', 300);
 }
 
 // Check quiz status on load
