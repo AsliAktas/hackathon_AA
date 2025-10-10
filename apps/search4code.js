@@ -9,7 +9,27 @@ console.log("Script çalışmaya başladı. #map elementi:", document.querySelec
 console.log("#map içindeki path sayısı:", document.querySelector("#map")?.querySelectorAll("path").length); 
 // --- KONTROL KODU SONU ---
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = (() => {
+    try {
+        const metaValue = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content');
+        const globalValue = typeof window !== 'undefined' ? window.__API_BASE_URL__ : undefined;
+        const queryValue = (typeof location !== 'undefined') ? new URLSearchParams(location.search).get('api') : null;
+        const pick = (v) => (typeof v === 'string' && v.trim() ? v.trim().replace(/\/$/, '') : null);
+        const chosen = pick(globalValue) || pick(queryValue) || pick(metaValue);
+        if (chosen) return chosen;
+
+        const host = (typeof location !== 'undefined' ? location.hostname : '') || '';
+        if (host === 'localhost' || host === '127.0.0.1') {
+            return 'http://127.0.0.1:8000';
+        }
+        // Fallback to same origin (useful if API is reverse-proxied under same domain)
+        if (typeof location !== 'undefined' && location.origin) {
+            return location.origin.replace(/\/$/, '');
+        }
+    } catch (_) {}
+    // Last resort
+    return 'http://127.0.0.1:8000';
+})();
 const containerEl = document.querySelector(".globe-wrapper");
 const canvasEl = containerEl ? containerEl.querySelector("#globe-3d") : null;
 const svgMapDomEl = document.querySelector("#map");
@@ -32,23 +52,15 @@ const leaderboardListEl = document.querySelector("#leaderboard-list");
 const leaderboardCloseBtn = document.querySelector(".leaderboard-close-btn");
 const logoutBtn = document.querySelector("#logoutBtn");
 
-// Quiz elements
-const quizBtn = document.querySelector("#quizBtn");
-const quizOverlay = document.querySelector(".quiz-overlay");
-const quizModal = document.querySelector(".quiz-modal");
-const quizCloseBtn = document.querySelector(".quiz-close-btn");
-const quizLoading = document.querySelector("#quizLoading");
-const quizContent = document.querySelector("#quizContent");
-const quizCompleted = document.querySelector("#quizCompleted");
-const quizResults = document.querySelector("#quizResults");
-const quizQuestionText = document.querySelector("#quizQuestionText");
-const quizOptions = document.querySelector("#quizOptions");
-const quizNextBtn = document.querySelector("#quizNextBtn");
-const quizProgressText = document.querySelector("#quizProgressText");
-const quizProgressFill = document.querySelector("#quizProgressFill");
-
 const AUTH_TOKEN_KEY = "ykAuthToken";
 const AUTH_USER_KEY = "ykAuthUser";
+
+// Top search elements
+const pickerDropdown = document.getElementById("pickerDropdown");
+const modeCountryBtn = document.getElementById("modeCountry");
+const modeCategoryBtn = document.getElementById("modeCategory");
+let topSearchMode = "country"; // country | category
+let selectedCategoryFilter = null; // active category filter for the open country panel
 
 const authOverlayEl = document.querySelector(".auth-overlay");
 const authTabs = authOverlayEl ? Array.from(authOverlayEl.querySelectorAll("[data-auth-tab]")) : [];
@@ -384,12 +396,42 @@ leaderboardOverlay.addEventListener('click', hideLeaderboard);
 leaderboardCloseBtn.addEventListener('click', hideLeaderboard);
 leaderboardModal.addEventListener('click', (event) => event.stopPropagation());
 
-// Quiz event listeners
-quizBtn.addEventListener('click', openQuiz);
-quizOverlay.addEventListener('click', closeQuiz);
-quizCloseBtn.addEventListener('click', closeQuiz);
-quizModal.addEventListener('click', (event) => event.stopPropagation());
-quizNextBtn.addEventListener('click', handleNextQuestion);
+// Search mode toggle behavior
+if (modeCountryBtn && modeCategoryBtn) {
+    const toggleMode = (mode) => {
+        const isSame = topSearchMode === mode;
+        const isOpen = pickerDropdown && !pickerDropdown.hidden;
+        topSearchMode = mode;
+        modeCountryBtn.classList.toggle('active', mode === 'country');
+        modeCountryBtn.setAttribute('aria-selected', String(mode === 'country'));
+        modeCategoryBtn.classList.toggle('active', mode === 'category');
+        modeCategoryBtn.setAttribute('aria-selected', String(mode === 'category'));
+        if (isSame && isOpen) {
+            closePicker();
+        } else {
+            openPicker();
+        }
+    };
+    modeCountryBtn.addEventListener('click', () => toggleMode('country'));
+    modeCategoryBtn.addEventListener('click', () => toggleMode('category'));
+}
+
+// Picker open/close and population
+function closePicker() {
+    if (!pickerDropdown) return;
+    pickerDropdown.hidden = true;
+    pickerDropdown.innerHTML = '';
+}
+
+function openPicker() {
+    if (!pickerDropdown) return;
+    pickerDropdown.hidden = false;
+    if (topSearchMode === 'country') {
+        renderAllCountries();
+    } else {
+        renderAllCategories();
+    }
+}
 
 // Quiz Analysis event listeners
 const quizAnalysisBtn = document.getElementById('quizAnalysisBtn');
@@ -417,6 +459,107 @@ document.addEventListener('click', (e) => {
     }
 });
 
+document.addEventListener('click', (e) => {
+    if (!pickerDropdown || pickerDropdown.hidden) return;
+    const within = e.target === pickerDropdown || pickerDropdown.contains(e.target) || e.target === modeCountryBtn || e.target === modeCategoryBtn;
+    if (!within) closePicker();
+});
+
+function renderAllCountries() {
+    if (!pickerDropdown) return;
+    const container = document.createElement('div');
+    const searchRow = document.createElement('div');
+    searchRow.className = 'picker-search';
+    const searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.placeholder = 'Ülke ara...';
+    searchInput.setAttribute('aria-label', 'Ülke ara');
+    searchRow.appendChild(searchInput);
+    const list = document.createElement('div');
+    list.className = 'picker-list';
+    // Ensure index is ready
+    if (!svgCountryIndexByName.size) buildCountryIndexMaps();
+    const names = Array.from(svgCountryIndexByName.keys()).sort((a,b)=>a.localeCompare(b,'tr'));
+    const addItems = (filterText = '') => {
+        list.innerHTML = '';
+        const ft = (filterText || '').toLocaleLowerCase('tr');
+        names.forEach((svgName) => {
+            const display = COUNTRY_TURKISH_DISPLAY_NAMES[svgName] || svgName;
+            const hay = display.toLocaleLowerCase('tr');
+            if (ft && !hay.includes(ft)) return;
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'picker-item';
+            item.textContent = display;
+            item.addEventListener('click', () => {
+                selectedCategoryFilter = null;
+                const idx = svgCountryIndexByName.get(svgName);
+                if (typeof idx === 'number') enterCountry(idx);
+                closePicker();
+            });
+            list.appendChild(item);
+        });
+    };
+    addItems('');
+
+    searchInput.addEventListener('input', () => addItems(searchInput.value));
+    const title = document.createElement('div');
+    title.className = 'picker-section-title';
+    title.textContent = 'Tüm Ülkeler';
+    pickerDropdown.innerHTML = '';
+    pickerDropdown.appendChild(title);
+    container.appendChild(searchRow);
+    container.appendChild(list);
+    pickerDropdown.appendChild(container);
+}
+
+async function renderAllCategories() {
+    if (!pickerDropdown) return;
+    const data = await loadNewsData();
+    const categorySet = new Set();
+    Object.values(data || {}).forEach((perCountry) => {
+        Object.keys(perCountry || {}).forEach((cat) => {
+            const key = String(cat || '').trim();
+            if (key) categorySet.add(key);
+        });
+    });
+    const categories = Array.from(categorySet).sort((a,b)=>a.localeCompare(b,'tr'));
+    const list = document.createElement('div');
+    list.className = 'picker-list';
+    categories.forEach((cat) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'picker-item';
+        item.textContent = cat;
+        item.addEventListener('click', async () => {
+            selectedCategoryFilter = cat;
+            if (typeof selectedCountryIdx === 'number') {
+                // Stay on current country and filter
+                populateCountryDetail(selectedCountryIdx);
+            } else {
+                // find first country that has this category
+                for (const [countryKey, perCountry] of Object.entries(data || {})) {
+                    if (perCountry && Object.prototype.hasOwnProperty.call(perCountry, cat)) {
+                        const canonical = canonicalizeCountryName(countryKey);
+                        const svgName = getSvgNameForCanonical(canonical) || countryKey;
+                        const idx = svgCountryIndexByName.get(svgName);
+                        if (typeof idx === 'number') enterCountry(idx);
+                        break;
+                    }
+                }
+            }
+            closePicker();
+        });
+        list.appendChild(item);
+    });
+    const title = document.createElement('div');
+    title.className = 'picker-section-title';
+    title.textContent = 'Tüm Kategoriler';
+    pickerDropdown.innerHTML = '';
+    pickerDropdown.appendChild(title);
+    pickerDropdown.appendChild(list);
+}
+
 function bootstrap() {
     try {
         // YENİ EKLENEN KONTROL
@@ -436,17 +579,16 @@ function bootstrap() {
         initUserProfile();
         initScene();
         createControls();
-        // Globe sade tutuldu - ülke renklendirme ve bağlantı çizgileri devre dışı
-        // loadCountryScores()
-        //     .then(() => {
-        //         applyCountryImportanceColors();
-        //     })
-        //     .catch((error) => {
-        //         console.warn("Önem skoru verisi ilk yüklemede alınamadı.", error);
-        //     });
-        // renderCountryConnections().catch((error) => {
-        //     console.warn("Ülke bağlantıları görselleştirilemedi.", error);
-        // });
+        loadCountryScores()
+            .then(() => {
+                applyCountryImportanceColors();
+            })
+            .catch((error) => {
+                console.warn("Önem skoru verisi ilk yüklemede alınamadı.", error);
+            });
+        renderCountryConnections().catch((error) => {
+            console.warn("Ülke bağlantıları görselleştirilemedi.", error);
+        });
         // make the country panel inert by default to avoid focus being trapped
         try { if (countryPanelEl) countryPanelEl.inert = true; } catch (e) { /* ignore */ }
         window.addEventListener("resize", updateSize);
@@ -944,10 +1086,9 @@ function prepareHiResTextures() {
         countryNameEl.textContent = getCountryNameByIdx(hoveredCountryIdx);
     }
 
-    // Globe sade tutuldu - ülke renklendirme devre dışı
-    // if (countryScoresCache) {
-    //     applyCountryImportanceColors();
-    // }
+    if (countryScoresCache) {
+        applyCountryImportanceColors();
+    }
 
 }
 
@@ -974,8 +1115,7 @@ function prepareLowResTextures() {
     setMapTexture(globeSelectionOuterMesh.material, dataUris[hoveredCountryIdx]);
 
     buildCountryIndexMaps();
-    // Globe sade tutuldu - bağlantı çizgileri devre dışı
-    // renderCountryConnections().catch(() => {});
+    renderCountryConnections().catch(() => {});
 }
 
 // Simple placeholder news store keyed by country name
@@ -1085,7 +1225,11 @@ function populateCountryDetail(idx) {
             }
 
             newsListEl.innerHTML = "";
-            Object.keys(countryArticles).forEach((categoryName) => {
+            const visibleCategories = selectedCategoryFilter
+                ? Object.keys(countryArticles).filter((c) => String(c).toLowerCase() === String(selectedCategoryFilter).toLowerCase())
+                : Object.keys(countryArticles);
+
+            visibleCategories.forEach((categoryName) => {
                 const catItems = countryArticles[categoryName] || [];
                 const header = document.createElement("h4");
                 header.className = "news-category";
@@ -1196,10 +1340,9 @@ function enterCountry(idx, focusPoint = null) {
         countryNameEl.textContent = countryName;
     }
     populateCountryDetail(idx);
-    // Globe sade tutuldu - önem skoru devre dışı
-    // updateCountryImportanceUI(countryName).catch((error) => {
-    //     console.warn("Önem skoru paneli güncellenemedi.", error);
-    // });
+    updateCountryImportanceUI(countryName).catch((error) => {
+        console.warn("Önem skoru paneli güncellenemedi.", error);
+    });
     // show panel and make main app inert for accessibility
     document.body.classList.add("country-open");
     if (countryPanelEl) {
@@ -1224,8 +1367,8 @@ function exitCountry() {
     resetGlobeFocus();
     selectedCountryIdx = null;
     lastIntersectionPoint = null;
-    // Globe sade tutuldu - önem skoru devre dışı
-    // updateCountryImportanceUI(null).catch(() => {});
+    selectedCategoryFilter = null;
+    updateCountryImportanceUI(null).catch(() => {});
 }
 
 function computeFocusVectorFromIdx(idx) {
