@@ -146,19 +146,18 @@ body {
     pointer-events: auto;
 }
 
-/* New panel that sits below the user-profile box */
+/* Seviye Rozetleri (Metalik - altta) */
 .profile-badges {
-    position: relative;
-    left: 12px; /* Sol kenardan daha az boşluk */
-    top: 8px;
-    width: 220px; /* Genişliği azalt */
-    margin-top: 12px;
+    position: fixed;
+    left: 12px;
+    top: 330px; /* İlk Kez rozetlerinin altında, düzenli aralık */
+    width: 220px;
     background: rgba(255,255,255,0.02);
     border-radius: 12px;
-    padding: 8px 10px; /* Padding azalt */
+    padding: 8px 10px;
     box-shadow: 0 8px 30px rgba(0,0,0,0.45);
     border: 1px solid rgba(255,255,255,0.04);
-    z-index: 99998;
+    z-index: 99;
 }
 
 .profile-badges .badge-title {
@@ -169,22 +168,27 @@ body {
     letter-spacing: 0.4px;
 }
 
-/* Achievements panel (İlk Kez..) */
+/* İlk Kez Rozetleri (Parlak - üstte) */
 .achievement-panel {
-    position: relative;
-    left: 12px; /* Sol kenardan daha az boşluk */
-    top: 12px;
-    width: 220px; /* Genişliği azalt */
-    margin-top: 8px;
+    position: fixed;
+    left: 12px;
+    top: 220px; /* User-profile'ın altında, biraz boşluklu */
+    width: 220px;
     background: rgba(255,255,255,0.02);
     border-radius: 12px;
-    padding: 8px 10px; /* Padding azalt */
+    padding: 8px 10px;
     box-shadow: 0 8px 30px rgba(0,0,0,0.45);
     border: 1px solid rgba(255,255,255,0.04);
-    z-index: 99998;
+    z-index: 99;
 }
 
-.achievement-panel .badge-title { margin-bottom: 8px; }
+.achievement-panel .badge-title { 
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.4px;
+}
 
 .badge {
     width: 64px;
@@ -192,12 +196,26 @@ body {
     min-width: 64px;
     min-height: 64px;
     border-radius: 50%;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background-size: 60% 60%;
     background-position: center;
     background-repeat: no-repeat;
     border: 2px solid rgba(255,255,255,0.08);
     box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    position: relative;
+}
+
+.badge-symbol {
+    font-size: 32px;
+    line-height: 1;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 2;
 }
 
 .badge.locked {
@@ -206,9 +224,13 @@ body {
     cursor: default;
 }
 
+.badge.locked .badge-symbol {
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
 .badge.demir { 
-    background-color: #6b6b6b; 
-    background-image: url("assets/badges/demir.svg"); 
+    background-color: #6b6b6b;
 }
 .badge.demir.earned { 
     background: radial-gradient(circle, #8a8a8a 0%, #5a5a5a 100%);
@@ -216,8 +238,7 @@ body {
 }
 
 .badge.bakir { 
-    background-color: #b87333; 
-    background-image: url("assets/badges/bakir.svg"); 
+    background-color: #b87333;
 }
 .badge.bakir.earned { 
     background: radial-gradient(circle, #d4883f 0%, #9a5a26 100%);
@@ -225,8 +246,7 @@ body {
 }
 
 .badge.gumus { 
-    background-color: #c0c0c0; 
-    background-image: url("assets/badges/gumus.svg"); 
+    background-color: #c0c0c0;
 }
 .badge.gumus.earned { 
     background: radial-gradient(circle, #e8e8e8 0%, #a0a0a0 100%);
@@ -234,8 +254,7 @@ body {
 }
 
 .badge.altin { 
-    background-color: #ffd700; 
-    background-image: url("assets/badges/altin.svg"); 
+    background-color: #ffd700;
 }
 .badge.altin.earned { 
     background: radial-gradient(circle, #ffe84d 0%, #cc9a00 100%);
@@ -246,7 +265,6 @@ body {
 .badge.ilk_quiz,
 .badge.ilk_haber {
     background-color: #667eea;
-    background-image: none;
 }
 
 .badge.ilk_quiz.earned,
@@ -291,7 +309,22 @@ body {
 
 /* Picker dropdown */
 .picker-dropdown {
-    position: absolute;
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: min(80vw, 600px);
+    max-height: 50vh;
+    overflow: auto;
+    background: rgba(20, 20, 30, 0.98);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    padding: 8px;
+    z-index: 160;
+}
 
 .badge img {
     width: 100%;
@@ -325,21 +358,6 @@ body {
 
 /* confetti canvas fallback styling */
 #confettiCanvas { display: block; }
-    top: 60px;
-    left: 50%;
-    transform: translateX(-50%);
-    min-width: min(80vw, 600px);
-    max-height: 50vh;
-    overflow: auto;
-    background: rgba(20, 20, 30, 0.98);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 14px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.6);
-    padding: 8px;
-    z-index: 300;
-}
 
 .picker-search {
     display: flex;
@@ -392,21 +410,23 @@ body {
 .page {
     width: 100%;
     /* allow the page to grow and scroll when content overflows */
-    min-height: 100vh; /* height yerine min-height kullan, scroll için */
+    min-height: 150vh; /* Scroll için yeterli alan */
     height: auto;
     display: flex;
     justify-content: center;
     align-items: flex-start;
     padding-top: 8vh; /* Üst boşluğu azalt */
-    padding-bottom: 8vh; /* Alt boşluk ekle */
+    padding-bottom: 20vh; /* Alt boşluk artır - scroll için */
     position: relative;
     z-index: 3;
+    overflow-y: visible; /* Scroll'u etkinleştir */
 }
 
 /* Modern container for the globe with glassmorphic frame */
 .globe-wrapper {
     /* pull the globe-up more so it's positioned higher on the page */
     margin-top: -40px; /* Daha az yukarı çek, daha merkezi konum */
+    margin-bottom: 80vh; /* Alt boşluk - scroll için alan */
     position: relative;
     padding: 8px;
     /* Center the globe perfectly */
@@ -2414,27 +2434,6 @@ body.quiz-open .quiz-overlay {
     font-size: 14px;
     font-weight: 600;
     color: #a8b3ff;
-}
-
-.show-all-btn {
-    padding: 6px 14px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.show-all-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: scale(1.05);
-}
-
-.show-all-btn.hidden {
-    display: none;
 }
 
 /* News List */

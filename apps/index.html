@@ -912,21 +912,21 @@ body.country-open .country-panel {
         
             </div>
 
-            <!-- Separate badge panel below the profile -->
+            <!-- Achievements: İlk Kez.. (Üstte, parlak olanlar) -->
+            <div class="achievement-panel" aria-label="İlk Kez Rozetleri">
+                  <h3 class="badge-title">İlk Kez..</h3>
+                  <div id="achievementContainer" class="badge-container" aria-hidden="false" title="İlk Kez Rozetleri">
+                        <!-- İlk quiz, ilk haber gibi rozetler JS ile buraya eklenecek -->
+                  </div>
+            </div>
+
+            <!-- Seviye Rozetleri (Altta, metalik olanlar) -->
             <div class="profile-badges" aria-label="Seviye Rozetleri Paneli">
                   <h3 class="badge-title">Seviye Rozetleri</h3>
                   <div id="badgeContainer" class="badge-container" aria-hidden="false" title="Rozetler">
                         <!-- Rozetler JS ile buraya eklenecek -->
                   </div>
             </div>
-
-                  <!-- Achievements: İlk Kez.. -->
-                  <div class="achievement-panel" aria-label="İlk Kez Rozetleri">
-                        <h3 class="badge-title">İlk Kez..</h3>
-                        <div id="achievementContainer" class="badge-container" aria-hidden="false" title="İlk Kez Rozetleri">
-                              <!-- İlk quiz, ilk haber gibi rozetler JS ile buraya eklenecek -->
-                        </div>
-                  </div>
 
                         <!-- Confetti container (for unlock celebrations) -->
                         <canvas id="confettiCanvas" style="position:fixed;pointer-events:none;top:0;left:0;width:100%;height:100%;z-index:100001;"></canvas>
@@ -1055,7 +1055,6 @@ body.country-open .country-panel {
             
             <div class="filtered-news-banner" id="filteredNewsBanner">
                 <span id="filterStatusText">Tüm haberler gösteriliyor</span>
-                <button class="show-all-btn" id="showAllBtn">Tümünü Göster ×</button>
             </div>
             
             <div class="filtered-news-list" id="filteredNewsList">
