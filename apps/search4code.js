@@ -2243,10 +2243,12 @@ async function updateUserProfileUI() {
                 const all = ['demir', 'bakir', 'gumus', 'altin'];
                 const req = { demir: 5, bakir: 15, gumus: 25, altin: 50 };
                 const prettyNames = { demir: 'Demir', bakir: 'Bakır', gumus: 'Gümüş', altin: 'Altın' };
+                console.log('Rozet render - Kullanıcı seviyesi:', level);
                 all.forEach((b) => {
                     const el = document.createElement('span');
                     const earned = level >= (req[b] || 999);
                     el.className = `badge ${b} ${earned ? 'earned' : 'locked'}`;
+                    console.log(`Rozet ${b}: Seviye ${level} >= ${req[b]} ? ${earned ? 'EARNED ✓' : 'LOCKED ✗'}`);
                     const img = document.createElement('img');
                     img.src = `assets/badges/${b}.svg`;
                     img.alt = `${prettyNames[b]} rozeti`;
@@ -2273,7 +2275,9 @@ async function updateUserProfileUI() {
 
                     // server may return achievements array like [{id,earned_at}, ...] or ['ilk_quiz']
                     const serverAchRaw = data.achievements;
+                    console.log('Server achievements raw:', serverAchRaw);
                     const serverAch = Array.isArray(serverAchRaw) ? serverAchRaw.map(a => (typeof a === 'string' ? a : (a && a.id ? a.id : null))).filter(Boolean) : null;
+                    console.log('Parsed server achievements:', serverAch);
 
                     const achievements = [
                         { id: 'ilk_quiz', name: 'İlk quizini çözdün', file: 'ilk_quiz.svg' },
@@ -2281,7 +2285,19 @@ async function updateUserProfileUI() {
                     ];
 
                     achievements.forEach((ach) => {
-                        const earned = serverAch ? serverAch.includes(ach.id) : (localStorage.getItem(ach.id) === '1');
+                        const localStorageValue = localStorage.getItem(ach.id);
+                        // Check both server and localStorage
+                        const earnedFromServer = serverAch ? serverAch.includes(ach.id) : false;
+                        const earnedFromLocal = localStorageValue === '1';
+                        const earned = earnedFromServer || earnedFromLocal;
+                        
+                        console.log(`Achievement ${ach.id}:`, {
+                            serverAch,
+                            earnedFromServer,
+                            localStorageValue,
+                            earnedFromLocal,
+                            finalEarned: earned
+                        });
                         const el = document.createElement('span');
                         el.className = `badge ${ach.id} ${earned ? 'earned' : 'locked'}`;
                         const img = document.createElement('img');
@@ -3257,6 +3273,330 @@ if (newsInfoModal) {
         e.stopPropagation();
     });
 }
+
+// ====================================
+// FILTERED NEWS PANEL SYSTEM
+// ====================================
+
+let allArticles = [];
+let currentFilter = 'all';
+
+// DOM Elements
+const filteredNewsOverlay = document.getElementById('filteredNewsOverlay');
+const filteredNewsCloseBtn = document.getElementById('filteredNewsCloseBtn');
+const filteredNewsList = document.getElementById('filteredNewsList');
+const filteredNewsTitle = document.getElementById('filteredNewsTitle');
+const filterStatusText = document.getElementById('filterStatusText');
+const showAllBtn = document.getElementById('showAllBtn');
+const filterButtons = document.querySelectorAll('.filter-btn');
+
+// Load articles from articles.json
+async function loadAllArticles() {
+    try {
+        // HTML is in apps/, need to go up one level to reach data/
+        const response = await fetch('../data/processed/articles/articles.json');
+        if (!response.ok) {
+            throw new Error(`Articles yüklenemedi - HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        // JSON is directly an array, not {articles: [...]}
+        allArticles = Array.isArray(data) ? data : [];
+        console.log(`✅ ${allArticles.length} haber başarıyla yüklendi`);
+        console.log('İlk 3 haber:', allArticles.slice(0, 3));
+        return allArticles;
+    } catch (error) {
+        console.error('❌ Articles.json yükleme hatası:', error);
+        allArticles = [];
+        return [];
+    }
+}
+
+// Open filtered news panel with specific filter
+async function openFilteredNews(filter = 'all') {
+    console.log('Opening filtered news with filter:', filter);
+    
+    // Close news info modal if open
+    hideNewsInfo();
+    
+    // Load articles if not loaded yet
+    if (allArticles.length === 0) {
+        await loadAllArticles();
+    }
+    
+    // Set current filter
+    currentFilter = filter;
+    
+    // Update UI
+    updateFilterUI();
+    renderFilteredNews();
+    
+    // Open overlay
+    if (filteredNewsOverlay) {
+        filteredNewsOverlay.classList.add('active');
+    }
+}
+
+// Close filtered news panel
+function closeFilteredNews() {
+    if (filteredNewsOverlay) {
+        filteredNewsOverlay.classList.remove('active');
+    }
+}
+
+// Update filter UI (active button, title, banner)
+function updateFilterUI() {
+    const filterNames = {
+        all: { title: '📰 Tüm Haberler', status: 'Tüm haberler gösteriliyor' },
+        critical: { title: '🔴 Kritik Haberler', status: 'Kritik (10 puan) haberler gösteriliyor' },
+        high: { title: '🟠 Yüksek Önemli Haberler', status: 'Yüksek önemli (7-9 puan) haberler gösteriliyor' },
+        medium: { title: '🔵 Orta Önemli Haberler', status: 'Orta önemli (4-6 puan) haberler gösteriliyor' },
+        low: { title: '🟢 Düşük Önemli Haberler', status: 'Düşük önemli (1-3 puan) haberler gösteriliyor' }
+    };
+    
+    const filterInfo = filterNames[currentFilter] || filterNames.all;
+    
+    // Update title
+    if (filteredNewsTitle) {
+        filteredNewsTitle.textContent = filterInfo.title;
+    }
+    
+    // Update banner
+    if (filterStatusText) {
+        filterStatusText.textContent = filterInfo.status;
+    }
+    
+    // Show/hide "Show All" button
+    if (showAllBtn) {
+        if (currentFilter === 'all') {
+            showAllBtn.classList.add('hidden');
+        } else {
+            showAllBtn.classList.remove('hidden');
+        }
+    }
+    
+    // Update active button
+    filterButtons.forEach(btn => {
+        if (btn.dataset.filter === currentFilter) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+}
+
+// Filter articles based on importance score
+function filterArticlesByImportance(articles, filter) {
+    console.log(`🔍 Filtreleme yapılıyor: filter="${filter}", toplam=${articles.length} haber`);
+    
+    if (filter === 'all') {
+        console.log('✅ Tüm haberler döndürülüyor');
+        return articles;
+    }
+    
+    const filtered = articles.filter(article => {
+        const score = article.importance_score || 0;
+        
+        let match = false;
+        switch (filter) {
+            case 'critical':
+                match = score === 10;
+                break;
+            case 'high':
+                match = score >= 7 && score <= 9;
+                break;
+            case 'medium':
+                match = score >= 4 && score <= 6;
+                break;
+            case 'low':
+                match = score >= 1 && score <= 3;
+                break;
+            default:
+                match = true;
+        }
+        
+        return match;
+    });
+    
+    console.log(`✅ Filtreleme sonucu: ${filtered.length} haber eşleşti`);
+    return filtered;
+}
+
+// Get importance class from score
+function getImportanceClassFromScore(score) {
+    if (score >= 10) return 'importance-critical';
+    if (score >= 7) return 'importance-high';
+    if (score >= 4) return 'importance-medium';
+    return 'importance-low';
+}
+
+// Render filtered news
+function renderFilteredNews() {
+    if (!filteredNewsList) {
+        console.error('❌ filteredNewsList element bulunamadı!');
+        return;
+    }
+    
+    console.log(`📊 Filtreleme başlıyor:`, {
+        totalArticles: allArticles.length,
+        currentFilter: currentFilter,
+        sampleScores: allArticles.slice(0, 5).map(a => a.importance_score)
+    });
+    
+    const filteredArticles = filterArticlesByImportance(allArticles, currentFilter);
+    
+    console.log(`✅ Filtreleme tamamlandı: ${filteredArticles.length} haber bulundu`);
+    
+    // Clear list
+    filteredNewsList.innerHTML = '';
+    
+    // Empty state
+    if (filteredArticles.length === 0) {
+        console.warn('⚠️ Filtrelenmiş haber bulunamadı');
+        filteredNewsList.innerHTML = `
+            <div class="empty-state-message">
+                <h4>Haber Bulunamadı</h4>
+                <p>Bu kriterlere uygun haber bulunmamaktadır.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Render articles
+    filteredArticles.forEach(article => {
+        const newsItem = document.createElement('div');
+        newsItem.className = `filtered-news-item ${getImportanceClassFromScore(article.importance_score || 0)}`;
+        
+        const title = document.createElement('a');
+        title.className = 'news-title';
+        title.href = article.url || '#';
+        title.target = '_blank';
+        title.rel = 'noopener noreferrer';
+        title.textContent = article.title || 'Başlıksız Haber';
+        
+        const meta = document.createElement('div');
+        meta.className = 'news-meta';
+        
+        // JSON structure: location.country
+        if (article.location && article.location.country) {
+            const countrySpan = document.createElement('span');
+            countrySpan.textContent = `📍 ${article.location.country}`;
+            meta.appendChild(countrySpan);
+        }
+        
+        // Category mapping
+        if (article.category) {
+            const categorySpan = document.createElement('span');
+            const categoryNames = {
+                'guncel': 'Güncel',
+                'dunya': 'Dünya',
+                'ekonomi': 'Ekonomi',
+                'spor': 'Spor'
+            };
+            const categoryName = categoryNames[article.category] || article.category;
+            categorySpan.textContent = `🏷️ ${categoryName}`;
+            meta.appendChild(categorySpan);
+        }
+        
+        // JSON structure: published_at (not pub_date)
+        if (article.published_at) {
+            const dateSpan = document.createElement('span');
+            const date = new Date(article.published_at);
+            dateSpan.textContent = `📅 ${date.toLocaleDateString('tr-TR')}`;
+            meta.appendChild(dateSpan);
+        }
+        
+        const summary = document.createElement('div');
+        summary.className = 'news-summary';
+        summary.textContent = article.summary || '';
+        
+        // Importance badge
+        const badge = document.createElement('div');
+        badge.className = 'news-importance-badge';
+        const score = article.importance_score || 0;
+        
+        if (score >= 7) {
+            badge.innerHTML = `${score} <span class="badge-exclamation">!</span>`;
+        } else {
+            badge.textContent = score;
+        }
+        
+        if (score >= 10) {
+            badge.classList.add('badge-critical');
+        } else if (score >= 7) {
+            badge.classList.add('badge-high');
+        } else if (score >= 4) {
+            badge.classList.add('badge-medium');
+        } else {
+            badge.classList.add('badge-low');
+        }
+        
+        newsItem.appendChild(title);
+        newsItem.appendChild(meta);
+        if (article.summary) newsItem.appendChild(summary);
+        newsItem.appendChild(badge);
+        
+        filteredNewsList.appendChild(newsItem);
+    });
+}
+
+// Event Listeners
+
+// Close button
+if (filteredNewsCloseBtn) {
+    filteredNewsCloseBtn.addEventListener('click', closeFilteredNews);
+}
+
+// Close when clicking overlay
+if (filteredNewsOverlay) {
+    filteredNewsOverlay.addEventListener('click', (e) => {
+        if (e.target === filteredNewsOverlay) {
+            closeFilteredNews();
+        }
+    });
+}
+
+// Filter buttons
+filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        currentFilter = filter;
+        updateFilterUI();
+        renderFilteredNews();
+    });
+});
+
+// Show all button
+if (showAllBtn) {
+    showAllBtn.addEventListener('click', () => {
+        currentFilter = 'all';
+        updateFilterUI();
+        renderFilteredNews();
+    });
+}
+
+// Add click handlers to score category cards in news info modal
+document.addEventListener('DOMContentLoaded', () => {
+    const scoreCategories = document.querySelectorAll('.score-category');
+    scoreCategories.forEach(category => {
+        category.style.cursor = 'pointer';
+        
+        category.addEventListener('click', () => {
+            let filter = 'all';
+            
+            if (category.classList.contains('critical')) {
+                filter = 'critical';
+            } else if (category.classList.contains('high')) {
+                filter = 'high';
+            } else if (category.classList.contains('medium')) {
+                filter = 'medium';
+            } else if (category.classList.contains('low')) {
+                filter = 'low';
+            }
+            
+            openFilteredNews(filter);
+        });
+    });
+});
 
 // Close with Escape key
 document.addEventListener('keydown', (e) => {
