@@ -36,6 +36,7 @@ users = SqliteDict(DB_PATH, tablename="users", autocommit=True)
 user_email_index = SqliteDict(DB_PATH, tablename="user_email_index", autocommit=True)
 xp_events = SqliteDict(DB_PATH, tablename="xp_events", autocommit=True)
 scores = SqliteDict(DB_PATH, tablename="scores", autocommit=True)
+achievements = SqliteDict(DB_PATH, tablename="achievements", autocommit=True)
 
 SECRET_KEY = os.environ.get("API_SECRET_KEY", "change-me-dev-secret")
 ALGORITHM = "HS256"
@@ -277,6 +278,11 @@ class CountryLinksResponse(BaseModel):
     generated_at: str
     links: List[CountryLink]
 
+
+class AchievementPost(BaseModel):
+    achievement_id: str
+    metadata: Optional[Dict[str, Any]] = None
+
 @app.post("/auth/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest):
     # Gelen şifrenin uzunluğunu kontrol et ve gerekirse kes
@@ -360,13 +366,55 @@ def me(user_id: str):
     xp_for_current_level_start = (level - 1) * xp_per_level
     current_level_progress_xp = score - xp_for_current_level_start
 
+    # Normalize achievements storage to objects with id and earned_at for compatibility
+    raw_ach = achievements.get(user_id, []) or []
+    normalized = []
+    for item in raw_ach:
+        if isinstance(item, str):
+            normalized.append({"id": item, "earned_at": None})
+        elif isinstance(item, dict):
+            normalized.append({"id": item.get("id"), "earned_at": item.get("earned_at")})
+        else:
+            # unknown type, skip
+            continue
+
     return {
         "user": serialise_user(user),
         "score": score,
         "level": level,
         "level_progress_xp": current_level_progress_xp, # Mevcut seviyedeki ilerleme
         "level_total_xp": xp_per_level,
+        "achievements": normalized
     }
+
+
+@app.post("/achievements", status_code=status.HTTP_201_CREATED)
+def add_achievement(payload: AchievementPost, current_user: Dict[str, Any] = Depends(get_current_active_user)):
+    user_id = current_user["user_id"]
+    raw = achievements.get(user_id, []) or []
+    # normalize raw entries to ids set for dedup check
+    existing_ids = set()
+    for it in raw:
+        if isinstance(it, str):
+            existing_ids.add(it)
+        elif isinstance(it, dict):
+            existing_ids.add(it.get("id"))
+
+    if payload.achievement_id in existing_ids:
+        return {"ok": True, "dedup": True}
+
+    # append object with earned_at timestamp
+    item = {"id": payload.achievement_id, "earned_at": datetime.utcnow().isoformat()}
+    raw.append(item)
+    achievements[user_id] = raw
+
+    # optional event log
+    try:
+        xp_events[f"ach:{user_id}:{payload.achievement_id}"] = {"ts": datetime.utcnow().isoformat(), "user_id": user_id, "achievement": payload.achievement_id}
+    except Exception:
+        pass
+
+    return {"ok": True, "achievement": item}
 
 @app.post("/xp")
 def add_xp(evt: XpEvent, current_user: Dict[str, Any] = Depends(get_current_active_user)):

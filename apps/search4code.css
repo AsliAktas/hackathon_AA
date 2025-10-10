@@ -1,7 +1,7 @@
 /* Resetting default styles */
-body {
-    padding: 0;
-    margin: 0;
+.badge {
+    width: 48px;
+    height: 48px;
     /* allow page scrolling */
     overflow: auto;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -51,6 +51,88 @@ body {
     color: #111;
 }
 
+/* Badge container in user profile */
+.badge-container {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* Bring badges to the top layer and allow larger visuals */
+.badge-container {
+    position: relative;
+    z-index: 99999;
+    gap: 12px;
+    pointer-events: auto;
+}
+
+/* New panel that sits below the user-profile box */
+.profile-badges {
+    position: relative;
+    left: 24px; /* align with .user-profile left */
+    top: 8px;
+    width: 280px;
+    margin-top: 12px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.04);
+    z-index: 99998;
+}
+
+.profile-badges .badge-title {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #e6eaf6;
+    letter-spacing: 0.4px;
+}
+
+/* Achievements panel (İlk Kez..) */
+.achievement-panel {
+    position: relative;
+    left: 24px;
+    top: 12px;
+    width: 280px;
+    margin-top: 8px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.04);
+    z-index: 99998;
+}
+
+.achievement-panel .badge-title { margin-bottom: 8px; }
+
+.badge {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    min-height: 64px;
+    border-radius: 50%;
+    display: inline-block;
+    background-size: 60% 60%;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 2px solid rgba(255,255,255,0.08);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+
+.badge.locked {
+    opacity: 0.45;
+    filter: grayscale(60%);
+    cursor: default;
+}
+
+.badge.demir { background-color: #6b6b6b; background-image: url("assets/badges/demir.svg"); }
+.badge.bakir { background-color: #b87333; background-image: url("assets/badges/bakir.svg"); }
+.badge.gumus { background-color: #c0c0c0; background-image: url("assets/badges/gumus.svg"); }
+.badge.altin { background-color: #ffd700; background-image: url("assets/badges/altin.svg"); }
+
+
 #topSearchInput {
     width: min(42vw, 420px);
     height: 36px;
@@ -66,9 +148,9 @@ body {
     padding: 0 12px;
     border-radius: 10px;
     border: 0;
-    background: linear-gradient(135deg, #00C9A2 0%, #00E5B8 100%);
-    color: #111;
-    font-weight: 800;
+    background-size: 60% 60%;
+    background-position: center;
+    background-repeat: no-repeat;
     cursor: pointer;
 }
 
@@ -79,6 +161,39 @@ body {
 /* Picker dropdown */
 .picker-dropdown {
     position: absolute;
+
+.badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+}
+
+.badge.earned {
+    opacity: 1;
+    filter: none;
+    transform: translateY(0);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.badge.earned:hover {
+    transform: translateY(-8px) scale(1.12);
+    box-shadow: 0 16px 46px rgba(0,0,0,0.55);
+}
+
+/* Unlock animation when a badge is first earned */
+.badge.unlock {
+    animation: badgeUnlock 900ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+@keyframes badgeUnlock {
+    0% { transform: scale(0.6) rotate(-6deg); opacity: 0; filter: grayscale(90%); }
+    50% { transform: scale(1.05) rotate(3deg); opacity: 1; filter: none; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; filter: none; }
+}
+
+/* confetti canvas fallback styling */
+#confettiCanvas { display: block; }
     top: 60px;
     left: 50%;
     transform: translateX(-50%);

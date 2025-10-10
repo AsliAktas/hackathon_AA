@@ -1404,20 +1404,33 @@ function populateCountryDetail(idx) {
                             titleLink.href = item.url;
                             titleLink.target = "_blank";
                             titleLink.rel = "noopener noreferrer";
-                            titleLink.addEventListener("click", (event) => {
-                                event.preventDefault();
-                                
-                                // Haberin okunup okunmadığını kontrol et
-                                const isNewRead = markArticleAsRead(item.url);
-                                
-                                if (isNewRead) {
-                                    // İlk kez okunuyorsa XP kazandır
-                                    const refId = `read:${item.url}`;
-                                    grantXp('read', refId, 10);
-                                }
-                                
-                                window.open(item.url, '_blank');
-                            });
+                                            titleLink.addEventListener("click", async (event) => {
+                                                event.preventDefault();
+
+                                                // Haberin okunup okunmadığını kontrol et
+                                                const isNewRead = markArticleAsRead(item.url);
+
+                                                // Hazırda daha önce XP verildi mi diye kontrol et (client-side guard)
+                                                const refId = `read:${item.url}`;
+                                                if (!grantedXpRefs.has(refId)) {
+                                                    if (isNewRead) {
+                                                        try {
+                                                            const res = await grantXp('read', refId, 10);
+                                                            // Eğer sunucu tarafından dedup edilmediyse, kaydet
+                                                            if (res && !res.dedup) {
+                                                                grantedXpRefs.add(refId);
+                                                                localStorage.setItem('grantedXpRefs', JSON.stringify([...grantedXpRefs]));
+                                                            }
+                                                        } catch (err) {
+                                                            console.error('XP kazandırma isteği başarısız:', err);
+                                                        }
+                                                    }
+                                                } else {
+                                                    console.log('Bu haber için zaten client-side XP verildi:', refId);
+                                                }
+
+                                                window.open(item.url, '_blank');
+                                            });
                         } else {
                             titleLink.href = "#";
                             titleLink.setAttribute("aria-disabled", "true");
@@ -1903,8 +1916,34 @@ function handleLogout() {
 }
 
 async function updateUserProfileUI() {
+    const prettyNames = { demir: 'Demir', bakir: 'Bakır', gumus: 'Gümüş', altin: 'Altın' };
+
     if (!authState.token) {
+        // Keep the logged-out UI but still show placeholder (locked) badges so users see what's available
         setLoggedOutUI();
+        try {
+            const badgeContainer = document.getElementById('badgeContainer');
+            if (badgeContainer) {
+                badgeContainer.innerHTML = '';
+                const all = ['demir', 'bakir', 'gumus', 'altin'];
+                const req = { demir: 5, bakir: 15, gumus: 25, altin: 50 };
+                all.forEach((b) => {
+                    const el = document.createElement('span');
+                    el.className = `badge ${b} locked`;
+                    const img = document.createElement('img');
+                    img.src = `assets/badges/${b}.svg`;
+                    img.alt = `${prettyNames[b]} rozeti`;
+                    img.loading = 'lazy';
+                    el.appendChild(img);
+                    const title = `${prettyNames[b]} — Seviye ${req[b]} (Giriş yapınca açılır)`;
+                    el.setAttribute('aria-label', title);
+                    el.setAttribute('title', title);
+                    badgeContainer.appendChild(el);
+                });
+            }
+        } catch (err) {
+            console.error('Rozet placeholder renderlenirken hata:', err);
+        }
         return;
     }
 
@@ -1933,6 +1972,80 @@ async function updateUserProfileUI() {
         xpTextEl.textContent = `${data.level_progress_xp} / ${data.level_total_xp} XP`;
         const progressPercentage = (data.level_progress_xp / data.level_total_xp) * 100;
         xpProgressBarEl.style.width = `${progressPercentage}%`;
+
+        // Render badges based on level thresholds
+        try {
+            const badgeContainer = document.getElementById('badgeContainer');
+            if (badgeContainer) {
+                badgeContainer.innerHTML = '';
+                const level = Number(data.level) || 0;
+                const all = ['demir', 'bakir', 'gumus', 'altin'];
+                const req = { demir: 5, bakir: 15, gumus: 25, altin: 50 };
+                const prettyNames = { demir: 'Demir', bakir: 'Bakır', gumus: 'Gümüş', altin: 'Altın' };
+                all.forEach((b) => {
+                    const el = document.createElement('span');
+                    const earned = level >= (req[b] || 999);
+                    el.className = `badge ${b} ${earned ? 'earned' : 'locked'}`;
+                    const img = document.createElement('img');
+                    img.src = `assets/badges/${b}.svg`;
+                    img.alt = `${prettyNames[b]} rozeti`;
+                    img.loading = 'lazy';
+                    el.appendChild(img);
+                    const title = earned ? `${prettyNames[b]} rozeti` : `${prettyNames[b]} — Seviye ${req[b]} gerekir`;
+                    el.setAttribute('aria-label', title);
+                    el.setAttribute('title', title);
+                    badgeContainer.appendChild(el);
+                });
+            }
+        } catch (err) {
+            console.error('Rozetler renderlenirken hata:', err);
+        }
+            // Render "İlk Kez.." achievements and play unlock for newly earned ones
+            try {
+                const achContainer = document.getElementById('achievementContainer');
+                if (achContainer) {
+                    // track which achievements we've already animated this session to avoid replay
+                    const prevRendered = new Set(JSON.parse(sessionStorage.getItem('renderedAchievements') || '[]'));
+                    const newRendered = new Set(prevRendered);
+
+                    achContainer.innerHTML = '';
+
+                    // server may return achievements array like [{id,earned_at}, ...] or ['ilk_quiz']
+                    const serverAchRaw = data.achievements;
+                    const serverAch = Array.isArray(serverAchRaw) ? serverAchRaw.map(a => (typeof a === 'string' ? a : (a && a.id ? a.id : null))).filter(Boolean) : null;
+
+                    const achievements = [
+                        { id: 'ilk_quiz', name: 'İlk quizini çözdün', file: 'ilk_quiz.svg' },
+                        { id: 'ilk_haber', name: 'İlk haberini okudun', file: 'ilk_haber.svg' }
+                    ];
+
+                    achievements.forEach((ach) => {
+                        const earned = serverAch ? serverAch.includes(ach.id) : (localStorage.getItem(ach.id) === '1');
+                        const el = document.createElement('span');
+                        el.className = `badge ${ach.id} ${earned ? 'earned' : 'locked'}`;
+                        const img = document.createElement('img');
+                        img.src = `assets/badges/${ach.file}`;
+                        img.alt = ach.name;
+                        img.loading = 'lazy';
+                        el.appendChild(img);
+                        const title = earned ? ach.name : `${ach.name} — Kilitli`;
+                        el.setAttribute('title', title);
+                        el.setAttribute('aria-label', title);
+                        achContainer.appendChild(el);
+
+                        // If newly earned in this session, play unlock
+                        if (earned && !prevRendered.has(ach.id)) {
+                            try { playAchievementUnlock(ach.id); } catch (e) {}
+                            newRendered.add(ach.id);
+                        }
+                    });
+
+                    // persist rendered achievements for this session
+                    try { sessionStorage.setItem('renderedAchievements', JSON.stringify([...newRendered])); } catch (e) {}
+                }
+            } catch (err) {
+                console.error('İlk kez rozetleri renderlenirken hata:', err);
+            }
     } catch (error) {
         console.error("Profil güncellenemedi:", error);
         renderAuthError("Profil bilgileri alınamadı. Lütfen tekrar giriş yapın.");
@@ -2008,11 +2121,12 @@ async function grantXp(verb, ref_id, amount) {
         
         if (result.dedup) {
             console.log("Bu eylem için zaten XP kazanılmış:", ref_id);
-            return;
+            return result;
         }
 
-    await updateUserProfileUI();
+        await updateUserProfileUI();
         showXpGainAnimation(amount);
+        return result;
 
     } catch (error) {
         console.error("XP kazandırılamadı:", error);
@@ -2372,8 +2486,40 @@ async function submitQuiz() {
         showQuizResults(result);
         
         // Then update other things in the background (don't await)
-        checkQuizStatus();
-        refreshUserProfile().catch(err => console.error('Profile refresh error:', err));
+            try {
+                // mark first-quiz achievement locally if not already set
+                if (!localStorage.getItem('ilk_quiz')) {
+                    localStorage.setItem('ilk_quiz', '1');
+                    // play local unlock animation
+                    try { playAchievementUnlock('ilk_quiz'); } catch(e) {}
+                    // if authenticated, persist to server and trigger unlock if server returns non-dedup
+                    if (authState && authState.token) {
+                        (async () => {
+                            try {
+                                const r = await fetch(`${API_BASE_URL}/achievements`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authState.token}` },
+                                    body: JSON.stringify({ achievement_id: 'ilk_quiz' })
+                                });
+                                if (r.ok) {
+                                    const j = await r.json();
+                                    // if server saved a new achievement (not dedup), play unlock (may already have played locally)
+                                    if (j && !j.dedup) {
+                                        try { playAchievementUnlock('ilk_quiz'); } catch(e){}
+                                    }
+                                }
+                            } catch (e) {
+                                console.warn('Could not persist ilk_quiz to server', e);
+                            }
+                        })();
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not set ilk_quiz flag', e);
+            }
+
+            checkQuizStatus();
+            refreshUserProfile().catch(err => console.error('Profile refresh error:', err));
         
     } catch (error) {
         console.error("Quiz gönderme hatası:", error);
@@ -2430,6 +2576,64 @@ function showQuizResults(result) {
     console.log('Sonuçlar ekranı gösterildi, okunan haberler sıfırlandı');
 }
 
+// Small confetti implementation (vanilla, lightweight)
+function runConfetti() {
+    try {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const DPR = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * DPR;
+        canvas.height = window.innerHeight * DPR;
+        ctx.scale(DPR, DPR);
+
+        const particles = [];
+        const colors = ['#ffc107','#ff5252','#4caf50','#2196f3','#9c27b0'];
+        for (let i=0;i<80;i++) {
+            particles.push({
+                x: Math.random()*window.innerWidth,
+                y: -10 - Math.random()*200,
+                vx: (Math.random()-0.5)*6,
+                vy: 2+Math.random()*6,
+                size: 6+Math.random()*8,
+                color: colors[Math.floor(Math.random()*colors.length)],
+                rot: Math.random()*360,
+            });
+        }
+
+        let t = 0;
+        const id = setInterval(()=>{
+            t+=1;
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p=>{
+                p.x += p.vx; p.y += p.vy; p.vy += 0.08;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot*Math.PI/180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                ctx.restore();
+            });
+            if (t>120) { clearInterval(id); ctx.clearRect(0,0,canvas.width,canvas.height); }
+        }, 16);
+    } catch (e) { console.warn('Confetti failed', e); }
+}
+
+function playAchievementUnlock(achievementId) {
+    // find the badge element in DOM and add unlock class
+    try {
+        const el = document.querySelector(`#achievementContainer .badge.${achievementId}`) || document.querySelector(`#badgeContainer .badge.${achievementId}`);
+        if (el) {
+            el.classList.remove('locked');
+            el.classList.add('earned','unlock');
+            // remove unlock class after animation so it can replay next time
+            setTimeout(()=>el.classList.remove('unlock'), 1200);
+        }
+    } catch (e) { /* ignore */ }
+    // play confetti
+    runConfetti();
+}
+
 function closeQuiz() {
     console.log('closeQuiz çağrıldı - Stack trace:', new Error().stack);
     document.body.classList.remove('quiz-open');
@@ -2447,6 +2651,9 @@ function closeQuiz() {
 
 // Okunan haberleri takip et
 let readArticles = new Set(JSON.parse(localStorage.getItem('readArticles') || '[]'));
+
+// Client-side record of granted XP refs to avoid duplicate grant attempts
+let grantedXpRefs = new Set(JSON.parse(localStorage.getItem('grantedXpRefs') || '[]'));
 
 // Okunan haber sayısını güncelle
 function updateReadArticlesCount() {
@@ -2504,6 +2711,38 @@ function markArticleAsRead(articleUrl) {
     
     // UI'ı güncelle
     updateReadArticlesCount();
+    
+    // If this is the user's very first article read, set the 'ilk_haber' achievement
+    try {
+        if (!localStorage.getItem('ilk_haber')) {
+            // If after adding, size is at least 1 -> first read
+            if (readArticles.size >= 1) {
+                localStorage.setItem('ilk_haber', '1');
+                // play local unlock animation
+                try { playAchievementUnlock('ilk_haber'); } catch(e) {}
+                // try to persist to server if authenticated and trigger unlock if server returns non-dedup
+                if (authState && authState.token) {
+                    (async () => {
+                        try {
+                            const r = await fetch(`${API_BASE_URL}/achievements`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authState.token}` },
+                                body: JSON.stringify({ achievement_id: 'ilk_haber' })
+                            });
+                            if (r.ok) {
+                                const j = await r.json();
+                                if (j && !j.dedup) { try { playAchievementUnlock('ilk_haber'); } catch(e){} }
+                            }
+                        } catch (e) { console.warn('Could not persist ilk_haber', e); }
+                    })();
+                }
+                // refresh profile UI so achievement appears immediately
+                (async () => { try { await refreshUserProfile(); } catch(e){/*ignore*/} })();
+            }
+        }
+    } catch (e) {
+        console.warn('Could not set ilk_haber flag', e);
+    }
     
     return true; // Yeni okuma
 }

@@ -866,15 +866,15 @@ body.country-open .country-panel {
         <div id="pickerDropdown" class="picker-dropdown" role="listbox" aria-label="Seçim listesi" hidden></div>
     </div>
 
-    <div class="user-profile">
+      <div class="user-profile">
         <div class="user-info">
             <span id="displayName">Kullanıcı Yükleniyor...</span>
             <span>| Seviye: <span id="userLevel">...</span></span>
         </div>
-        <div class="xp-bar-container">
-            <div id="xpProgressBar" class="xp-bar-progress"></div>
-            <span id="xpText">.../... XP</span>
-        </div>
+            <div class="xp-bar-container">
+                  <div id="xpProgressBar" class="xp-bar-progress"></div>
+                  <span id="xpText">.../... XP</span>
+            </div>
         <div class="button-container">
             <button type="button" id="logoutBtn" class="logout-btn">Çıkış Yap</button>
             <div class="quiz-btn-wrapper">
@@ -900,7 +900,27 @@ body.country-open .country-panel {
             <button id="leaderboardBtn" title="Liderlik Tablosu">🏆</button>
             <button id="quizAnalysisBtn" title="Quiz Analizi">📊</button>
         </div>
-    </div>
+        
+            </div>
+
+            <!-- Separate badge panel below the profile -->
+            <div class="profile-badges" aria-label="Seviye Rozetleri Paneli">
+                  <h3 class="badge-title">Seviye Rozetleri</h3>
+                  <div id="badgeContainer" class="badge-container" aria-hidden="false" title="Rozetler">
+                        <!-- Rozetler JS ile buraya eklenecek -->
+                  </div>
+            </div>
+
+                  <!-- Achievements: İlk Kez.. -->
+                  <div class="achievement-panel" aria-label="İlk Kez Rozetleri">
+                        <h3 class="badge-title">İlk Kez..</h3>
+                        <div id="achievementContainer" class="badge-container" aria-hidden="false" title="İlk Kez Rozetleri">
+                              <!-- İlk quiz, ilk haber gibi rozetler JS ile buraya eklenecek -->
+                        </div>
+                  </div>
+
+                        <!-- Confetti container (for unlock celebrations) -->
+                        <canvas id="confettiCanvas" style="position:fixed;pointer-events:none;top:0;left:0;width:100%;height:100%;z-index:100001;"></canvas>
 
             <div class="page" style="padding-top: 0vh !important; align-items: flex-start !important;">
         <div class="globe-wrapper">
