@@ -2,7 +2,8 @@
 body {
     padding: 0;
     margin: 0;
-    overflow: hidden;
+    /* allow page scrolling */
+    overflow: auto;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -144,7 +145,9 @@ body {
 /* Page container */
 .page {
     width: 100%;
-    height: 100vh;
+    /* allow the page to grow and scroll when content overflows */
+    min-height: 100vh;
+    height: auto;
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -155,9 +158,12 @@ body {
 
 /* Modern container for the globe with glassmorphic frame */
 .globe-wrapper {
-    margin-top: 0;
+    /* pull the globe-up slightly so the canvas is more visible at the top */
+    margin-top: -80px;
     position: relative;
-    padding: 20px;
+    padding: 8px;
+    /* nudge a bit to the right so globe is slightly offset */
+    transform: translateX(40px);
     background: rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(20px) saturate(180%);
     border-radius: 30px;
@@ -169,7 +175,8 @@ body {
 }
 
 .globe-wrapper:hover {
-    transform: scale(1.02);
+    /* keep the original translateX while scaling on hover */
+    transform: translateX(40px) scale(1.02);
     box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25), 
                 inset 0 1px 0 rgba(255, 255, 255, 0.5),
                 0 0 120px rgba(102, 126, 234, 0.4);
