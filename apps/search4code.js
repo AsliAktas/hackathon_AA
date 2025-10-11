@@ -635,7 +635,7 @@ async function renderAllCategories() {
     const categorySet = new Set();
     Object.values(data || {}).forEach((perCountry) => {
         Object.keys(perCountry || {}).forEach((cat) => {
-            const key = String(cat || '').trim();
+            const key = String(cat || '').trim().toLowerCase();
             if (key) categorySet.add(key);
         });
     });
@@ -653,7 +653,9 @@ async function renderAllCategories() {
         const item = document.createElement('button');
         item.type = 'button';
         item.className = 'picker-item';
-        const displayName = categoryDisplayNames[cat.toLowerCase()] || cat;
+        // "/" ile ayrılmış kategorilerde sadece ilk kısmı al
+        const cleanCat = cat.includes('/') ? cat.split('/')[0].trim() : cat;
+        const displayName = categoryDisplayNames[cleanCat.toLowerCase()] || cleanCat.charAt(0).toUpperCase() + cleanCat.slice(1);
         item.textContent = displayName;
         item.addEventListener('click', async () => {
             selectedCategoryFilter = cat;
@@ -726,7 +728,7 @@ async function renderNewsCategories() {
             
             if (perCountry) {
                 Object.keys(perCountry).forEach((cat) => {
-                    const categoryName = String(cat || '').trim();
+                    const categoryName = String(cat || '').trim().toLowerCase();
                     if (categoryName) categorySet.add(categoryName);
                 });
             }
@@ -736,7 +738,7 @@ async function renderNewsCategories() {
         if (categorySet.size === 0) {
             Object.values(data || {}).forEach((perCountry) => {
                 Object.keys(perCountry || {}).forEach((cat) => {
-                    const key = String(cat || '').trim();
+                    const key = String(cat || '').trim().toLowerCase();
                     if (key) categorySet.add(key);
                 });
             });
@@ -773,7 +775,9 @@ async function renderNewsCategories() {
         categories.forEach((category) => {
             const item = document.createElement('div');
             item.className = 'category-search-item';
-            const displayName = categoryDisplayNames[category.toLowerCase()] || category;
+            // "/" ile ayrılmış kategorilerde sadece ilk kısmı al
+            const cleanCategory = category.includes('/') ? category.split('/')[0].trim() : category;
+            const displayName = categoryDisplayNames[cleanCategory.toLowerCase()] || cleanCategory.charAt(0).toUpperCase() + cleanCategory.slice(1);
             item.textContent = displayName;
             if (selectedNewsCategoryFilter === category) {
                 item.classList.add('active');
@@ -2802,11 +2806,11 @@ function populateCountryDetail(idx) {
                     li.textContent = "Bu kategoride haber yok.";
                     ul.appendChild(li);
                 } else {
-                    // Haberleri önem skoruna göre sırala (düşükten yükseğe: kırmızıdan yeşile)
+                    // Haberleri önem skoruna göre sırala (yüksekten düşüğe: yeşilden kırmızıya)
                     const sortedItems = [...catItems].sort((a, b) => {
                         const scoreA = a.importance_score || 0;
                         const scoreB = b.importance_score || 0;
-                        return scoreA - scoreB; // Düşük skorlar önce (kırmızı), yüksek skorlar sonra (yeşil)
+                        return scoreB - scoreA; // Yüksek skorlar önce (yeşil), düşük skorlar sonra (kırmızı)
                     });
                     
                     sortedItems.forEach((item) => {
