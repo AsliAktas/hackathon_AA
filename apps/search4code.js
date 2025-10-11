@@ -2844,6 +2844,17 @@ function populateCountryDetail(idx) {
 
                                                 // Haberin okunup okunmadığını kontrol et
                                                 const isNewRead = markArticleAsRead(item.url);
+                                                
+                                                // 🎯 KİŞİSELLEŞTİRME: Haber okunduğunda öğren
+                                                if (isNewRead) {
+                                                    learnFromArticle({
+                                                        guid: item.guid || item.url,
+                                                        category: categoryName,
+                                                        title: item.title,
+                                                        description: item.description || '',
+                                                        url: item.url
+                                                    });
+                                                }
 
                                                 // Hazırda daha önce XP verildi mi diye kontrol et (client-side guard)
                                                 const refId = `read:${item.url}`;
@@ -4349,6 +4360,309 @@ let readArticles = new Set(JSON.parse(localStorage.getItem('readArticles') || '[
 // Client-side record of granted XP refs to avoid duplicate grant attempts
 let grantedXpRefs = new Set(JSON.parse(localStorage.getItem('grantedXpRefs') || '[]'));
 
+// ============================================================================
+// KİŞİSELLEŞTİRME SİSTEMİ - User Profile & Personalization Engine
+// ============================================================================
+
+// Kullanıcı profili - localStorage'da saklanır
+let userPersonalizationProfile = JSON.parse(localStorage.getItem('userPersonalizationProfile') || JSON.stringify({
+    version: '1.0',
+    categoryPreferences: {
+        'guncel': { readCount: 0, totalReadTime: 0, quizCorrect: 0, quizTotal: 0 },
+        'ekonomi': { readCount: 0, totalReadTime: 0, quizCorrect: 0, quizTotal: 0 },
+        'spor': { readCount: 0, totalReadTime: 0, quizCorrect: 0, quizTotal: 0 },
+        'dunya': { readCount: 0, totalReadTime: 0, quizCorrect: 0, quizTotal: 0 }
+    },
+    keywordInterests: {}, // { "keyword": count }
+    readArticleDetails: [], // Son okunan haberlerin detayları (max 100)
+    totalArticlesRead: 0,
+    lastUpdated: new Date().toISOString(),
+    learningComplete: false // 5+ haber okunduğunda true olur
+}));
+
+// Profili kaydet
+function savePersonalizationProfile() {
+    userPersonalizationProfile.lastUpdated = new Date().toISOString();
+    localStorage.setItem('userPersonalizationProfile', JSON.stringify(userPersonalizationProfile));
+    console.log('📊 Personalization profile saved:', userPersonalizationProfile);
+}
+
+// Anahtar kelimeleri çıkar (Türkçe stopwords filtreli)
+function extractKeywords(text) {
+    if (!text) return [];
+    
+    const stopwords = ['bir', 'bu', 'şu', 've', 'veya', 'ile', 'için', 'de', 'da', 'den', 
+                       'dan', 'ki', 'mi', 'mu', 'mı', 'mü', 'ise', 'gibi', 'kadar', 
+                       'daha', 'en', 'çok', 'az', 'var', 'yok', 'olan', 'olarak'];
+    
+    // Türkçe karakterleri koru, noktalama işaretlerini kaldır
+    const words = text.toLowerCase()
+        .replace(/[.,!?;:()"""'']/g, ' ')
+        .split(/\s+/)
+        .filter(word => word.length > 3 && !stopwords.includes(word));
+    
+    // Frekans sayımı
+    const wordCount = {};
+    words.forEach(word => {
+        wordCount[word] = (wordCount[word] || 0) + 1;
+    });
+    
+    // En çok geçen 5 kelimeyi döndür
+    return Object.entries(wordCount)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([word]) => word);
+}
+
+// Haberi öğren ve profile kaydet
+function learnFromArticle(articleData) {
+    const profile = userPersonalizationProfile;
+    
+    // Kategori tercihini güncelle
+    const category = articleData.category || 'guncel';
+    if (!profile.categoryPreferences[category]) {
+        profile.categoryPreferences[category] = { readCount: 0, totalReadTime: 0, quizCorrect: 0, quizTotal: 0 };
+    }
+    profile.categoryPreferences[category].readCount++;
+    
+    // Anahtar kelimeleri çıkar ve kaydet
+    const keywords = extractKeywords(articleData.title + ' ' + (articleData.description || ''));
+    keywords.forEach(keyword => {
+        profile.keywordInterests[keyword] = (profile.keywordInterests[keyword] || 0) + 1;
+    });
+    
+    // Haber detayını kaydet (son 100 ile sınırlı)
+    profile.readArticleDetails.unshift({
+        guid: articleData.guid,
+        category: category,
+        title: articleData.title,
+        keywords: keywords,
+        timestamp: new Date().toISOString()
+    });
+    if (profile.readArticleDetails.length > 100) {
+        profile.readArticleDetails = profile.readArticleDetails.slice(0, 100);
+    }
+    
+    // Toplam okuma sayısını artır
+    profile.totalArticlesRead++;
+    
+    // Learning complete kontrolü (5+ haber)
+    if (profile.totalArticlesRead >= 5 && !profile.learningComplete) {
+        profile.learningComplete = true;
+        console.log('🎓 Learning mode complete! Personalization activated.');
+        showLearningCompleteAnimation();
+    }
+    
+    savePersonalizationProfile();
+    
+    // UI'ı güncelle
+    updatePersonalizationUI();
+    
+    console.log(`📚 Learned from article: ${category} - "${articleData.title.substring(0, 50)}..."`);
+    console.log(`   Keywords: ${keywords.join(', ')}`);
+}
+
+// Learning complete animasyonu
+function showLearningCompleteAnimation() {
+    // Sonraki fazda implement edilecek
+    console.log('✨ Learning complete animation triggered');
+}
+
+// ============================================================================
+// SKORLAMA ALGORİTMASI - Personalized News Scoring
+// ============================================================================
+
+/**
+ * Habere kişiselleştirilmiş skor ver
+ * @param {Object} article - Haber objesi (verilerin_tamami.js formatında)
+ * @returns {number} - 0-100 arası skor
+ */
+function calculatePersonalizationScore(article) {
+    const profile = userPersonalizationProfile;
+    
+    // Eğer henüz learning complete olmadıysa, varsayılan skor döndür
+    if (!profile.learningComplete) {
+        return 50; // Nötr skor
+    }
+    
+    let score = 0;
+    let maxScore = 100;
+    
+    // 1. KATEGORİ TERCİHİ (40 puan)
+    const category = article.category || 'guncel';
+    const categoryPref = profile.categoryPreferences[category];
+    if (categoryPref && categoryPref.readCount > 0) {
+        // Toplam okuma içindeki kategori oranı
+        const totalCategoryReads = Object.values(profile.categoryPreferences)
+            .reduce((sum, cat) => sum + cat.readCount, 0);
+        const categoryRatio = categoryPref.readCount / totalCategoryReads;
+        score += categoryRatio * 40;
+    }
+    
+    // 2. ANAHTAR KELİME EŞLEŞME (30 puan)
+    const articleText = (article.title || '') + ' ' + (article.description || '');
+    const articleKeywords = extractKeywords(articleText);
+    
+    let keywordMatchScore = 0;
+    let totalKeywordWeight = 0;
+    
+    articleKeywords.forEach(keyword => {
+        if (profile.keywordInterests[keyword]) {
+            const weight = profile.keywordInterests[keyword];
+            keywordMatchScore += weight;
+            totalKeywordWeight += weight;
+        }
+    });
+    
+    if (totalKeywordWeight > 0) {
+        // Normalize: max keyword weight'e göre ölçeklendir
+        const maxKeywordWeight = Math.max(...Object.values(profile.keywordInterests));
+        score += (keywordMatchScore / (maxKeywordWeight * articleKeywords.length)) * 30;
+    }
+    
+    // 3. GÜNCELLİK (20 puan) - Yeni haberler bonus
+    if (article.pubDate) {
+        try {
+            const pubDate = new Date(article.pubDate);
+            const now = new Date();
+            const hoursSincePub = (now - pubDate) / (1000 * 60 * 60);
+            
+            // 24 saat içinde yayınlanmış: tam puan
+            // 24-72 saat: kademeli azalma
+            // 72+ saat: minimum puan
+            if (hoursSincePub <= 24) {
+                score += 20;
+            } else if (hoursSincePub <= 72) {
+                score += 20 * (1 - (hoursSincePub - 24) / 48);
+            } else {
+                score += 5; // Minimum güncellik puanı
+            }
+        } catch (e) {
+            score += 10; // Hata durumunda orta puan
+        }
+    } else {
+        score += 10;
+    }
+    
+    // 4. ÖNEM SKORU (10 puan) - Mevcut importance_score kullan
+    const importanceScore = article.score || article.importance_score || 0;
+    score += (importanceScore / 10) * 10; // 0-10 arası normalize
+    
+    // Skoru 0-100 arasında tut
+    score = Math.max(0, Math.min(100, score));
+    
+    return Math.round(score);
+}
+
+/**
+ * Tüm haberleri kişiselleştirilmiş skorlarıyla birlikte getir
+ * @param {number} limit - Maksimum haber sayısı (default: 20)
+ * @returns {Array} - Skorlanmış ve sıralanmış haberler
+ */
+function getPersonalizedNews(limit = 20) {
+    if (!window.haberVerisi || !Array.isArray(haberVerisi)) {
+        console.error('❌ haberVerisi bulunamadı!');
+        console.error('   window.haberVerisi:', typeof window.haberVerisi);
+        console.error('   Lütfen verilerin_tamami.js dosyasının yüklendiğinden emin olun');
+        return [];
+    }
+    
+    console.log(`📊 haberVerisi yüklendi: ${haberVerisi.length} haber var`);
+    
+    const profile = userPersonalizationProfile;
+    
+    // Eğer learning complete olmadıysa, boş array döndür
+    if (!profile.learningComplete) {
+        console.log('⏳ Personalization not ready yet. Need to read 5+ articles.');
+        return [];
+    }
+    
+    // Zaten okunan haberleri filtrele
+    const readArticleGuids = new Set(profile.readArticleDetails.map(a => a.guid));
+    console.log(`   Already read: ${readArticleGuids.size} articles`);
+    
+    // Tüm haberleri skorla
+    const scoredNews = haberVerisi
+        .filter(article => !readArticleGuids.has(article.guid)) // Okunmamış haberler
+        .map(article => ({
+            ...article,
+            personalizationScore: calculatePersonalizationScore(article),
+            // Recommendation reason'ları hesapla
+            recommendationReasons: getRecommendationReasons(article)
+        }))
+        .sort((a, b) => b.personalizationScore - a.personalizationScore) // Yüksek skordan düşüğe
+        .slice(0, limit);
+    
+    console.log(`🎯 Generated ${scoredNews.length} personalized recommendations`);
+    if (scoredNews.length > 0) {
+        console.log(`   Top recommendation: "${scoredNews[0].title.substring(0, 50)}..." (Score: ${scoredNews[0].personalizationScore})`);
+    }
+    
+    return scoredNews;
+}
+
+/**
+ * Haberin neden önerildiğini açıkla
+ * @param {Object} article - Haber objesi
+ * @returns {Array<string>} - Önerilme sebepleri
+ */
+function getRecommendationReasons(article) {
+    const reasons = [];
+    const profile = userPersonalizationProfile;
+    
+    if (!profile.learningComplete) return reasons;
+    
+    // Kategori tercihi
+    const category = article.category || 'guncel';
+    const categoryPref = profile.categoryPreferences[category];
+    if (categoryPref && categoryPref.readCount > 0) {
+        const totalReads = Object.values(profile.categoryPreferences)
+            .reduce((sum, cat) => sum + cat.readCount, 0);
+        const categoryRatio = categoryPref.readCount / totalReads;
+        
+        if (categoryRatio > 0.3) { // 30%+ okuma bu kategoride
+            const categoryNames = { 'guncel': 'Güncel', 'ekonomi': 'Ekonomi', 'spor': 'Spor', 'dunya': 'Dünya' };
+            const percentage = Math.round(categoryRatio * 100);
+            reasons.push(`${categoryNames[category]} haberlerine %${percentage} ilgi gösteriyorsunuz`);
+        }
+    }
+    
+    // Anahtar kelime eşleşmesi
+    const articleText = (article.title || '') + ' ' + (article.description || '');
+    const articleKeywords = extractKeywords(articleText);
+    const matchedKeywords = articleKeywords.filter(kw => profile.keywordInterests[kw]);
+    
+    if (matchedKeywords.length > 0) {
+        const topKeyword = matchedKeywords.sort((a, b) => 
+            profile.keywordInterests[b] - profile.keywordInterests[a]
+        )[0];
+        reasons.push(`"${topKeyword}" konusuna ilginiz var`);
+    }
+    
+    // Güncellik
+    if (article.pubDate) {
+        try {
+            const pubDate = new Date(article.pubDate);
+            const now = new Date();
+            const hoursSincePub = (now - pubDate) / (1000 * 60 * 60);
+            
+            if (hoursSincePub <= 6) {
+                reasons.push('🔥 Son 6 saatte yayınlandı');
+            } else if (hoursSincePub <= 24) {
+                reasons.push('✨ Bugün yayınlandı');
+            }
+        } catch (e) {}
+    }
+    
+    // Yüksek önem skoru
+    const importanceScore = article.score || article.importance_score || 0;
+    if (importanceScore >= 7) {
+        reasons.push('⚡ Yüksek öneme sahip haber');
+    }
+    
+    return reasons;
+}
+
 // Okunan haber sayısını güncelle
 function updateReadArticlesCount() {
     const count = readArticles.size;
@@ -4965,7 +5279,291 @@ document.addEventListener('keydown', (e) => {
 // Sayfa yüklendiğinde quiz progress'i güncelle
 window.addEventListener('load', () => {
     updateReadArticlesCount();
+    initPersonalizationSystem();
 });
+
+// Personalization sistemini başlat
+function initPersonalizationSystem() {
+    console.log('🎯 Initializing Personalization System...');
+    
+    // haberVerisi kontrol et - retry mekanizması
+    if (window.haberVerisi) {
+        console.log(`   ✅ haberVerisi loaded: ${haberVerisi.length} articles`);
+    } else {
+        console.warn('   ⚠️ haberVerisi NOT loaded yet! Retrying in 500ms...');
+        setTimeout(() => {
+            if (window.haberVerisi) {
+                console.log(`   ✅ haberVerisi loaded on retry: ${haberVerisi.length} articles`);
+                updatePersonalizationUI();
+            } else {
+                console.error('   ❌ haberVerisi STILL not loaded! Personalization will not work.');
+                console.error('   Check if verilerin_tamami.js is properly loaded.');
+            }
+        }, 500);
+        // İlk yüklemede devam et, retry'da düzelir
+    }
+    
+    console.log('   Total articles read:', userPersonalizationProfile.totalArticlesRead);
+    console.log('   Learning complete:', userPersonalizationProfile.learningComplete);
+    console.log('   Category preferences:', userPersonalizationProfile.categoryPreferences);
+    
+    // Top 5 keyword'leri göster
+    const topKeywords = Object.entries(userPersonalizationProfile.keywordInterests)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([word, count]) => `${word}(${count})`)
+        .join(', ');
+    console.log('   Top keywords:', topKeywords || 'None yet');
+    
+    // Eğer learning complete ise, test amaçlı personalized news getir
+    if (userPersonalizationProfile.learningComplete) {
+        const personalizedNews = getPersonalizedNews(5);
+        console.log('   📰 Top 5 Personalized News:');
+        personalizedNews.forEach((news, index) => {
+            console.log(`      ${index + 1}. [${news.personalizationScore}] ${news.title.substring(0, 60)}...`);
+            if (news.recommendationReasons.length > 0) {
+                console.log(`         Reasons: ${news.recommendationReasons.join(' | ')}`);
+            }
+        });
+    } else {
+        console.log('   ⏳ Personalization not ready. Read 5+ articles to activate.');
+    }
+    
+    // UI'ı güncelle
+    updatePersonalizationUI();
+    setupPersonalizationEventListeners();
+}
+
+// ============================================================================
+// KİŞİSELLEŞTİRME UI FONKSİYONLARI
+// ============================================================================
+
+// UI'ı güncelle (banner, progress bar, vs.)
+function updatePersonalizationUI() {
+    const profile = userPersonalizationProfile;
+    const totalRead = profile.totalArticlesRead;
+    const learningComplete = profile.learningComplete;
+    
+    // Learning progress bar güncelle
+    const progressFill = document.getElementById('learningProgressFill');
+    const progressText = document.getElementById('learningProgressText');
+    
+    if (progressFill && progressText) {
+        const percentage = Math.min((totalRead / 5) * 100, 100);
+        progressFill.style.width = `${percentage}%`;
+        
+        if (learningComplete) {
+            progressText.innerHTML = `🎓 Kişiselleştirme Aktif! <strong>${totalRead}</strong> haber okundu`;
+        } else {
+            progressText.innerHTML = `🧠 Sizi tanıyoruz... <strong>${totalRead}/5</strong> haber okundu`;
+        }
+    }
+    
+    // Banner'ı göster/gizle
+    const banner = document.getElementById('personalizedBanner');
+    if (banner) {
+        if (learningComplete && !localStorage.getItem('personalizedBannerClosed')) {
+            banner.style.display = 'block';
+        } else {
+            banner.style.display = 'none';
+        }
+    }
+    
+    // Personalized mode butonunu aktif/pasif yap
+    const personalizedModeBtn = document.getElementById('modePersonalized');
+    if (personalizedModeBtn) {
+        if (!learningComplete) {
+            personalizedModeBtn.style.opacity = '0.5';
+            personalizedModeBtn.title = `Kişiselleştirme (${totalRead}/5 haber gerekli)`;
+        } else {
+            personalizedModeBtn.style.opacity = '1';
+            personalizedModeBtn.title = 'Kişiselleştirilmiş Haberler';
+        }
+    }
+}
+
+// Personalized panel'i aç
+function openPersonalizedPanel() {
+    console.log('🚪 openPersonalizedPanel called');
+    
+    const profile = userPersonalizationProfile;
+    console.log('   Profile:', {
+        totalRead: profile.totalArticlesRead,
+        learningComplete: profile.learningComplete
+    });
+    
+    // Eğer learning complete değilse, uyarı göster
+    if (!profile.learningComplete) {
+        console.log('   ⚠️ Learning not complete, showing alert');
+        alert(`Kişiselleştirilmiş haberler için en az 5 haber okumalısınız.\nŞu an ${profile.totalArticlesRead}/5 haber okudunuz.`);
+        return;
+    }
+    
+    console.log('   ✅ Learning complete, opening panel');
+    
+    // Panel'i aç
+    document.body.classList.add('personalized-open');
+    const panel = document.getElementById('personalizedPanel');
+    if (panel) {
+        panel.setAttribute('aria-hidden', 'false');
+        console.log('   ✅ Panel açıldı');
+    } else {
+        console.error('   ❌ personalizedPanel element not found!');
+    }
+    
+    // Haberleri render et
+    renderPersonalizedNews();
+    
+    console.log('✨ Personalized panel opened');
+}
+
+// Personalized panel'i kapat
+function closePersonalizedPanel() {
+    document.body.classList.remove('personalized-open');
+    document.getElementById('personalizedPanel').setAttribute('aria-hidden', 'true');
+    console.log('✨ Personalized panel closed');
+}
+
+// Personalized haberleri render et
+function renderPersonalizedNews() {
+    console.log('🎨 renderPersonalizedNews called');
+    
+    const newsList = document.getElementById('personalizedNewsList');
+    const emptyState = document.getElementById('personalizedEmpty');
+    const newsContainer = document.getElementById('personalizedNewsContainer');
+    
+    if (!newsList) {
+        console.error('❌ personalizedNewsList element not found');
+        return;
+    }
+    
+    console.log('   Elements found:', {
+        newsList: !!newsList,
+        emptyState: !!emptyState,
+        newsContainer: !!newsContainer
+    });
+    
+    const personalizedNews = getPersonalizedNews(20); // Top 20
+    
+    console.log(`   Retrieved ${personalizedNews.length} personalized news items`);
+    
+    if (personalizedNews.length === 0) {
+        console.log('   Showing empty state');
+        if (newsContainer) newsContainer.style.display = 'none';
+        if (emptyState) emptyState.style.display = 'flex';
+        return;
+    }
+    
+    newsContainer.style.display = 'block';
+    emptyState.style.display = 'none';
+    
+    // Haberleri render et
+    newsList.innerHTML = '';
+    
+    personalizedNews.forEach((news, index) => {
+        const card = document.createElement('div');
+        card.className = 'personalized-news-card';
+        
+        const categoryNames = { 'guncel': 'Güncel', 'ekonomi': 'Ekonomi', 'spor': 'Spor', 'dunya': 'Dünya' };
+        const categoryDisplay = categoryNames[news.category] || news.category;
+        
+        card.innerHTML = `
+            <div class="personalized-card-header">
+                <span class="personalized-category ${news.category}">${categoryDisplay}</span>
+                <span class="personalized-score">${news.personalizationScore}</span>
+            </div>
+            <h3 class="personalized-card-title">${news.title}</h3>
+            <p class="personalized-card-description">${news.description || ''}</p>
+            <div class="recommendation-reasons">
+                ${news.recommendationReasons.map(reason => `
+                    <div class="reason-item">
+                        <span class="reason-icon">💡</span>
+                        <span>${reason}</span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        
+        // Tıklama event'i
+        card.addEventListener('click', async (e) => {
+            e.preventDefault();
+            
+            const newsUrl = news.link || news.url;
+            
+            if (newsUrl) {
+                // Haberi okundu olarak işaretle
+                const isNewRead = markArticleAsRead(newsUrl);
+                
+                if (isNewRead) {
+                    learnFromArticle({
+                        guid: news.guid,
+                        category: news.category,
+                        title: news.title,
+                        description: news.description || '',
+                        url: newsUrl
+                    });
+                    
+                    // XP ver
+                    const refId = `read:${newsUrl}`;
+                    if (!grantedXpRefs.has(refId)) {
+                        try {
+                            const res = await grantXp('read', refId, 10);
+                            if (res && !res.dedup) {
+                                grantedXpRefs.add(refId);
+                                localStorage.setItem('grantedXpRefs', JSON.stringify([...grantedXpRefs]));
+                            }
+                        } catch (err) {
+                            console.error('XP grant failed:', err);
+                        }
+                    }
+                }
+                
+                // Haberi aç
+                window.location.href = newsUrl;
+            } else {
+                console.error('❌ Haber linki bulunamadı:', news);
+            }
+        });
+        
+        newsList.appendChild(card);
+    });
+    
+    console.log(`✅ Rendered ${personalizedNews.length} personalized news items`);
+}
+
+// Event listener'ları kur
+function setupPersonalizationEventListeners() {
+    // Banner "Keşfet" butonu
+    const openBtn = document.getElementById('openPersonalizedBtn');
+    if (openBtn) {
+        openBtn.addEventListener('click', openPersonalizedPanel);
+    }
+    
+    // Banner kapat butonu
+    const closeBannerBtn = document.getElementById('closeBannerBtn');
+    if (closeBannerBtn) {
+        closeBannerBtn.addEventListener('click', () => {
+            document.getElementById('personalizedBanner').style.display = 'none';
+            localStorage.setItem('personalizedBannerClosed', 'true');
+        });
+    }
+    
+    // Panel geri butonu
+    const backBtn = document.getElementById('personalizedBackBtn');
+    if (backBtn) {
+        backBtn.addEventListener('click', closePersonalizedPanel);
+    }
+    
+    // Personalized mode butonu
+    const modeBtn = document.getElementById('modePersonalized');
+    if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+            openPersonalizedPanel();
+        });
+    }
+    
+    console.log('✅ Personalization event listeners setup complete');
+}
 
 // ============================================================================
 // NEWS TICKER - Scrolling Breaking News System

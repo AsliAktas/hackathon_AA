@@ -1,4 +1,4 @@
-const haberVerisi = 
+window.haberVerisi = 
 [
   {
     "guid": "3702094",

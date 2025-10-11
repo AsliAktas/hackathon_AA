@@ -3962,68 +3962,7 @@ body.quiz-open .quiz-overlay {
     font-size: 14px;
 }
 
-/* ============================================================================
-   BAĞLANTI ÇİZGİLERİ LEGEND - Kategori Renk Rehberi
-   ============================================================================ */
 
-.connection-legend {
-    position: fixed;
-    bottom: 220px; /* 70px aşağı taşındı (290px -> 220px) */
-    right: 20px;
-    background: linear-gradient(135deg, rgba(20, 20, 30, 0.98) 0%, rgba(26, 26, 46, 0.95) 100%);
-    backdrop-filter: blur(20px);
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    padding: 16px 20px;
-    z-index: 120;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-}
-
-.connection-legend h4 {
-    margin: 0 0 12px 0;
-    font-size: 12px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.8);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.legend-items {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.9);
-}
-
-.legend-color {
-    width: 24px;
-    height: 4px;
-    border-radius: 2px;
-}
-
-.legend-color.guncel {
-    background: #10B981;
-}
-
-.legend-color.dunya {
-    background: #3B82F6;
-}
-
-.legend-color.ekonomi {
-    background: #F59E0B;
-}
-
-.legend-color.spor {
-    background: #EF4444;
-}
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -4043,27 +3982,6 @@ body.quiz-open .quiz-overlay {
     
     .filtered-news-list {
         padding: 16px;
-    }
-    
-    .connection-legend {
-        bottom: 280px; /* 270px yukarı taşındı (10px -> 280px) */
-        right: 10px;
-        padding: 12px 16px;
-    }
-    
-    .connection-legend h4 {
-        font-size: 11px;
-        margin-bottom: 8px;
-    }
-    
-    .legend-item {
-        font-size: 12px;
-        gap: 8px;
-    }
-    
-    .legend-color {
-        width: 20px;
-        height: 3px;
     }
 }
 
@@ -4216,5 +4134,417 @@ body.quiz-open .quiz-overlay {
     
     .news-card-route {
         font-size: 11px;
+    }
+}
+
+/* ============================================================================
+   KİŞİSELLEŞTİRİLMİŞ HABERLER SİSTEMİ - Personalized News
+   ============================================================================ */
+
+/* Banner - Ana Sayfa Üstünde */
+.personalized-banner {
+    position: fixed;
+    top: 60px; /* News ticker'ın altında */
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, rgba(168, 179, 255, 0.15) 0%, rgba(196, 159, 255, 0.15) 100%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(168, 179, 255, 0.3);
+    border-radius: 16px;
+    padding: 16px 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    z-index: 140;
+    animation: slideDown 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    max-width: 600px;
+    width: 90%;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.personalized-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.banner-icon {
+    font-size: 32px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.banner-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.banner-text strong {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.banner-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 13px;
+}
+
+.banner-btn {
+    background: linear-gradient(135deg, #a8b3ff 0%, #c49fff 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.banner-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(168, 179, 255, 0.4);
+}
+
+.banner-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+    font-size: 24px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.banner-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(90deg);
+}
+
+/* Personalized Mode Button */
+.mode-btn .personalized-icon {
+    animation: sparkle 3s infinite;
+}
+
+@keyframes sparkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Personalized Panel - Sağdan Açılan Sidebar */
+.personalized-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 450px;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(20, 20, 30, 0.98) 0%, rgba(26, 26, 46, 0.95) 100%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+    transform: translateX(100%);
+    transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    z-index: 200;
+    padding: 24px;
+    padding-top: 70px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+body.personalized-open .personalized-panel {
+    transform: translateX(0);
+}
+
+.personalized-panel .back-button {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    background: linear-gradient(135deg, #a8b3ff 0%, #c49fff 100%);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.personalized-panel .back-button:hover {
+    transform: translateX(-3px);
+    box-shadow: 0 4px 16px rgba(168, 179, 255, 0.4);
+}
+
+.personalized-header {
+    margin-bottom: 24px;
+}
+
+.personalized-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+}
+
+.title-icon {
+    font-size: 28px;
+    animation: pulse 2s infinite;
+}
+
+.personalized-subtitle {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Learning Progress Bar */
+.learning-progress {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.learning-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.learning-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a8b3ff 0%, #c49fff 100%);
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    width: 0%;
+}
+
+.learning-progress-text {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+    margin: 0;
+    text-align: center;
+}
+
+/* Personalized News List */
+.personalized-news-container {
+    flex: 1;
+}
+
+.personalized-news-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Personalized News Card */
+.personalized-news-card {
+    background: linear-gradient(135deg, rgba(40, 40, 60, 0.8) 0%, rgba(30, 30, 50, 0.9) 100%);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.personalized-news-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s;
+}
+
+.personalized-news-card:hover::before {
+    left: 100%;
+}
+
+.personalized-news-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(168, 179, 255, 0.4);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.personalized-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.personalized-category {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.personalized-category.guncel {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10B981;
+}
+
+.personalized-category.ekonomi {
+    background: rgba(245, 158, 11, 0.2);
+    color: #F59E0B;
+}
+
+.personalized-category.spor {
+    background: rgba(239, 68, 68, 0.2);
+    color: #EF4444;
+}
+
+.personalized-category.dunya {
+    background: rgba(59, 130, 246, 0.2);
+    color: #3B82F6;
+}
+
+.personalized-score {
+    background: linear-gradient(135deg, #a8b3ff 0%, #c49fff 100%);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.personalized-card-title {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0 0 12px 0;
+}
+
+.personalized-card-description {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 16px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Recommendation Reasons */
+.recommendation-reasons {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.reason-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(168, 179, 255, 0.9);
+    font-size: 12px;
+}
+
+.reason-icon {
+    font-size: 14px;
+}
+
+/* Empty State */
+.personalized-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.personalized-empty h3 {
+    color: #ffffff;
+    font-size: 20px;
+    margin: 0 0 12px 0;
+}
+
+.personalized-empty p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 8px 0;
+}
+
+.empty-subtitle {
+    color: rgba(168, 179, 255, 0.8);
+    font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .personalized-banner {
+        top: 50px;
+        padding: 12px 16px;
+        max-width: 95%;
+    }
+    
+    .banner-text strong {
+        font-size: 14px;
+    }
+    
+    .banner-subtitle {
+        font-size: 12px;
+    }
+    
+    .personalized-panel {
+        width: 100%;
+        padding: 16px;
+        padding-top: 60px;
+    }
+    
+    .personalized-news-card {
+        padding: 16px;
+    }
+    
+    .personalized-card-title {
+        font-size: 15px;
     }
 }

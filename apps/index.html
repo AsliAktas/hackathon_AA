@@ -991,12 +991,35 @@ body.country-open .country-panel {
 </head>
 <body>
 
+    <!-- ============================================================================
+         KİŞİSELLEŞTİRİLMİŞ HABERLER BANNER - Ana Sayfa Üst Bildirimi
+         ============================================================================ -->
+    <div class="personalized-banner" id="personalizedBanner" style="display: none;">
+        <div class="personalized-banner-content">
+            <div class="banner-icon">✨</div>
+            <div class="banner-text">
+                <strong>Sizin İçin Özel Haberler Hazır!</strong>
+                <span class="banner-subtitle">Kişiselleştirilmiş haber önerilerinizi keşfedin</span>
+            </div>
+            <button class="banner-btn" id="openPersonalizedBtn">
+                <span>Keşfet</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <button class="banner-close" id="closeBannerBtn" aria-label="Banner'ı kapat">×</button>
+    </div>
+
     <!-- Top-center search bar -->
     <div class="top-search" role="search">
         <div class="top-search-inner">
             <div class="search-mode" role="tablist" aria-label="Arama modu">
                 <button type="button" class="mode-btn active" id="modeCountry" data-mode="country" role="tab" aria-selected="true">Ülke</button>
                 <button type="button" class="mode-btn" id="modeCategory" data-mode="category" role="tab" aria-selected="false">Kategori</button>
+                <button type="button" class="mode-btn" id="modePersonalized" data-mode="personalized" role="tab" aria-selected="false">
+                    <span class="personalized-icon">✨</span> Kişiselleştirilmiş
+                </button>
             </div>
         </div>
         <div id="pickerDropdown" class="picker-dropdown" role="listbox" aria-label="Seçim listesi" hidden></div>
@@ -1100,6 +1123,46 @@ body.country-open .country-panel {
                 </button>
             </div>
             <ul class="news-list"></ul>
+        </div>
+    </div>
+
+    <!-- ============================================================================
+         KİŞİSELLEŞTİRİLMİŞ HABERLER PANELİ - Sağdan Açılan Sidebar
+         ============================================================================ -->
+    <div class="personalized-panel" id="personalizedPanel" aria-hidden="true">
+        <button class="back-button" type="button" title="Geri" id="personalizedBackBtn">← Geri</button>
+        
+        <div class="personalized-header">
+            <h2 class="personalized-title">
+                <span class="title-icon">✨</span>
+                Sizin İçin Özel Haberler
+            </h2>
+            <p class="personalized-subtitle">İlgi alanlarınıza göre önerilen haberler</p>
+        </div>
+
+        <!-- Learning Progress Indicator -->
+        <div class="learning-progress" id="learningProgress">
+            <div class="learning-progress-bar">
+                <div class="learning-progress-fill" id="learningProgressFill"></div>
+            </div>
+            <p class="learning-progress-text" id="learningProgressText">
+                🧠 Sizi tanıyoruz... <strong>0/5</strong> haber okundu
+            </p>
+        </div>
+
+        <!-- Personalized News List -->
+        <div class="personalized-news-container" id="personalizedNewsContainer">
+            <div class="personalized-news-list" id="personalizedNewsList">
+                <!-- Personalized news items will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Empty State (shown when no personalization available) -->
+        <div class="personalized-empty" id="personalizedEmpty" style="display: none;">
+            <div class="empty-icon">📚</div>
+            <h3>Kişiselleştirme Henüz Hazır Değil</h3>
+            <p>Size özel haberler sunabilmemiz için en az <strong>5 haber</strong> okumalısınız.</p>
+            <p class="empty-subtitle">Haberler okudukça ilgi alanlarınızı öğreniyoruz!</p>
         </div>
     </div>
 
@@ -1287,7 +1350,8 @@ body.country-open .country-panel {
     </div>
 
     <script src="data/news.js"></script>
-    <script type="module" src="search4code.js"></script>
+    <script src="verilerin_tamami.js?v=2"></script>
+    <script type="module" src="search4code.js?v=2"></script>
     
     <!-- TTS Player JavaScript -->
     <script>
