@@ -254,7 +254,7 @@ body {
 /* Bottom Actions Container - Leaderboard & Quiz & Quiz Analysis (Liquid Glass) */
 .bottom-actions-container {
     position: fixed;
-    bottom: 30px;
+    bottom: 200px;
     left: 50%;
     transform: translateX(-50%);
     display: inline-flex;
@@ -3968,7 +3968,7 @@ body.quiz-open .quiz-overlay {
 
 .connection-legend {
     position: fixed;
-    bottom: 290px; /* 270px yukarı taşındı (20px -> 290px) */
+    bottom: 220px; /* 70px aşağı taşındı (290px -> 220px) */
     right: 20px;
     background: linear-gradient(135deg, rgba(20, 20, 30, 0.98) 0%, rgba(26, 26, 46, 0.95) 100%);
     backdrop-filter: blur(20px);
