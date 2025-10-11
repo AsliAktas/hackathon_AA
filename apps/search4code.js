@@ -3312,30 +3312,34 @@ let grantedXpRefs = new Set(JSON.parse(localStorage.getItem('grantedXpRefs') || 
 // Okunan haber sayısını güncelle
 function updateReadArticlesCount() {
     const count = readArticles.size;
-    const quizBadge = document.querySelector('#quizBadge');
-    if (quizBadge) {
-        quizBadge.textContent = `${count}/5`;
+    
+    // Buton tooltip'ini güncelle
+    const quizBtn = document.querySelector('#quizBtn');
+    if (quizBtn) {
+        quizBtn.title = `Quiz - ${count}/5 Haber Okundu`;
         
-        // 5'e ulaştıysa animasyon ekle
+        // 5'e ulaştıysa quiz açılabilir
         if (count >= 5) {
-            quizBadge.classList.add('quiz-ready');
+            quizBtn.style.opacity = '1';
+            quizBtn.style.cursor = 'pointer';
         } else {
-            quizBadge.classList.remove('quiz-ready');
+            quizBtn.style.opacity = '0.7';
+            quizBtn.style.cursor = 'not-allowed';
         }
     }
     
-    // Daire progress'i güncelle
+    // Daire progress'i güncelle (5 parça için)
     updateCircularProgress(count);
 }
 
-// 5 parçalı daireyi güncelle
+// 5 parçalı daireyi güncelle (her okunan haber için 1 parça)
 function updateCircularProgress(count) {
     const segments = document.querySelectorAll('.quiz-progress-segment');
     segments.forEach((segment, index) => {
         if (index < count) {
-            segment.classList.add('filled');
+            segment.classList.add('read');
         } else {
-            segment.classList.remove('filled');
+            segment.classList.remove('read');
         }
     });
     
@@ -3915,3 +3919,296 @@ document.addEventListener('keydown', (e) => {
         hideNewsInfo();
     }
 });
+
+// Sayfa yüklendiğinde quiz progress'i güncelle
+window.addEventListener('load', () => {
+    updateReadArticlesCount();
+});
+
+// ============================================================================
+// NEWS TICKER - Scrolling Breaking News System
+// ============================================================================
+
+let tickerNewsData = [];
+
+/**
+ * Load high-importance news (score >= 7) from API
+ * Türkiye öncelikli olacak şekilde sırala
+ */
+async function loadTickerNews() {
+    console.log('📡 [TICKER] loadTickerNews started');
+    
+    try {
+        // API'den tüm haberleri çek
+        console.log('📡 [TICKER] Fetching from:', `${API_BASE_URL}/articles?limit=200`);
+        const response = await fetch(`${API_BASE_URL}/articles?limit=200`);
+        console.log('📡 [TICKER] Response status:', response.status, response.statusText);
+        
+        if (!response.ok) {
+            console.warn('⚠️ [TICKER] API error:', response.status, '- Using fallback data');
+            console.log('🔄 [TICKER] Checking window.newsData...');
+            console.log('🔄 [TICKER] window.newsData exists:', !!window.newsData);
+            console.log('🔄 [TICKER] window.newsData is array:', Array.isArray(window.newsData));
+            
+            // Fallback: Mevcut newsData'yı kullan
+            if (window.newsData && Array.isArray(window.newsData)) {
+                const fallbackArticles = window.newsData.filter(article => {
+                    const score = article.importance_score || 0;
+                    return score >= 7;
+                }).sort((a, b) => {
+                    const aCountry = (a.location?.country || '').toLowerCase();
+                    const bCountry = (b.location?.country || '').toLowerCase();
+                    
+                    const aIsTurkey = aCountry === 'türkiye' || aCountry === 'turkey' || aCountry === 'turkiye';
+                    const bIsTurkey = bCountry === 'türkiye' || bCountry === 'turkey' || bCountry === 'turkiye';
+                    
+                    if (aIsTurkey && !bIsTurkey) return -1;
+                    if (!aIsTurkey && bIsTurkey) return 1;
+                    
+                    return (b.importance_score || 0) - (a.importance_score || 0);
+                });
+                
+                tickerNewsData = fallbackArticles;
+                console.log('Ticker: Using fallback newsData:', tickerNewsData.length);
+                return tickerNewsData;
+            }
+            return [];
+        }
+
+        const articlesResponse = await response.json();
+        
+        // API response'u array veya {articles: [...]} formatında olabilir
+        let articles = Array.isArray(articlesResponse) 
+            ? articlesResponse 
+            : (articlesResponse.articles || []);
+        
+        console.log('📊 [TICKER] API response type:', typeof articlesResponse);
+        console.log('📊 [TICKER] API response is array:', Array.isArray(articlesResponse));
+        console.log('📊 [TICKER] API response keys:', Object.keys(articlesResponse).join(', '));
+        console.log('Ticker: Total articles fetched:', articles.length);
+        
+        // Eğer API'den veri gelmediyse, JSON dosyasından yükle
+        if (articles.length === 0) {
+            console.log('⚠️ [TICKER] API returned 0 articles, loading from JSON file...');
+            try {
+                const jsonResponse = await fetch('../data/processed/articles/articles.json');
+                if (jsonResponse.ok) {
+                    const jsonData = await jsonResponse.json();
+                    articles = Array.isArray(jsonData) ? jsonData : (jsonData.articles || []);
+                    console.log('✅ [TICKER] Loaded', articles.length, 'articles from JSON file');
+                }
+            } catch (jsonError) {
+                console.warn('⚠️ [TICKER] Could not load JSON file:', jsonError);
+            }
+        }
+
+        // Önem skoru 7 ve üstü olan haberleri filtrele
+        const highImportanceArticles = articles.filter(article => {
+            const score = article.importance_score || 0;
+            return score >= 7;
+        });
+
+        console.log('Ticker: High importance articles (7+):', highImportanceArticles.length);
+
+        // Türkiye haberlerini önce, diğerlerini sonra sırala
+        const sortedArticles = highImportanceArticles.sort((a, b) => {
+            const aCountry = (a.location?.country || '').toLowerCase();
+            const bCountry = (b.location?.country || '').toLowerCase();
+            
+            const aIsTurkey = aCountry === 'türkiye' || aCountry === 'turkey' || aCountry === 'turkiye';
+            const bIsTurkey = bCountry === 'türkiye' || bCountry === 'turkey' || bCountry === 'turkiye';
+            
+            // Türkiye haberleri önce gelsin
+            if (aIsTurkey && !bIsTurkey) return -1;
+            if (!aIsTurkey && bIsTurkey) return 1;
+            
+            // Eğer ikisi de Türkiye veya ikisi de değilse, önem skoruna göre sırala
+            return (b.importance_score || 0) - (a.importance_score || 0);
+        });
+
+        tickerNewsData = sortedArticles;
+        console.log('Ticker: Sorted articles (Turkey first):', tickerNewsData.length);
+        
+        return tickerNewsData;
+    } catch (error) {
+        console.error('❌ [TICKER] Error loading ticker news:', error);
+        
+        // Fallback 1: JSON dosyasından yükle
+        try {
+            console.log('🔄 [TICKER] Trying JSON file fallback...');
+            const jsonResponse = await fetch('../data/processed/articles/articles.json');
+            if (jsonResponse.ok) {
+                const jsonData = await jsonResponse.json();
+                const articles = Array.isArray(jsonData) ? jsonData : (jsonData.articles || []);
+                
+                const fallbackArticles = articles.filter(article => {
+                    const score = article.importance_score || 0;
+                    return score >= 7;
+                }).sort((a, b) => {
+                    const aCountry = (a.location?.country || '').toLowerCase();
+                    const bCountry = (b.location?.country || '').toLowerCase();
+                    
+                    const aIsTurkey = aCountry === 'türkiye' || aCountry === 'turkey' || aCountry === 'turkiye';
+                    const bIsTurkey = bCountry === 'türkiye' || bCountry === 'turkey' || bCountry === 'turkiye';
+                    
+                    if (aIsTurkey && !bIsTurkey) return -1;
+                    if (!aIsTurkey && bIsTurkey) return 1;
+                    
+                    return (b.importance_score || 0) - (a.importance_score || 0);
+                });
+                
+                tickerNewsData = fallbackArticles;
+                console.log('✅ [TICKER] Using JSON file fallback:', tickerNewsData.length, 'articles');
+                return tickerNewsData;
+            }
+        } catch (jsonError) {
+            console.warn('⚠️ [TICKER] JSON file fallback failed:', jsonError);
+        }
+        
+        // Fallback 2: Mevcut newsData'yı kullan
+        if (window.newsData && Array.isArray(window.newsData)) {
+            const fallbackArticles = window.newsData.filter(article => {
+                const score = article.importance_score || 0;
+                return score >= 7;
+            }).sort((a, b) => {
+                const aCountry = (a.location?.country || '').toLowerCase();
+                const bCountry = (b.location?.country || '').toLowerCase();
+                
+                const aIsTurkey = aCountry === 'türkiye' || aCountry === 'turkey' || aCountry === 'turkiye';
+                const bIsTurkey = bCountry === 'türkiye' || bCountry === 'turkey' || bCountry === 'turkiye';
+                
+                if (aIsTurkey && !bIsTurkey) return -1;
+                if (!aIsTurkey && bIsTurkey) return 1;
+                
+                return (b.importance_score || 0) - (a.importance_score || 0);
+            });
+            
+            tickerNewsData = fallbackArticles;
+            console.log('✅ [TICKER] Using window.newsData fallback:', tickerNewsData.length);
+            return tickerNewsData;
+        }
+        
+        console.error('❌ [TICKER] All fallbacks failed!');
+        return [];
+    }
+}
+
+/**
+ * Render ticker news items into the DOM
+ */
+function renderTickerNews() {
+    console.log('🎨 [TICKER] renderTickerNews started');
+    console.log('🎨 [TICKER] tickerNewsData.length:', tickerNewsData.length);
+    
+    const track = document.getElementById('newsTickerTrack');
+    if (!track) {
+        console.error('❌ [TICKER] Ticker track element not found in DOM!');
+        console.log('❌ [TICKER] Available elements with id:', 
+            Array.from(document.querySelectorAll('[id]')).map(el => el.id));
+        return;
+    }
+    
+    console.log('✅ [TICKER] Ticker track element found:', track);
+
+    // Eğer haber yoksa default mesaj göster
+    if (tickerNewsData.length === 0) {
+        console.log('⚠️ [TICKER] No news data, showing default message');
+
+        track.innerHTML = `
+            <span class="ticker-news-item">
+                <span class="ticker-exclamation">❗</span>
+                <span class="ticker-news-content">Yüksek öneme sahip haber şu anda bulunmuyor</span>
+                <span class="ticker-exclamation">❗</span>
+            </span>
+        `;
+        return;
+    }
+
+    // Haberleri render et
+    console.log('🎨 [TICKER] Rendering', tickerNewsData.length, 'news items');
+    
+    const newsItems = tickerNewsData.map((article, index) => {
+        // Haber başlığı - sadece içerik, ünlem işaretleri ayrı
+        const title = article.title || 'Başlıksız Haber';
+        const url = article.url || '#';
+        
+        if (index < 3) {
+            console.log(`🎨 [TICKER] Article ${index}:`, title.substring(0, 50), '...', 'score:', article.importance_score);
+        }
+        
+        return `
+            <a href="${url}" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               class="ticker-news-item"
+               data-article-url="${url}">
+                <span class="ticker-exclamation">❗</span>
+                <span class="ticker-news-content">${title}</span>
+                <span class="ticker-exclamation">❗</span>
+            </a>
+        `;
+    }).join('');
+
+    console.log('🎨 [TICKER] Generated HTML length:', newsItems.length, 'chars');
+
+    // İçeriği iki kez tekrarla (infinite scroll için)
+    track.innerHTML = newsItems + newsItems;
+    console.log('🎨 [TICKER] Set track innerHTML (doubled for infinite scroll)');
+
+    // Calculate animation duration based on content width and desired speed (50px/s)
+    const trackWidth = track.scrollWidth / 2; // Half because we duplicated content
+    const speed = 50; // pixels per second
+    const duration = trackWidth / speed;
+    
+    // Update animation duration
+    track.style.animationDuration = `${duration}s`;
+    
+    console.log(`✅ [TICKER] Animation configured: ${trackWidth}px in ${duration}s at ${speed}px/s`);
+    console.log('🎉 [TICKER] Render complete!');
+}
+
+/**
+ * Initialize ticker news system
+ */
+async function initTickerNews() {
+    console.log('🎬 [TICKER] Initializing news ticker...');
+    console.log('🎬 [TICKER] API_BASE_URL:', API_BASE_URL);
+    console.log('🎬 [TICKER] window.newsData available:', !!window.newsData);
+    
+    try {
+        await loadTickerNews();
+        console.log('✅ [TICKER] loadTickerNews completed, tickerNewsData.length:', tickerNewsData.length);
+        
+        renderTickerNews();
+        console.log('✅ [TICKER] renderTickerNews completed');
+        
+        // DOM'da ticker'ı kontrol et
+        const tickerTrack = document.getElementById('newsTickerTrack');
+        if (tickerTrack) {
+            console.log('✅ [TICKER] Ticker track found in DOM');
+            console.log('✅ [TICKER] Ticker track innerHTML length:', tickerTrack.innerHTML.length);
+            console.log('✅ [TICKER] Ticker track scrollWidth:', tickerTrack.scrollWidth);
+        } else {
+            console.error('❌ [TICKER] Ticker track NOT found in DOM!');
+        }
+        
+        console.log('🎉 [TICKER] News ticker initialized successfully');
+    } catch (error) {
+        console.error('❌ [TICKER] Failed to initialize news ticker:', error);
+        console.error('❌ [TICKER] Error stack:', error.stack);
+    }
+}
+
+// Initialize ticker on page load
+console.log('📄 [TICKER] Script loaded, document.readyState:', document.readyState);
+
+if (document.readyState === 'loading') {
+    console.log('⏳ [TICKER] Waiting for DOMContentLoaded...');
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('✅ [TICKER] DOMContentLoaded fired');
+        initTickerNews();
+    });
+} else {
+    console.log('✅ [TICKER] DOM already loaded, initializing immediately');
+    initTickerNews();
+}

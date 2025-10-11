@@ -11,6 +11,220 @@
     overflow: auto;
 }
 
+/* ============================================================================
+   NEWS TICKER - Scrolling Breaking News (Kırmızı Tema)
+   ============================================================================ */
+
+.news-ticker-container {
+    position: fixed;
+    top: 76px;
+    left: 0;
+    width: 100%;
+    height: 48px;
+    /* Parlak kırmızı gradient + animasyonlu arka plan */
+    background: 
+        linear-gradient(90deg, 
+            rgba(255, 0, 0, 0.15) 0%, 
+            rgba(255, 50, 50, 0.15) 50%, 
+            rgba(255, 0, 0, 0.15) 100%),
+        linear-gradient(135deg, 
+            rgba(255, 20, 20, 0.98) 0%, 
+            rgba(220, 0, 0, 0.98) 50%,
+            rgba(255, 20, 20, 0.98) 100%);
+    background-size: 200% 100%, 100% 100%;
+    animation: tickerBackgroundShine 3s linear infinite;
+    backdrop-filter: blur(20px) saturate(200%);
+    -webkit-backdrop-filter: blur(20px) saturate(200%);
+    border-top: 2px solid rgba(255, 100, 100, 0.8);
+    border-bottom: 2px solid rgba(255, 100, 100, 0.8);
+    /* Güçlü neon glow efekti */
+    box-shadow: 
+        0 0 20px rgba(255, 0, 0, 0.6),
+        0 0 40px rgba(255, 0, 0, 0.4),
+        0 8px 30px rgba(220, 38, 38, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+    z-index: 150;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+
+/* Arka plan parıltı animasyonu */
+@keyframes tickerBackgroundShine {
+    0% {
+        background-position: 0% 50%, 0% 0%;
+    }
+    100% {
+        background-position: 200% 50%, 0% 0%;
+    }
+}
+
+/* Blur fade effects at edges - Daha parlak */
+.news-ticker-container::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 120px;
+    background: linear-gradient(to right, 
+        rgba(255, 20, 20, 1) 0%, 
+        rgba(255, 20, 20, 0.8) 40%,
+        rgba(255, 20, 20, 0) 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.news-ticker-container::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 120px;
+    background: linear-gradient(to left, 
+        rgba(255, 20, 20, 1) 0%, 
+        rgba(255, 20, 20, 0.8) 40%,
+        rgba(255, 20, 20, 0) 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Scrolling track */
+.news-ticker-track {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    white-space: nowrap;
+    animation: tickerScroll 60s linear infinite;
+    padding: 0 20px;
+}
+
+/* Pause animation on hover */
+.news-ticker-container:hover .news-ticker-track {
+    animation-play-state: paused;
+}
+
+@keyframes tickerScroll {
+    0% {
+        transform: translateX(-50%);
+    }
+    100% {
+        transform: translateX(0);
+    }
+}
+
+/* Individual news item */
+.ticker-news-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    padding: 8px 0;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5),
+                 0 0 15px rgba(255, 255, 100, 0.3);
+}
+
+.ticker-news-item:hover {
+    color: #ffff00;
+    text-shadow: 
+        0 0 15px rgba(255, 255, 0, 0.9),
+        0 0 25px rgba(255, 255, 0, 0.6),
+        0 2px 10px rgba(0, 0, 0, 0.8);
+    transform: scale(1.08);
+    filter: brightness(1.3);
+}
+
+/* Exclamation marks with blink animation - Daha güçlü */
+.ticker-exclamation {
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffff00;
+    text-shadow: 
+        0 0 15px rgba(255, 255, 0, 1),
+        0 0 25px rgba(255, 255, 0, 0.8),
+        0 0 35px rgba(255, 200, 0, 0.6);
+    animation: blinkExclamation 1.2s ease-in-out infinite;
+    display: inline-block;
+}
+
+@keyframes blinkExclamation {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        text-shadow: 
+            0 0 15px rgba(255, 255, 0, 1),
+            0 0 25px rgba(255, 255, 0, 0.8),
+            0 0 35px rgba(255, 200, 0, 0.6);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(1.2);
+        text-shadow: 
+            0 0 25px rgba(255, 255, 0, 1),
+            0 0 40px rgba(255, 255, 0, 0.9),
+            0 0 60px rgba(255, 200, 0, 0.8);
+    }
+}
+
+/* News content text - Daha parlak */
+.ticker-news-content {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #ffffff;
+    text-shadow: 
+        0 2px 8px rgba(0, 0, 0, 0.6),
+        0 0 10px rgba(255, 255, 100, 0.4);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .news-ticker-container {
+        top: 66px; /* 62px + 4px */
+        height: 38px; /* 46px - 8px */
+    }
+    
+    .news-ticker-container::before,
+    .news-ticker-container::after {
+        width: 60px;
+    }
+    
+    .ticker-news-item {
+        font-size: 13px;
+    }
+    
+    .ticker-exclamation {
+        font-size: 16px;
+    }
+    
+    .ticker-news-content {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .news-ticker-container {
+        top: 61px; /* 57px + 4px */
+        height: 33px; /* 41px - 8px */
+    }
+    
+    .ticker-news-item {
+        font-size: 12px;
+        gap: 6px;
+    }
+    
+    .ticker-exclamation {
+        font-size: 14px;
+    }
+}
+
 body {
     padding: 0;
     margin: 0;
@@ -86,6 +300,135 @@ body {
     transform: translateY(-3px);
 }
 
+/* Bottom Actions Container - Leaderboard & Quiz (Liquid Glass) */
+.bottom-actions-container {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 32px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    padding: 16px 28px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 40px rgba(102, 126, 234, 0.15);
+    z-index: 999;
+    transition: all 0.3s ease;
+}
+
+.bottom-actions-container:hover {
+    transform: translateX(-50%) translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 0 60px rgba(102, 126, 234, 0.25);
+}
+
+.bottom-btn-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+}
+
+#leaderboardBtn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    font-size: 24px;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#leaderboardBtn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+#leaderboardBtn:active {
+    transform: scale(0.95);
+}
+
+.bottom-btn-wrapper.quiz-wrapper #quizBtn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    font-size: 28px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+}
+
+.bottom-btn-wrapper.quiz-wrapper #quizBtn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.bottom-btn-wrapper.quiz-wrapper #quizBtn:active {
+    transform: scale(0.95);
+}
+
+.bottom-btn-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    letter-spacing: 0.5px;
+}
+
+/* Quiz Progress Circle - 5 parça butonun çevresinde (haber okuma için) */
+.bottom-btn-wrapper.quiz-wrapper .quiz-progress-circle {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 76px;
+    height: 76px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.bottom-btn-wrapper.quiz-wrapper .quiz-progress-circle svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.bottom-btn-wrapper.quiz-wrapper .quiz-progress-segment {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.2);
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: all 0.4s ease;
+}
+
+.bottom-btn-wrapper.quiz-wrapper .quiz-progress-segment.read {
+    stroke: #4CAF50;
+    filter: drop-shadow(0 0 6px rgba(76, 217, 100, 0.8));
+}
+
+/* Quiz badge (haber sayacı) kaldırıldı */
+
 /* Top-center search bar */
 .top-search {
     position: fixed;
@@ -150,11 +493,12 @@ body {
 .profile-badges {
     position: fixed;
     left: 12px;
-    top: 330px; /* İlk Kez rozetlerinin altında, düzenli aralık */
-    width: 220px;
+    top: 355px; /* İlk Kez rozetlerinin altında, düzenli aralık */
+    width: auto; /* İçeriğe göre genişlik */
+    min-width: 220px;
     background: rgba(255,255,255,0.02);
     border-radius: 12px;
-    padding: 8px 10px;
+    padding: 12px 14px; /* Rozetleri kapsayacak şekilde padding artırıldı */
     box-shadow: 0 8px 30px rgba(0,0,0,0.45);
     border: 1px solid rgba(255,255,255,0.04);
     z-index: 99;
@@ -173,10 +517,11 @@ body {
     position: fixed;
     left: 12px;
     top: 220px; /* User-profile'ın altında, biraz boşluklu */
-    width: 220px;
+    width: auto; /* İçeriğe göre genişlik */
+    min-width: 220px;
     background: rgba(255,255,255,0.02);
     border-radius: 12px;
-    padding: 8px 10px;
+    padding: 12px 14px; /* Rozetleri kapsayacak şekilde padding artırıldı */
     box-shadow: 0 8px 30px rgba(0,0,0,0.45);
     border: 1px solid rgba(255,255,255,0.04);
     z-index: 99;
@@ -221,12 +566,26 @@ body {
 .badge.locked {
     opacity: 0.35;
     filter: grayscale(80%) brightness(0.6);
-    cursor: default;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.badge.locked:hover {
+    opacity: 0.85;
+    filter: grayscale(0%) brightness(1);
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.6);
 }
 
 .badge.locked .badge-symbol {
     filter: grayscale(100%);
     opacity: 0.5;
+    transition: all 0.3s ease;
+}
+
+.badge.locked:hover .badge-symbol {
+    filter: grayscale(0%);
+    opacity: 1;
 }
 
 .badge.demir { 
@@ -1641,8 +2000,12 @@ body.country-open .country-panel {
 /* Quiz Progress Circle */
 .quiz-btn-wrapper {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
+
+/* Eski .quiz-label stili kaldırıldı - artık .bottom-btn-label kullanılıyor */
 
 #quizBtn {
     position: relative;
@@ -1685,10 +2048,10 @@ body.country-open .country-panel {
 .quiz-progress-circle {
     position: absolute;
     top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 60px;
-    height: 60px;
+    left: 0;
+    transform: translateY(-50%);
+    width: 56px;
+    height: 56px;
     z-index: 1;
     pointer-events: none;
 }
