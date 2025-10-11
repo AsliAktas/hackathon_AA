@@ -2,7 +2,7 @@ window.NEWS_DATA = {
   "Türkiye": {
     "Sağlık": [
       {
-        title: ""Emzirmek hem anneyi hem bebeği obeziteden de koruyor"",
+        title: "Emzirmek hem anneyi hem bebeği obeziteden de koruyor",
         date: "2025-10-03",
         url: "https://www.aa.com.tr/tr/guncel/emzirmek-hem-anneyi-hem-bebegi-obeziteden-de-koruyor/3706475",
         importance_score: 3
@@ -222,7 +222,8 @@ window.NEWS_DATA = {
     ]
   },
 
-    "Dünya": [
+  "Dünya": {
+    "Genel": [
       {
         title: "Küresel Sumud Filosu, 5-6 gün içerisinde Gazze'ye ulaşmayı planlıyor",
         date: "2025-09-29",
