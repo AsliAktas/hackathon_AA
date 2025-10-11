@@ -61,7 +61,7 @@ body.country-open .country-panel {
             /* Modern glassmorphic user profile */
             .user-profile {
                   position: fixed;
-                  top: 24px;
+                  top: 130px; /* 100-150px aşağı kaydırıldı */
                   left: 12px; /* Sol kenardan daha az boşluk */
                   right: auto;
             background: rgba(255, 255, 255, 0.08);
@@ -152,36 +152,6 @@ body.country-open .country-panel {
         }
         
       /* Modern leaderboard button - inside user profile */
-      #leaderboardBtn { 
-        position: absolute;
-        top: 16px;
-        right: 16px;
-        z-index: 101;
-        background: rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(20px) saturate(180%);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 50%;
-        width: 44px;
-        height: 44px;
-        font-size: 20px;
-        cursor: pointer;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      
-      #leaderboardBtn:hover {
-        transform: translateY(-3px) scale(1.05);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
-      }
-      
-      #leaderboardBtn:active {
-        transform: translateY(-1px) scale(1);
-      }
-
       /* Quiz button - next to logout */
       #quizBtn { 
         position: static;
@@ -875,6 +845,13 @@ body.country-open .country-panel {
         <div id="pickerDropdown" class="picker-dropdown" role="listbox" aria-label="Seçim listesi" hidden></div>
     </div>
 
+    <!-- NEWS TICKER - Scrolling Breaking News -->
+    <div class="news-ticker-container">
+        <div class="news-ticker-track" id="newsTickerTrack">
+            <!-- News items will be dynamically inserted here -->
+        </div>
+    </div>
+
       <div class="user-profile">
         <div class="user-info">
             <span id="displayName">Kullanıcı Yükleniyor...</span>
@@ -886,27 +863,6 @@ body.country-open .country-panel {
             </div>
         <div class="button-container">
             <button type="button" id="logoutBtn" class="logout-btn">Çıkış Yap</button>
-            <div class="quiz-btn-wrapper">
-                <button id="quizBtn" title="Günlük Quiz">
-                    🎯
-                    <span id="quizBadge" class="quiz-badge">0/5</span>
-                </button>
-                <div class="quiz-progress-circle">
-                    <svg viewBox="0 0 100 100" class="progress-ring">
-                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                                stroke-dasharray="31.4 219" stroke-dashoffset="0" />
-                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                                stroke-dasharray="31.4 219" stroke-dashoffset="-50.24" />
-                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                                stroke-dasharray="31.4 219" stroke-dashoffset="-100.48" />
-                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                                stroke-dasharray="31.4 219" stroke-dashoffset="-150.72" />
-                        <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                                stroke-dasharray="31.4 219" stroke-dashoffset="-200.96" />
-                    </svg>
-                </div>
-            </div>
-            <button id="leaderboardBtn" title="Liderlik Tablosu">🏆</button>
             <button id="quizAnalysisBtn" title="Quiz Analizi">📊</button>
         </div>
         
@@ -1634,6 +1590,42 @@ body.country-open .country-panel {
     <button class="scroll-to-top" id="scrollToTop" title="Başa Dön" aria-label="Başa Dön">
         ↑
     </button>
+
+    <!-- Bottom Action Buttons (Leaderboard + Quiz) -->
+    <div class="bottom-actions-container">
+        <div class="bottom-btn-wrapper">
+            <button id="leaderboardBtn" title="Liderlik Tablosu">
+                🏆
+            </button>
+            <span class="bottom-btn-label">Leaderboard</span>
+        </div>
+        <div class="bottom-btn-wrapper quiz-wrapper">
+            <div class="quiz-progress-circle">
+                <svg viewBox="0 0 100 100" class="progress-ring">
+                    <!-- 5 parça - her okunan haber için 1 parça renklenecek -->
+                    <!-- Parça 1: 0° - 60° -->
+                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                            stroke-dasharray="42 209.4" stroke-dashoffset="0" data-index="0" />
+                    <!-- Parça 2: 72° - 132° -->
+                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                            stroke-dasharray="42 209.4" stroke-dashoffset="-50.26" data-index="1" />
+                    <!-- Parça 3: 144° - 204° -->
+                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                            stroke-dasharray="42 209.4" stroke-dashoffset="-100.52" data-index="2" />
+                    <!-- Parça 4: 216° - 276° -->
+                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                            stroke-dasharray="42 209.4" stroke-dashoffset="-150.78" data-index="3" />
+                    <!-- Parça 5: 288° - 348° -->
+                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
+                            stroke-dasharray="42 209.4" stroke-dashoffset="-201.04" data-index="4" />
+                </svg>
+            </div>
+            <button id="quizBtn" title="Quiz - 5 Haber Oku">
+                🎯
+            </button>
+            <span class="bottom-btn-label">Quiz</span>
+        </div>
+    </div>
 
 </body>
 </html>
