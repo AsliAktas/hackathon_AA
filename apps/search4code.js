@@ -828,6 +828,17 @@ function bootstrap() {
         initUserProfile();
         initScene();
         createControls();
+        
+        // 3D Globe marker'larını yükle (globe hazır olduktan sonra)
+        setTimeout(() => {
+            display3DHighImportanceMarkers();
+        }, 3000); // 3 saniye bekle, globe texture'ları yüklensin
+        
+        // 3D Marker'ları 30 saniyede bir güncelle
+        setInterval(() => {
+            display3DHighImportanceMarkers();
+        }, 30000);
+        
         loadCountryScores()
             .then(() => {
                 applyCountryImportanceColors();
@@ -988,11 +999,207 @@ async function loadNewsData() {
     return newsDataCache || {};
 }
 
+// Yüksek önem puanlı haberleri yükle (onem_puani > 7.0)
+async function loadHighImportanceNews() {
+    const categories = ['dunya', 'ekonomi', 'guncel', 'spor'];
+    const highImportanceItems = [];
+    
+    for (const category of categories) {
+        try {
+            // apps/ klasöründen data/ klasörüne erişim için bir üst klasöre çık
+            const response = await fetch(`../data/harita_eklentisi_verileri/onem_skorlariyla_siniflandirilmis_haberler/onem_derecelendirilmis_veriler/derecelendirilmis_${category}.json`);
+            if (response.ok) {
+                const data = await response.json();
+                console.log(`${category} kategorisi: ${data.length} haber yüklendi`);
+                // onem_puani > 7.0 olan haberleri filtrele
+                const filtered = data.filter(item => item.onem_puani && item.onem_puani > 7.0);
+                console.log(`${category} kategorisi: ${filtered.length} yüksek önemli haber bulundu`);
+                highImportanceItems.push(...filtered);
+            } else {
+                console.warn(`${category} kategorisi yanıt hatası: ${response.status}`);
+            }
+        } catch (error) {
+            console.warn(`${category} kategorisi için yüksek önem puanlı haberler yüklenemedi:`, error);
+        }
+    }
+    
+    console.log(`Toplam yüksek önemli haber sayısı: ${highImportanceItems.length}`);
+    return highImportanceItems;
+}
+
+// Haritada yüksek önem puanlı haberleri göster
+async function displayHighImportanceMarkers() {
+    // Önce mevcut işaretçileri temizle
+    const existingMarkers = svgMapDomEl.querySelectorAll('.high-importance-marker');
+    existingMarkers.forEach(marker => marker.remove());
+    
+    const highImportanceNews = await loadHighImportanceNews();
+    console.log(`Yüklenen yüksek önem puanlı haber sayısı: ${highImportanceNews.length}`);
+    
+    // Her haber için haritada nokta oluştur
+    highImportanceNews.forEach(newsItem => {
+        console.log('Haber aciklama:', newsItem.aciklama?.substring(0, 100));
+        
+        // Haberin içeriğinden ülke bilgisini çıkar
+        const countryName = extractCountryFromNews(newsItem);
+        if (!countryName) {
+            console.log('Ülke bulunamadı:', newsItem.aciklama?.substring(0, 50));
+            return;
+        }
+        
+        console.log(`İşaretleniyor - Ülke: ${countryName}, Önem: ${newsItem.onem_puani}`);
+        
+        // Ülkenin SVG path elementini bul
+        const countryPath = svgCountries.find(path => {
+            const pathName = path.getAttribute('data-name');
+            const normalized1 = normalizeCountryName(pathName);
+            const normalized2 = normalizeCountryName(countryName);
+            return normalized1 === normalized2;
+        });
+        
+        if (countryPath) {
+            // Path'in merkez noktasını hesapla
+            const bbox = countryPath.getBBox();
+            const centerX = bbox.x + bbox.width / 2;
+            const centerY = bbox.y + bbox.height / 2;
+            
+            // Kırmızı nokta grubu oluştur
+            const markerGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            markerGroup.setAttribute('class', 'high-importance-marker');
+            markerGroup.setAttribute('data-news-guid', newsItem.guid);
+            markerGroup.setAttribute('data-importance', newsItem.onem_puani);
+            markerGroup.setAttribute('data-country', countryName);
+            markerGroup.style.pointerEvents = 'all'; // Tıklanabilir yap
+            
+            // Dış halka - yanıp sönen (JavaScript animasyonlu)
+            const pulseCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            pulseCircle.setAttribute('class', 'marker-pulse');
+            pulseCircle.setAttribute('cx', centerX);
+            pulseCircle.setAttribute('cy', centerY);
+            pulseCircle.setAttribute('r', '8');
+            pulseCircle.setAttribute('fill', 'none');
+            pulseCircle.setAttribute('stroke', '#ff0000');
+            pulseCircle.setAttribute('stroke-width', '3');
+            pulseCircle.setAttribute('opacity', '0.8');
+            
+            // Ana kırmızı nokta (JavaScript animasyonlu)
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('class', 'marker-dot');
+            circle.setAttribute('cx', centerX);
+            circle.setAttribute('cy', centerY);
+            circle.setAttribute('r', '8');
+            circle.setAttribute('fill', '#ff0000');
+            circle.setAttribute('stroke', '#ffffff');
+            circle.setAttribute('stroke-width', '3');
+            circle.setAttribute('opacity', '1');
+            
+            // JavaScript ile yanıp sönme animasyonu
+            let phase = 0;
+            const animateMarker = () => {
+                phase += 0.08; // Daha hızlı animasyon
+                
+                // Ana nokta - opacity yanıp sönmesi (0.4 ile 1.0 arası)
+                const dotOpacity = 0.7 + 0.3 * Math.sin(phase);
+                circle.setAttribute('opacity', dotOpacity);
+                
+                // Dış halka - genişleyip solan efekt
+                const sinValue = Math.abs(Math.sin(phase * 0.5)); // 0 ile 1 arası
+                const pulseRadius = 8 + 12 * sinValue; // 8 ile 20 arası
+                const pulseOpacity = 0.9 * (1 - sinValue); // 0.9 ile 0 arası
+                pulseCircle.setAttribute('r', pulseRadius);
+                pulseCircle.setAttribute('opacity', pulseOpacity);
+            };
+            
+            // 60 FPS animasyon
+            setInterval(animateMarker, 1000 / 60);
+            
+            // Önce halka sonra nokta ekle (z-index sırası için)
+            markerGroup.appendChild(pulseCircle);
+            markerGroup.appendChild(circle);
+            
+            // Tıklama olayı ekle
+            markerGroup.style.cursor = 'pointer';
+            markerGroup.addEventListener('click', (e) => {
+                e.stopPropagation();
+                alert(`🔴 Yüksek Öneme Sahip Haber\n\nÜlke: ${countryName}\nÖnem Puanı: ${newsItem.onem_puani}\n\n${newsItem.aciklama}`);
+            });
+            
+            // Hover efekti
+            markerGroup.addEventListener('mouseenter', () => {
+                circle.setAttribute('r', '12');
+                circle.setAttribute('fill', '#ff3333');
+            });
+            
+            markerGroup.addEventListener('mouseleave', () => {
+                circle.setAttribute('r', '8');
+                circle.setAttribute('fill', '#ff0000');
+            });
+            
+            // Haritaya ekle
+            svgMapDomEl.appendChild(markerGroup);
+        } else {
+            console.log(`SVG path bulunamadı: ${countryName}`);
+        }
+    });
+    
+    console.log(`Haritada ${document.querySelectorAll('.high-importance-marker').length} işaretçi gösteriliyor`);
+}
+
+
+// Haberden ülke adını çıkar (geliştirilmiş versiyon)
+function extractCountryFromNews(newsItem) {
+    const description = (newsItem.aciklama || '').toLowerCase();
+    
+    // Türkçe -> İngilizce ülke ismi haritası (SVG data-name ile eşleşmesi için)
+    const turkishToEnglish = {
+        'türkiye': 'Turkey',
+        'türkiyenin': 'Turkey',
+        'türkiyede': 'Turkey',
+        'israil': 'Israel',
+        'israilin': 'Israel',
+        'israilde': 'Israel',
+        'filistin': 'Palestine',
+        'filistinin': 'Palestine',
+        'filistinde': 'Palestine',
+        'gazze': 'Palestine',
+        'gazzenin': 'Palestine',
+        'gazzede': 'Palestine',
+        'abd': 'United States of America',
+        'usa': 'United States of America',
+        'amerika': 'United States of America',
+        'ingiltere': 'United Kingdom',
+        'ingilterenin': 'United Kingdom',
+        'vietnam': 'Vietnam',
+        'vietnamda': 'Vietnam',
+        'çekya': 'Czech Republic',
+        'moldova': 'Moldova',
+        'isviçre': 'Switzerland',
+        'isvicre': 'Switzerland'
+    };
+    
+    // En uzun eşleşmeyi bul (daha spesifik ülke adları öncelikli)
+    let bestMatch = null;
+    let bestMatchLength = 0;
+    
+    for (const [turkishName, englishName] of Object.entries(turkishToEnglish)) {
+        const regex = new RegExp(`\\b${turkishName.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')}`, 'i');
+        if (regex.test(description)) {
+            if (turkishName.length > bestMatchLength) {
+                bestMatch = englishName;
+                bestMatchLength = turkishName.length;
+            }
+        }
+    }
+    
+    return bestMatch;
+}
+
 // Resolve a country key in data using case/diacritic-insensitive compare and aliases
 function resolveCountryKey(countryName, dataObj) {
     if (!dataObj) return null;
     return resolveAliasName(countryName, dataObj);
 }
+
 
 async function loadCountryScores(forceRefresh = false) {
     if (countryScoresCache && !forceRefresh) {
@@ -2260,6 +2467,9 @@ function render() {
     }
     
     // 2D işaretleyiciler CSS animasyonu ile yanıp sönüyor, burada işlem yapmaya gerek yok
+
+    // 3D marker animasyonları
+    animate3DMarkers();
 
     // Bağlantı animasyonları kaldırıldı
     // if (connectionsGroup) {
@@ -3915,3 +4125,218 @@ document.addEventListener('keydown', (e) => {
         hideNewsInfo();
     }
 });
+
+// ============================================================================
+// HIGH IMPORTANCE NEWS MARKERS ON 3D GLOBE
+// ============================================================================
+
+let highImportanceMarkers3D = []; // Marker'ları sakla
+
+// 3D Globe'da yüksek önem puanlı haberleri göster - DEVRE DIŞI
+async function display3DHighImportanceMarkers() {
+    // 3D marker sistemi kaldırıldı - sadece alttaki SVG haritada marker'lar gösteriliyor
+    console.log('3D marker sistemi devre dışı bırakıldı');
+    return;
+    
+    /* KALDIRILAN 3D MARKER KODU
+    if (!globeGroup || !scene) {
+        console.log('Globe henüz hazır değil');
+        return;
+    }
+    
+    // Eski marker'ları temizle
+    highImportanceMarkers3D.forEach(marker => {
+        globeGroup.remove(marker.group);
+    });
+    highImportanceMarkers3D = [];
+    
+    const highImportanceNews = await loadHighImportanceNews();
+    console.log(`3D Globe için ${highImportanceNews.length} yüksek önemli haber yüklendi`);
+    */
+    
+    // Her haber için 3D marker oluştur
+    highImportanceNews.forEach(newsItem => {
+        const countryName = extractCountryFromNews(newsItem);
+        if (!countryName) {
+            console.log('3D - Ülke bulunamadı:', newsItem.aciklama?.substring(0, 50));
+            return;
+        }
+        
+        console.log(`3D Marker ekleniyor - Ülke: ${countryName}, Önem: ${newsItem.onem_puani}`);
+        
+        // SVG'deki ülke elementini bul
+        const countryPath = svgCountries.find(path => {
+            const pathName = path.getAttribute('data-name');
+            const normalized1 = normalizeCountryName(pathName);
+            const normalized2 = normalizeCountryName(countryName);
+            return normalized1 === normalized2;
+        });
+        
+        if (!countryPath) {
+            console.log(`3D - SVG path bulunamadı: ${countryName}`);
+            return;
+        }
+        
+        // SVG path'in indeksini bul
+        const countryIdx = svgCountries.indexOf(countryPath);
+        if (countryIdx === -1) return;
+        
+        console.log(`${countryName} - SVG path bulundu, index=${countryIdx}, data-name="${countryPath.getAttribute('data-name')}"`);
+        
+        // Ülkenin merkez koordinatlarını hesapla (mevcut globe koduyla aynı formül)
+        const bbox = bBoxes[countryIdx];
+        if (!bbox) {
+            console.log(`3D - BBox bulunamadı: ${countryName}`);
+            return;
+        }
+        
+        console.log(`${countryName} - BBox: x=${bbox.x.toFixed(0)}, y=${bbox.y.toFixed(0)}, w=${bbox.width.toFixed(0)}, h=${bbox.height.toFixed(0)}`);
+        
+        // Gerçek coğrafi koordinatları kullan (Latitude, Longitude)
+        const realCoordinates = {
+            'Turkey': { lat: 39, lon: 35 },
+            'Palestine': { lat: 31.5, lon: 35.2 },
+            'Israel': { lat: 31.5, lon: 35.2 },
+            'United States of America': { lat: 37, lon: -95 },
+            'Switzerland': { lat: 47, lon: 8 },
+            'Vietnam': { lat: 16, lon: 106 },
+            'Czech Republic': { lat: 49.8, lon: 15.5 },
+            'Moldova': { lat: 47, lon: 29 }
+        };
+        
+        let x, y, z; // Değişkenleri burada tanımla
+        
+        // MANUEL COĞRAFİ KOORDINAT - gerçek lat/lon kullan
+        const realCoords = {
+            'Turkey': { lat: 39, lon: 35 },
+            'Palestine': { lat: 31.5, lon: 35.2 }
+        };
+        
+        if (realCoords[countryName]) {
+            const coords = realCoords[countryName];
+            
+            // Equirectangular projection için standard formül
+            // Texture mapping: u = (lon + 180) / 360, v = (90 - lat) / 180
+            // Sonra spherical → cartesian
+            
+            const latRad = coords.lat * Math.PI / 180;
+            const lonRad = coords.lon * Math.PI / 180;
+            
+            const radius = 1.35;
+            
+            // Three.js standard spherical koordinat → cartesian
+            // Equirectangular texture için doğru mapping
+            x = radius * Math.cos(latRad) * Math.sin(lonRad);
+            y = radius * Math.sin(latRad);
+            z = radius * Math.cos(latRad) * Math.cos(lonRad);
+            
+            console.log(`${countryName} - MANUEL gerçek koordinat: lat=${coords.lat}°, lon=${coords.lon}° → x=${x.toFixed(2)}, y=${y.toFixed(2)}, z=${z.toFixed(2)}`);
+        } else {
+            // computeFocusVectorFromIdx kullan (fallback)
+            const focusVector = computeFocusVectorFromIdx(countryIdx);
+            if (!focusVector) {
+                console.log(`${countryName} - Focus vector hesaplanamadı`);
+                return;
+            }
+            
+            const radius = 1.35;
+            x = focusVector.x * radius;
+            y = focusVector.y * radius;
+            z = focusVector.z * radius;
+            
+            console.log(`${countryName} - computeFocusVectorFromIdx kullanıldı → x=${x.toFixed(2)}, y=${y.toFixed(2)}, z=${z.toFixed(2)}`);
+        }
+        
+        // Marker grubu oluştur
+        const markerGroup = new THREE.Group();
+        markerGroup.position.set(x, y, z);
+        
+        // Kırmızı nokta (Sphere) - TEST: ÇOK BÜYÜK YAP
+        const dotGeometry = new THREE.SphereGeometry(0.1, 16, 16); // 0.02 → 0.1 (5x büyük)
+        const dotMaterial = new THREE.MeshBasicMaterial({
+            color: 0xff0000,
+            transparent: true,
+            opacity: 1
+        });
+        const dot = new THREE.Mesh(dotGeometry, dotMaterial);
+        markerGroup.add(dot);
+        
+        // Dış halka (Ring) - TEST: ÇOK BÜYÜK YAP
+        const ringGeometry = new THREE.RingGeometry(0.1, 0.15, 32); // 0.02/0.035 → 0.1/0.15
+        const ringMaterial = new THREE.MeshBasicMaterial({
+            color: 0xff0000,
+            transparent: true,
+            opacity: 0.8,
+            side: THREE.DoubleSide
+        });
+        const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+        
+        // Ring'i küre merkezine baktır (yüzeye paralel olması için)
+        ring.lookAt(new THREE.Vector3(0, 0, 0));
+        markerGroup.add(ring);
+        
+        // Animasyon için marker bilgilerini sakla
+        const markerData = {
+            group: markerGroup,
+            dot: dot,
+            ring: ring,
+            dotMaterial: dotMaterial,
+            ringMaterial: ringMaterial,
+            ringGeometry: ringGeometry,
+            phase: Math.random() * Math.PI * 2, // Random başlangıç fazı
+            newsItem: newsItem,
+            countryName: countryName
+        };
+        
+        highImportanceMarkers3D.push(markerData);
+        
+        // TEST: Scene'e ekle, globeGroup'a değil - böylece globe dönerken marker sabit kalır
+        scene.add(markerGroup);
+        console.log(`${countryName} marker SCENE'e eklendi (globeGroup'a değil)`);
+    });
+    
+    console.log(`3D Globe'da ${highImportanceMarkers3D.length} marker eklendi`);
+}
+
+// Animasyon döngüsünde marker'ları güncelle - DEVRE DIŞI
+function animate3DMarkers() {
+    // 3D marker animasyonu kaldırıldı
+    return;
+    
+    /* KALDIRILAN ANIMASYON KODU
+    highImportanceMarkers3D.forEach(marker => {
+        marker.phase += 0.08;
+        
+        // Nokta yanıp sönme
+        const dotOpacity = 0.7 + 0.3 * Math.sin(marker.phase);
+        marker.dotMaterial.opacity = dotOpacity;
+        
+        // Halka genişleme ve solma
+        const sinValue = Math.abs(Math.sin(marker.phase * 0.5));
+        const scale = 1 + 1.5 * sinValue;
+        marker.ring.scale.set(scale, scale, 1);
+        
+        const ringOpacity = 0.9 * (1 - sinValue);
+        marker.ringMaterial.opacity = ringOpacity;
+    });
+    */
+}
+
+// ============================================================================
+// HIGH IMPORTANCE NEWS MARKERS ON SVG MAP (ESKİ)
+// ============================================================================
+
+// Harita yüklendiğinde yüksek önem puanlı haberleri göster
+if (svgMapDomEl) {
+    // Harita elementinin tamamen yüklenmesini bekle
+    setTimeout(() => {
+        displayHighImportanceMarkers();
+    }, 1000);
+}
+
+// Her 30 saniyede bir güncelle
+setInterval(() => {
+    if (svgMapDomEl) {
+        displayHighImportanceMarkers();
+    }
+}, 30000);

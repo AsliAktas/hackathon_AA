@@ -2528,6 +2528,46 @@ body.quiz-open .quiz-overlay {
     color: rgba(255, 255, 255, 0.8);
 }
 
+/* High Importance News Markers on Map */
+.high-importance-marker {
+    cursor: pointer;
+    pointer-events: all;
+}
+
+/* Ana kırmızı nokta */
+.high-importance-marker .marker-dot {
+    animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+/* Dış halka - yanıp sönme efekti */
+.high-importance-marker .marker-pulse {
+    animation: pulse-ring 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+@keyframes pulse-ring {
+    0% {
+        r: 6;
+        opacity: 0.8;
+    }
+    50% {
+        r: 12;
+        opacity: 0.3;
+    }
+    100% {
+        r: 16;
+        opacity: 0;
+    }
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .news-info-modal {

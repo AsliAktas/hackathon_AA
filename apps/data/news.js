@@ -2,7 +2,7 @@ window.NEWS_DATA = {
   "Türkiye": {
     "Sağlık": [
       {
-        title: ""Emzirmek hem anneyi hem bebeği obeziteden de koruyor"",
+        title: "Emzirmek hem anneyi hem bebeği obeziteden de koruyor",
         date: "2025-10-03",
         url: "https://www.aa.com.tr/tr/guncel/emzirmek-hem-anneyi-hem-bebegi-obeziteden-de-koruyor/3706475",
         importance_score: 3
@@ -98,7 +98,7 @@ window.NEWS_DATA = {
         importance_score: 3
       },
       {
-        title: "Galatasaray, \"Devler Ligi\"nde yarın Liverpool'u konuk edecek",
+        title: "Galatasaray, 'Devler Ligi'nde yarın Liverpool'u konuk edecek",
         date: "2025-09-29",
         url: "https://www.aa.com.tr/tr/spor/galatasaray-devler-liginde-yarin-liverpoolu-konuk-edecek/3701822",
         importance_score: 1
@@ -219,9 +219,7 @@ window.NEWS_DATA = {
         url: "https://www.aa.com.tr/tr/guncel/milli-istihbarat-akademisi-nukleer-enerjide-stratejik-firsat-kucuk-moduler-reaktorler-ve-turkiye-raporu-yayimladi/3706426",
         importance_score: 8
       }
-    ]
-  },
-
+    ],
     "Dünya": [
       {
         title: "Küresel Sumud Filosu, 5-6 gün içerisinde Gazze'ye ulaşmayı planlıyor",
