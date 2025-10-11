@@ -164,6 +164,7 @@ const COUNTRY_LOOKUP_NORMALIZED_ALIASES = (() => {
 let newsDataCache = null;
 let countryScoresCache = null;
 let countryScoresMeta = null;
+let highImportanceCountries = new Set(); // 7.0'dan büyük önem değeri olan haberler içeren ülkeler
 
 const countryFillOverrides = new Map();
 const svgCountryIndexByName = new Map();
@@ -834,6 +835,16 @@ function bootstrap() {
             .catch((error) => {
                 console.warn("Önem skoru verisi ilk yüklemede alınamadı.", error);
             });
+        
+        // Yüksek önem değerine sahip ülkeleri yükle ve işaretle
+        loadHighImportanceCountries()
+            .then(() => {
+                addHighImportanceMarkers();
+            })
+            .catch((error) => {
+                console.warn("Yüksek önem değerli ülkeler yüklenemedi.", error);
+            });
+        
         // Bağlantı çizgileri kaldırıldı
         // renderCountryConnections().catch((error) => {
         //     console.warn("Ülke bağlantıları görselleştirilemedi.", error);
@@ -1047,6 +1058,39 @@ async function loadCountryScores(forceRefresh = false) {
         countryScoresCache = emptyPayload;
         countryScoresMeta = { generatedAt: null, decayDays: null, totalCountries: 0 };
         return countryScoresCache;
+    }
+}
+
+async function loadHighImportanceCountries() {
+    try {
+        const resp = await fetch(`${API_BASE_URL}/articles?limit=200`, {
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        });
+        if (!resp.ok) throw new Error(`Makaleler alınamadı (${resp.status})`);
+        
+        const payload = await resp.json();
+        const articles = payload?.items || [];
+        
+        highImportanceCountries.clear();
+        
+        // 7.0'dan büyük önem puanına sahip haberler için ülkeleri bul
+        articles.forEach(article => {
+            const importance = article?.importance_score || 0;
+            if (importance > 7.0) {
+                const country = article?.country;
+                if (country) {
+                    highImportanceCountries.add(country);
+                    console.log(`Yüksek önem bulundu: ${country} (${importance})`);
+                }
+            }
+        });
+        
+        console.log("Yüksek önem değerine sahip ülkeler:", Array.from(highImportanceCountries));
+        return highImportanceCountries;
+    } catch (error) {
+        console.warn("Yüksek önem değerli ülkeler alınamadı.", error);
+        return highImportanceCountries;
     }
 }
 
@@ -1359,6 +1403,256 @@ function createGlobe() {
     connectionsGroup = new THREE.Group();
     connectionsGroup.renderOrder = 3;
     globeGroup.add(connectionsGroup);
+    
+    // 3D işaretleyiciler artık kullanılmıyor - 2D haritada gösteriliyor
+}
+
+function addHighImportanceMarkers() {
+    // 2D SVG haritası üzerinde işaretleyiciler ekle
+    if (!svgMapDomEl) {
+        console.warn("SVG harita elementi bulunamadı");
+        return;
+    }
+    
+    // Map container'ı bul veya oluştur
+    let mapContainer = document.getElementById('map-container');
+    if (!mapContainer) {
+        // Eğer container yoksa SVG'nin parent'ını kullan
+        mapContainer = svgMapDomEl.parentElement;
+        if (mapContainer && mapContainer !== document.body) {
+            mapContainer.style.position = 'relative';
+        }
+    }
+    
+    // Önceki işaretleyicileri temizle
+    const existingMarkers = document.querySelectorAll('.high-importance-marker');
+    existingMarkers.forEach(marker => marker.remove());
+    
+    if (highImportanceCountries.size === 0) {
+        console.warn("Yüksek önem değerine sahip ülke yok");
+        return;
+    }
+    
+    console.log("2D haritada yüksek önem işaretleyicileri ekleniyor:", Array.from(highImportanceCountries));
+    
+    let successCount = 0;
+    highImportanceCountries.forEach(countryName => {
+        console.log(`İşleniyor: ${countryName}`);
+        
+        // Farklı varyasyonları dene
+        const variations = [
+            countryName,
+            countryName === "Türkiye" ? "Turkey" : countryName,
+            countryName === "Filistin" ? "Palestine" : countryName,
+            countryName === "Filistin" ? "West Bank" : countryName
+        ].filter((v, i, a) => v && a.indexOf(v) === i); // Unique values only
+        
+        let pathElement = null;
+        let usedName = null;
+        
+        // SVG path elementini bul
+        for (const variant of variations) {
+            const paths = svgMapDomEl.querySelectorAll('path');
+            for (const path of paths) {
+                const dataName = path.getAttribute('data-name');
+                if (dataName && dataName.toLowerCase() === variant.toLowerCase()) {
+                    pathElement = path;
+                    usedName = variant;
+                    break;
+                }
+            }
+            if (pathElement) break;
+        }
+        
+        if (!pathElement) {
+            console.warn(`❌ SVG path bulunamadı: ${countryName} (denenen: ${variations.join(', ')})`);
+            return;
+        }
+        
+        console.log(`✅ SVG path bulundu: ${countryName} (${usedName} olarak)`);
+        
+        // Path'in merkez noktasını bul (SVG koordinat sisteminde)
+        const bbox = pathElement.getBBox();
+        const centerX = bbox.x + bbox.width / 2;
+        const centerY = bbox.y + bbox.height / 2;
+        
+        // SVG viewBox değerlerini al
+        const viewBox = svgMapDomEl.viewBox.baseVal;
+        
+        // SVG içindeki koordinatları yüzde olarak hesapla
+        const percentX = ((centerX - viewBox.x) / viewBox.width) * 100;
+        const percentY = ((centerY - viewBox.y) / viewBox.height) * 100;
+        
+        // Marker HTML elementi oluştur
+        const marker = document.createElement('div');
+        marker.className = 'high-importance-marker';
+        marker.style.position = 'absolute';
+        marker.style.left = `${percentX}%`;
+        marker.style.top = `${percentY}%`;
+        marker.dataset.country = countryName;
+        marker.title = `${countryName} - Yüksek önem değerli haberler (tıklayın)`;
+        
+        // Tıklama eventi ekle
+        marker.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showHighImportanceNews(countryName);
+        });
+        
+        // Container'a ekle
+        mapContainer.appendChild(marker);
+        successCount++;
+        console.log(`✨ Marker eklendi: ${countryName} pozisyonda (${percentX.toFixed(1)}%, ${percentY.toFixed(1)}%)`);
+    });
+    
+    console.log(`🎯 Toplam ${successCount} adet 2D işaretleyici eklendi (SVG container'da sabitlendi)`);
+}
+
+async function showHighImportanceNews(countryName) {
+    try {
+        console.log(`📰 ${countryName} için yüksek önem değerli haberler yükleniyor...`);
+        
+        // API'den o ülkenin haberlerini al
+        const resp = await fetch(`${API_BASE_URL}/articles?country=${encodeURIComponent(countryName)}&limit=200`, {
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        });
+        
+        if (!resp.ok) throw new Error(`Haberler alınamadı (${resp.status})`);
+        
+        const payload = await resp.json();
+        const articles = payload?.items || [];
+        
+        // Sadece 7.0'dan büyük önem değerine sahip olanları filtrele
+        const highImportanceArticles = articles.filter(a => (a.importance_score || 0) > 7.0);
+        
+        if (highImportanceArticles.length === 0) {
+            alert(`${countryName} için yüksek önem değerli haber bulunamadı.`);
+            return;
+        }
+        
+        console.log(`✅ ${highImportanceArticles.length} yüksek önem değerli haber bulundu`);
+        
+        // Modal veya panel ile haberleri göster
+        displayHighImportanceNewsModal(countryName, highImportanceArticles);
+        
+    } catch (error) {
+        console.error('Haberler yüklenirken hata:', error);
+        alert(`Haberler yüklenirken bir hata oluştu: ${error.message}`);
+    }
+}
+
+function displayHighImportanceNewsModal(countryName, articles) {
+    // Modal overlay oluştur
+    let modal = document.getElementById('high-importance-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'high-importance-modal';
+        modal.className = 'high-importance-modal';
+        document.body.appendChild(modal);
+    }
+    
+    // Modal içeriği
+    const newsHtml = articles.map((article, index) => `
+        <div class="high-importance-news-item" style="animation-delay: ${index * 0.1}s">
+            <div class="news-importance-badge">⚠️ ${article.importance_score?.toFixed(1) || 'N/A'}</div>
+            <h3 class="news-title">${article.title || 'Başlık yok'}</h3>
+            <p class="news-summary">${article.summary || article.description || 'Özet yok'}</p>
+            <div class="news-meta">
+                <span class="news-date">${article.published_at ? new Date(article.published_at).toLocaleDateString('tr-TR', { 
+                    day: 'numeric', 
+                    month: 'long', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) : 'Tarih yok'}</span>
+                ${article.url ? `<a href="${article.url}" target="_blank" class="news-link">Haberi Oku →</a>` : ''}
+            </div>
+        </div>
+    `).join('');
+    
+    modal.innerHTML = `
+        <div class="high-importance-modal-content">
+            <div class="modal-header">
+                <h2>🔴 ${countryName} - Yüksek Öncelikli Haberler</h2>
+                <button class="modal-close-btn" onclick="document.getElementById('high-importance-modal').remove()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-intro">7.0 ve üzeri önem değerine sahip ${articles.length} haber bulundu:</p>
+                <div class="high-importance-news-list">
+                    ${newsHtml}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Modal'ı göster
+    modal.style.display = 'flex';
+    
+    // Overlay'e tıklandığında kapat
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.remove();
+        }
+    });
+    
+    // ESC tuşu ile kapat
+    const escHandler = (e) => {
+        if (e.key === 'Escape') {
+            modal.remove();
+            document.removeEventListener('keydown', escHandler);
+        }
+    };
+    document.addEventListener('keydown', escHandler);
+}
+
+function updateMarkerPositions() {
+    const markers = document.querySelectorAll('.high-importance-marker');
+    if (!svgMapDomEl || markers.length === 0) return;
+    
+    const svgRect = svgMapDomEl.getBoundingClientRect();
+    const viewBox = svgMapDomEl.viewBox.baseVal;
+    const scaleX = svgRect.width / viewBox.width;
+    const scaleY = svgRect.height / viewBox.height;
+    
+    markers.forEach(marker => {
+        // Sadece fixed pozisyonlu marker'ları güncelle
+        if (getComputedStyle(marker).position !== 'fixed') return;
+        
+        const countryName = marker.dataset.country;
+        
+        // Aynı mantıkla path'i bul
+        const variations = [
+            countryName,
+            countryName === "Türkiye" ? "Turkey" : countryName,
+            countryName === "Filistin" ? "Palestine" : countryName,
+            countryName === "Filistin" ? "West Bank" : countryName
+        ].filter((v, i, a) => v && a.indexOf(v) === i);
+        
+        let pathElement = null;
+        for (const variant of variations) {
+            const paths = svgMapDomEl.querySelectorAll('path');
+            for (const path of paths) {
+                const dataName = path.getAttribute('data-name');
+                if (dataName && dataName.toLowerCase() === variant.toLowerCase()) {
+                    pathElement = path;
+                    break;
+                }
+            }
+            if (pathElement) break;
+        }
+        
+        if (!pathElement) return;
+        
+        const bbox = pathElement.getBBox();
+        const centerX = bbox.x + bbox.width / 2;
+        const centerY = bbox.y + bbox.height / 2;
+        
+        const screenX = svgRect.left + (centerX - viewBox.x) * scaleX;
+        const screenY = svgRect.top + (centerY - viewBox.y) * scaleY;
+        
+        marker.style.left = `${screenX}px`;
+        marker.style.top = `${screenY}px`;
+    });
 }
 
 function setMapTexture(material, URI) {
@@ -1964,6 +2258,8 @@ function render() {
             updateMap(intersects[0].uv);
         }
     }
+    
+    // 2D işaretleyiciler CSS animasyonu ile yanıp sönüyor, burada işlem yapmaya gerek yok
 
     // Bağlantı animasyonları kaldırıldı
     // if (connectionsGroup) {
