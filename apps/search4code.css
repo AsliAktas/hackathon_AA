@@ -1560,22 +1560,54 @@ body.country-open .country-panel {
 
 /* Modern news category headers */
 .news-category {
-    margin: 20px 0 12px;
-    font-size: 1.2rem;
-    font-weight: 800;
-    padding: 14px 18px;
-    background: rgba(168, 179, 255, 0.15);
-    backdrop-filter: blur(10px);
-    border-radius: 12px;
-    border-left: 4px solid #a8b3ff;
+    margin: 24px 0 16px;
+    font-size: 1.4rem;
+    font-weight: 900;
+    padding: 18px 24px;
+    background: linear-gradient(135deg, rgba(168, 179, 255, 0.25) 0%, rgba(196, 159, 255, 0.15) 100%);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    border-left: 6px solid #a8b3ff;
     color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 4px 16px rgba(168, 179, 255, 0.2);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.news-category::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.news-category:hover {
+    transform: translateX(4px);
+    box-shadow: 0 6px 24px rgba(168, 179, 255, 0.3);
 }
 
 .category-avg-score {
-    font-size: 0.8em;
-    font-weight: 500;
-    color: #c49fff;
-    opacity: 0.8;
+    font-size: 0.75em;
+    font-weight: 700;
+    color: #e0c3ff;
+    opacity: 0.9;
+    padding: 4px 10px;
+    background: rgba(196, 159, 255, 0.2);
+    border-radius: 8px;
+    margin-left: 8px;
 }
 /* Modern news list with staggered animation */
 .news-list {
@@ -1617,42 +1649,69 @@ body.country-open .country-panel {
         transform: translateX(0);
     }
 }
-/* Modern news cards with gradient accents */
+/* Modern news cards with gradient accents - ENHANCED */
 .news-item {
     list-style: none;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
-    padding: 16px 18px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 24px 26px;
+    padding-bottom: 20px;
     display: grid;
-    gap: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-left: 4px solid rgba(255, 255, 255, 0.1);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    gap: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    border-left: 5px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    margin-bottom: 16px;
 }
 
+/* Animated gradient background */
 .news-item::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(168, 179, 255, 0.15) 0%, transparent 70%);
+    opacity: 0;
+    transition: all 0.6s ease;
+    transform: scale(0);
+}
+
+/* Glow effect on hover */
+.news-item::after {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
-    width: 4px;
-    height: 100%;
-    background: linear-gradient(135deg, #a8b3ff 0%, #c49fff 100%);
+    right: 0;
+    bottom: 0;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(168, 179, 255, 0.1) 0%, rgba(196, 159, 255, 0.1) 100%);
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 0;
 }
 
 .news-item:hover {
-    transform: translateX(8px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(168, 179, 255, 0.3);
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(168, 179, 255, 0.2);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%);
+    border-color: rgba(168, 179, 255, 0.4);
 }
 
 .news-item:hover::before {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.news-item:hover::after {
     opacity: 1;
 }
 
@@ -1660,40 +1719,57 @@ body.country-open .country-panel {
     background: rgba(255, 255, 255, 0.02);
     color: #718096;
     font-style: italic;
+    cursor: default;
 }
 
-/* Önem skoruna göre renklendirme sınıfları */
+.news-item.empty:hover {
+    transform: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Önem skoruna göre renklendirme sınıfları - ENHANCED */
 .news-item.importance-none {
-    border-left-color: #6b7280 !important; /* Gri - önem skoru yok */
-    border-left-width: 4px !important;
+    border-left-color: #6b7280 !important;
+    border-left-width: 5px !important;
+    box-shadow: 0 4px 16px rgba(107, 114, 128, 0.15);
 }
 
 .news-item.importance-low {
-    border-left-color: #10b981 !important; /* Yeşil - düşük önem (1-3) */
-    border-left-width: 4px !important;
-    background: rgba(16, 185, 129, 0.1);
-    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
+    border-left-color: #10b981 !important;
+    border-left-width: 5px !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0.05) 100%);
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25), inset 0 0 30px rgba(16, 185, 129, 0.08);
 }
 
 .news-item.importance-medium {
-    border-left-color: #3b82f6 !important; /* Mavi - orta önem (4-6) */
-    border-left-width: 4px !important;
-    background: rgba(59, 130, 246, 0.1);
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.2);
+    border-left-color: #3b82f6 !important;
+    border-left-width: 5px !important;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(59, 130, 246, 0.05) 100%);
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.25), inset 0 0 30px rgba(59, 130, 246, 0.08);
 }
 
 .news-item.importance-high {
-    border-left-color: #f59e0b !important; /* Turuncu - yüksek önem (7-9) */
-    border-left-width: 4px !important;
-    background: rgba(245, 158, 11, 0.1);
-    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
+    border-left-color: #f59e0b !important;
+    border-left-width: 5px !important;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0.05) 100%);
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3), inset 0 0 30px rgba(245, 158, 11, 0.08);
 }
 
 .news-item.importance-critical {
-    border-left-color: #dc2626 !important; /* Kırmızı - kritik önem (10) */
-    border-left-width: 4px !important;
-    background: rgba(220, 38, 38, 0.1);
-    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.2);
+    border-left-color: #dc2626 !important;
+    border-left-width: 5px !important;
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.15) 0%, rgba(220, 38, 38, 0.06) 100%);
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.35), inset 0 0 30px rgba(220, 38, 38, 0.1);
+    animation: pulse-critical 3s ease-in-out infinite;
+}
+
+@keyframes pulse-critical {
+    0%, 100% {
+        box-shadow: 0 4px 20px rgba(220, 38, 38, 0.35), inset 0 0 30px rgba(220, 38, 38, 0.1);
+    }
+    50% {
+        box-shadow: 0 4px 25px rgba(220, 38, 38, 0.5), inset 0 0 40px rgba(220, 38, 38, 0.15);
+    }
 }
 
 /* Önem skoru göstergesi */
@@ -1709,169 +1785,249 @@ body.country-open .country-panel {
     border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
-/* Önem skoruna göre hover efektleri */
+/* Önem skoruna göre hover efektleri - ENHANCED */
 .news-item.importance-low:hover {
-    background: rgba(16, 185, 129, 0.15);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.08) 100%);
     border-left-color: #34d399 !important;
+    box-shadow: 0 16px 40px rgba(16, 185, 129, 0.35), 0 0 40px rgba(16, 185, 129, 0.15);
 }
 
 .news-item.importance-medium:hover {
-    background: rgba(59, 130, 246, 0.15);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.08) 100%);
     border-left-color: #60a5fa !important;
+    box-shadow: 0 16px 40px rgba(59, 130, 246, 0.35), 0 0 40px rgba(59, 130, 246, 0.15);
 }
 
 .news-item.importance-high:hover {
-    background: rgba(245, 158, 11, 0.15);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0.08) 100%);
     border-left-color: #fbbf24 !important;
+    box-shadow: 0 16px 40px rgba(245, 158, 11, 0.4), 0 0 40px rgba(245, 158, 11, 0.2);
 }
 
 .news-item.importance-critical:hover {
-    background: rgba(220, 38, 38, 0.15);
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.25) 0%, rgba(220, 38, 38, 0.1) 100%);
     border-left-color: #ef4444 !important;
+    box-shadow: 0 16px 50px rgba(220, 38, 38, 0.5), 0 0 50px rgba(220, 38, 38, 0.3);
+    animation: none;
 }
 
 .news-title {
-    font-weight: 700;
-    font-size: 1.1em;
-    color: #f7fafc;
+    font-weight: 800;
+    font-size: 1.2em;
+    color: #ffffff;
     text-decoration: none;
     transition: all 0.3s ease;
+    line-height: 1.4;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    display: inline-block;
 }
 
 .news-title:hover {
-    color: #a8b3ff;
+    color: #c7d2ff;
     text-decoration: none;
+    text-shadow: 0 0 20px rgba(168, 179, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.3);
+    transform: translateX(4px);
 }
 
 .news-meta {
-    font-size: 0.85rem;
-    color: #a0aec0;
-    font-weight: 500;
+    font-size: 0.9rem;
+    color: #cbd5e0;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.news-meta::before {
+    content: '📍';
+    font-size: 0.9em;
 }
 
 .news-summary {
     margin: 0;
-    font-size: 0.95rem;
-    color: #cbd5e0;
-    line-height: 1.6;
+    font-size: 1rem;
+    color: #e2e8f0;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    font-weight: 400;
 }
 
-/* Modern audio player styling */
+/* Modern audio player styling - ENHANCED */
 .news-audio {
     width: 100%;
-    height: 40px;
-    border-radius: 12px;
-    background: rgba(168, 179, 255, 0.1);
+    height: 48px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(168, 179, 255, 0.15) 0%, rgba(196, 159, 255, 0.15) 100%);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: relative;
+    z-index: 1;
 }
 
 .news-audio::-webkit-media-controls-panel {
-    background: linear-gradient(135deg, rgba(168, 179, 255, 0.2) 0%, rgba(196, 159, 255, 0.2) 100%);
-    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(168, 179, 255, 0.3) 0%, rgba(196, 159, 255, 0.3) 100%);
+    border-radius: 16px;
 }
 
 .audio-fallback {
-    padding: 12px 16px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(168, 179, 255, 0.1) 0%, rgba(196, 159, 255, 0.1) 100%);
-    color: #a8b3ff;
-    font-size: 0.9rem;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(168, 179, 255, 0.2) 0%, rgba(196, 159, 255, 0.2) 100%);
+    color: #c7d2ff;
+    font-size: 0.95rem;
     text-align: center;
-    font-weight: 600;
-    border: 1px solid rgba(168, 179, 255, 0.2);
+    font-weight: 700;
+    border: 2px solid rgba(168, 179, 255, 0.3);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s ease;
 }
 
-/* News Importance Score Badge */
+.audio-fallback:hover {
+    background: linear-gradient(135deg, rgba(168, 179, 255, 0.3) 0%, rgba(196, 159, 255, 0.3) 100%);
+    transform: scale(1.02);
+}
+
+/* News Importance Score Badge - ENHANCED */
 .news-importance-badge {
     position: absolute;
-    bottom: 12px;
-    right: 12px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    top: 16px;
+    right: 16px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    backdrop-filter: blur(15px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 10;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .news-importance-badge:hover {
-    transform: scale(1.1);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    transform: scale(1.15) rotate(-3deg);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
 }
 
-/* Kritik (10) - Kırmızı */
+/* Kritik (10) - Kırmızı - DRAMATIK */
 .news-importance-badge.badge-critical {
-    background: linear-gradient(135deg, rgba(255, 50, 50, 0.9) 0%, rgba(220, 20, 60, 0.9) 100%);
+    background: linear-gradient(135deg, #ff1744 0%, #d50000 100%);
     color: #ffffff;
-    border-color: rgba(255, 100, 100, 0.5);
-    animation: pulse-critical 2s ease-in-out infinite;
+    border-color: rgba(255, 255, 255, 0.6);
+    animation: pulse-critical-badge 2s ease-in-out infinite;
+    font-size: 1.2rem;
+    padding: 12px 20px;
 }
 
-@keyframes pulse-critical {
+@keyframes pulse-critical-badge {
     0%, 100% {
-        box-shadow: 0 4px 12px rgba(255, 50, 50, 0.4), 0 0 0 0 rgba(255, 50, 50, 0.7);
-    }
-    50% {
-        box-shadow: 0 4px 12px rgba(255, 50, 50, 0.4), 0 0 0 8px rgba(255, 50, 50, 0);
-    }
-}
-
-/* Yüksek (7-9) - Sarı/Turuncu */
-.news-importance-badge.badge-high {
-    background: linear-gradient(135deg, rgba(255, 193, 7, 0.9) 0%, rgba(255, 152, 0, 0.9) 100%);
-    color: #1a1a2e;
-    border-color: rgba(255, 193, 7, 0.5);
-}
-
-/* Orta (4-6) - Mavi */
-.news-importance-badge.badge-medium {
-    background: linear-gradient(135deg, rgba(33, 150, 243, 0.9) 0%, rgba(30, 136, 229, 0.9) 100%);
-    color: #ffffff;
-    border-color: rgba(100, 181, 246, 0.5);
-}
-
-/* Düşük (1-3) - Yeşil */
-.news-importance-badge.badge-low {
-    background: linear-gradient(135deg, rgba(76, 175, 80, 0.9) 0%, rgba(56, 142, 60, 0.9) 100%);
-    color: #ffffff;
-    border-color: rgba(129, 199, 132, 0.5);
-}
-
-/* Ünlem işareti özel stili - Kırmızı ve yanıp sönen */
-.badge-exclamation {
-    font-size: 1.1em;
-    font-weight: 900;
-    color: #ff0000;
-    text-shadow: 0 0 8px rgba(255, 0, 0, 0.8);
-    animation: blink-exclamation 1s ease-in-out infinite;
-    display: inline-block;
-    margin-left: 2px;
-}
-
-@keyframes blink-exclamation {
-    0%, 100% { 
-        opacity: 1;
+        box-shadow: 0 6px 20px rgba(255, 23, 68, 0.6), 0 0 0 0 rgba(255, 23, 68, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.2);
         transform: scale(1);
     }
+    50% {
+        box-shadow: 0 6px 20px rgba(255, 23, 68, 0.6), 0 0 0 12px rgba(255, 23, 68, 0), inset 0 0 30px rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+    }
+}
+
+/* Yüksek (7-9) - Turuncu - PARLAK */
+.news-importance-badge.badge-high {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4), inset 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.news-importance-badge.badge-high:hover {
+    box-shadow: 0 8px 30px rgba(255, 152, 0, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.3);
+}
+
+/* Orta (4-6) - Mavi - MODERN */
+.news-importance-badge.badge-medium {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 6px 20px rgba(33, 150, 243, 0.3), inset 0 0 15px rgba(255, 255, 255, 0.15);
+}
+
+.news-importance-badge.badge-medium:hover {
+    box-shadow: 0 8px 30px rgba(33, 150, 243, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.25);
+}
+
+/* Düşük (1-3) - Yeşil - YUMUŞAK */
+.news-importance-badge.badge-low {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3), inset 0 0 15px rgba(255, 255, 255, 0.1);
+}
+
+.news-importance-badge.badge-low:hover {
+    box-shadow: 0 8px 30px rgba(76, 175, 80, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.2);
+}
+
+/* Ünlem işareti özel stili - DRAMATIK */
+.badge-exclamation {
+    font-size: 1.3em;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 1), 0 0 30px rgba(255, 255, 255, 0.8);
+    animation: blink-exclamation-dramatic 0.8s ease-in-out infinite;
+    display: inline-block;
+    margin-left: 4px;
+}
+
+@keyframes blink-exclamation-dramatic {
+    0%, 100% { 
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+        text-shadow: 0 0 15px rgba(255, 255, 255, 1), 0 0 30px rgba(255, 255, 255, 0.8);
+    }
     50% { 
-        opacity: 0.3;
-        transform: scale(1.1);
+        opacity: 0.4;
+        transform: scale(1.2) rotate(-10deg);
+        text-shadow: 0 0 20px rgba(255, 255, 255, 1), 0 0 40px rgba(255, 255, 255, 1);
     }
 }
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
+    .news-item {
+        padding: 20px 18px;
+        border-radius: 16px;
+    }
+    
+    .news-title {
+        font-size: 1.1em;
+    }
+    
     .news-importance-badge {
-        bottom: 8px;
-        right: 8px;
-        padding: 4px 10px;
-        font-size: 0.75rem;
+        top: 12px;
+        right: 12px;
+        padding: 8px 14px;
+        font-size: 0.95rem;
+    }
+    
+    .news-importance-badge.badge-critical {
+        padding: 10px 16px;
+        font-size: 1rem;
+    }
+    
+    .news-category {
+        font-size: 1.2rem;
+        padding: 14px 18px;
     }
 }
 
@@ -2922,6 +3078,295 @@ body.quiz-open .quiz-overlay {
     visibility: visible;
 }
 
+/* ============================================================================
+   NEWS CONNECTIONS - Country-to-Country Lines on Map
+   ============================================================================ */
+
+/* Connections container - SVG <g> elementi, doğrudan SVG içinde render edilir */
+
+/* Connection lines - 8PX KALIN (3px + 5px), GÖLGE YOK, TRANSPARAN ARKA PLAN */
+.connection-line {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.9;
+    transition: stroke-width 0.3s ease, opacity 0.3s ease;
+    pointer-events: stroke;
+    cursor: pointer;
+}
+
+.connection-line:hover {
+    opacity: 1;
+}
+
+@keyframes drawLine {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* Kategori renkleri */
+.connection-line.guncel {
+    stroke: #3b82f6; /* Mavi */
+}
+
+.connection-line.dunya {
+    stroke: #8b5cf6; /* Mor */
+}
+
+.connection-line.ekonomi {
+    stroke: #10b981; /* Yeşil */
+}
+
+.connection-line.spor {
+    stroke: #f59e0b; /* Turuncu */
+}
+
+/* Hover: Sadece biraz daha kalın - GÖLGE YOK */
+.connection-line:hover {
+    stroke-width: 10px; /* Hover'da biraz daha kalın (8px + 2px) */
+    opacity: 1;
+}
+
+/* Toggle Button - Sağ üst - GİZLENDİ */
+.connections-toggle-btn {
+    display: none !important; /* Bağlantılar kaldırıldı, buton gizlendi */
+    position: fixed;
+    top: 140px;
+    right: 24px;
+    z-index: 200;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 12px 20px;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.connections-toggle-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.connections-toggle-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-color: rgba(102, 126, 234, 0.5);
+}
+
+.connections-toggle-icon {
+    font-size: 18px;
+}
+
+/* Kategori Filter Chips */
+.connections-filters {
+    position: fixed;
+    top: 190px;
+    right: 24px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+}
+
+.connections-filters.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.filter-chip {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 8px 16px;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.filter-chip:hover {
+    transform: translateX(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.filter-chip.active {
+    border-width: 2px;
+}
+
+.filter-chip.guncel.active {
+    background: rgba(59, 130, 246, 0.3);
+    border-color: #3b82f6;
+}
+
+.filter-chip.dunya.active {
+    background: rgba(139, 92, 246, 0.3);
+    border-color: #8b5cf6;
+}
+
+.filter-chip.ekonomi.active {
+    background: rgba(16, 185, 129, 0.3);
+    border-color: #10b981;
+}
+
+.filter-chip.spor.active {
+    background: rgba(245, 158, 11, 0.3);
+    border-color: #f59e0b;
+}
+
+.filter-chip-count {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Bağlantılı Haberler Listesi */
+.connections-list-container {
+    margin-top: 40px;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.connections-list-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #a8b3ff 0%, #c49fff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.connections-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.connection-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 16px;
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.connection-item:hover {
+    transform: translateX(8px);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.connection-item.guncel {
+    border-left-color: #3b82f6;
+}
+
+.connection-item.dunya {
+    border-left-color: #8b5cf6;
+}
+
+.connection-item.ekonomi {
+    border-left-color: #10b981;
+}
+
+.connection-item.spor {
+    border-left-color: #f59e0b;
+}
+
+.connection-item-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.connection-countries {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.connection-category-badge {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.connection-category-badge.guncel {
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+}
+
+.connection-category-badge.dunya {
+    background: rgba(139, 92, 246, 0.2);
+    color: #a78bfa;
+}
+
+.connection-category-badge.ekonomi {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.connection-category-badge.spor {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+}
+
+.connection-item-title {
+    font-size: 14px;
+    color: #e2e8f0;
+    margin: 0;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .connections-toggle-btn {
+        top: 120px;
+        right: 12px;
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+    
+    .connections-filters {
+        top: 165px;
+        right: 12px;
+    }
+    
+    .connections-list-container {
+        padding: 16px;
+    }
+}
+
 /* Info Modal */
 .news-info-modal {
     background: linear-gradient(135deg, rgba(20, 20, 30, 0.98) 0%, rgba(26, 26, 46, 0.95) 100%);
@@ -3339,6 +3784,69 @@ body.quiz-open .quiz-overlay {
     font-size: 14px;
 }
 
+/* ============================================================================
+   BAĞLANTI ÇİZGİLERİ LEGEND - Kategori Renk Rehberi
+   ============================================================================ */
+
+.connection-legend {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, rgba(20, 20, 30, 0.98) 0%, rgba(26, 26, 46, 0.95) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    padding: 16px 20px;
+    z-index: 120;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.connection-legend h4 {
+    margin: 0 0 12px 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.legend-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.legend-color {
+    width: 24px;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.legend-color.guncel {
+    background: #10B981;
+}
+
+.legend-color.dunya {
+    background: #3B82F6;
+}
+
+.legend-color.ekonomi {
+    background: #F59E0B;
+}
+
+.legend-color.spor {
+    background: #EF4444;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .filtered-news-panel {
@@ -3357,5 +3865,178 @@ body.quiz-open .quiz-overlay {
     
     .filtered-news-list {
         padding: 16px;
+    }
+    
+    .connection-legend {
+        bottom: 10px;
+        right: 10px;
+        padding: 12px 16px;
+    }
+    
+    .connection-legend h4 {
+        font-size: 11px;
+        margin-bottom: 8px;
+    }
+    
+    .legend-item {
+        font-size: 12px;
+        gap: 8px;
+    }
+    
+    .legend-color {
+        width: 20px;
+        height: 3px;
+    }
+}
+
+/* Bağlantı Haber Kartları Container */
+.connection-news-container {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    max-height: 200px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: linear-gradient(135deg, rgba(20, 20, 30, 0.95) 0%, rgba(26, 26, 46, 0.92) 100%);
+    backdrop-filter: blur(30px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(168, 179, 255, 0.3) rgba(255, 255, 255, 0.05);
+}
+
+.connection-news-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.connection-news-container::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+.connection-news-container::-webkit-scrollbar-thumb {
+    background: rgba(168, 179, 255, 0.3);
+    border-radius: 10px;
+}
+
+.connection-news-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(168, 179, 255, 0.5);
+}
+
+/* Haber Kartı */
+.connection-news-card {
+    min-width: 300px;
+    max-width: 350px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, rgba(40, 40, 60, 0.8) 0%, rgba(30, 30, 50, 0.9) 100%);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.connection-news-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s;
+}
+
+.connection-news-card:hover::before {
+    left: 100%;
+}
+
+.connection-news-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(168, 179, 255, 0.2);
+}
+
+.connection-news-card:active {
+    transform: translateY(-6px) scale(1.01);
+}
+
+/* Kategori Badge */
+.news-card-category {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: white;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Başlık */
+.news-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0 0 10px 0;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Rota Bilgisi */
+.news-card-route {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(168, 179, 255, 0.8);
+    font-weight: 500;
+}
+
+.news-card-route span {
+    color: #a8b3ff;
+    font-weight: 600;
+}
+
+/* Mobil Responsive */
+@media (max-width: 768px) {
+    .connection-news-container {
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        max-height: 150px;
+        padding: 12px;
+        gap: 12px;
+    }
+    
+    .connection-news-card {
+        min-width: 250px;
+        max-width: 280px;
+        padding: 12px 16px;
+    }
+    
+    .news-card-title {
+        font-size: 13px;
+    }
+    
+    .news-card-route {
+        font-size: 11px;
     }
 }

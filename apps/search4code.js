@@ -174,7 +174,7 @@ const canonicalToSvgNameMap = new Map();
 const canonicalToVectorMap = new Map();
 
 let countryLinksCache = null;
-let connectionsGroup = null;
+// connectionsGroup artık 3D globe için kullanılmıyor
 let authState = { token: null, user: null };
 
 const importanceScoreEl = document.querySelector("#importanceScore");
@@ -362,6 +362,11 @@ function getSvgNameForCanonical(canonicalName) {
     if (!canonicalName) return null;
     if (!canonicalToSvgNameMap.size) buildCountryIndexMaps();
     return canonicalToSvgNameMap.get(canonicalName) || null;
+}
+
+// Alias for compatibility
+function canonicalToSvgName(canonicalName) {
+    return getSvgNameForCanonical(canonicalName);
 }
 
 function getCountryVectorByName(name) {
@@ -836,6 +841,9 @@ function bootstrap() {
             return;
         }
         
+        // Tüm eski bağlantı çizgilerini temizle
+        clearAllConnections();
+        
         initUserProfile();
         initScene();
         // createControls(); // Kalıcı ayarlar localStorage'da olduğu için GUI kaldırıldı
@@ -874,10 +882,11 @@ function bootstrap() {
                 console.warn("Düşük önem değerli ülkeler yüklenemedi.", error);
             });
         
-        // Bağlantı çizgileri kaldırıldı
-        // renderCountryConnections().catch((error) => {
-        //     console.warn("Ülke bağlantıları görselleştirilemedi.", error);
-        // });
+        // Kategori bazlı bağlantı çizgileri
+        renderFlatMapConnections().catch((error) => {
+            console.warn("Düz harita bağlantıları görselleştirilemedi.", error);
+        });
+        
         // make the country panel inert by default to avoid focus being trapped
         try { if (countryPanelEl) countryPanelEl.inert = true; } catch (e) { /* ignore */ }
         window.addEventListener("resize", updateSize);
@@ -898,12 +907,13 @@ containerEl && containerEl.addEventListener("click", (e) => {
 
     updateMousePosition(e.clientX, e.clientY);
     if (!isHoverable) {
-        console.log("Tıklama engellendi (isHoverable = false). Küre dönüyor olabilir."); // 
+        console.log("Tıklama engellendi (isHoverable = false). Küre dönüyor olabilir."); 
         return;
     }
     
     rayCaster.setFromCamera(pointer, camera);
     
+    // 3D bağlantı çizgileri kaldırıldı - sadece ülke tıklaması kontrol ediliyor
     const intersects = rayCaster.intersectObject(globeColorMesh); 
 
     console.log("Kesişen obje sayısı:", intersects.length);
@@ -1221,141 +1231,384 @@ async function loadLowImportanceCountries() {
     }
 }
 
+// Kategori renk paletleri - düz renkler, efektsiz
+const CATEGORY_COLORS = {
+    'guncel': '#10B981',  // Yeşil - Güncel
+    'dunya': '#3B82F6',   // Mavi - Dünya
+    'ekonomi': '#F59E0B', // Turuncu - Ekonomi
+    'spor': '#EF4444'     // Kırmızı - Spor
+};
+
 async function loadCountryLinks(forceRefresh = false) {
+    console.log(`📡 [loadCountryLinks] Başlatıldı (forceRefresh: ${forceRefresh})`);
+    
     if (countryLinksCache && !forceRefresh) {
+        console.log(`✅ [loadCountryLinks] Cache'den döndürülüyor (${countryLinksCache.links?.length || 0} bağlantı)`);
         return countryLinksCache;
     }
 
     try {
-        const resp = await fetch(`${API_BASE_URL}/country-links?limit=200`, {
-            cache: "no-store",
-            headers: { "Accept": "application/json" }
+        console.log('🔄 [loadCountryLinks] Kategoriler yükleniyor...');
+        // Tüm kategori dosyalarını paralel olarak yükle
+        const categories = ['guncel', 'dunya', 'ekonomi', 'spor'];
+        const promises = categories.map(async (category) => {
+            try {
+                const url = `../data/harita_eklentisi_verileri/baglanti_cizgi_haberler/baglanti_cizgi_veriler/harita_baglanti_${category}.json`;
+                console.log(`  📥 Yükleniyor: ${url}`);
+                const response = await fetch(url);
+                if (!response.ok) {
+                    console.error(`  ❌ ${category} kategorisi yüklenemedi: HTTP ${response.status}`);
+                    return [];
+                }
+                const data = await response.json();
+                console.log(`  ✅ ${category}: ${data.length} öğe yüklendi`);
+                // Her bağlantıya kategori bilgisi ekle
+                return Array.isArray(data) ? data.map(item => ({...item, category})) : [];
+            } catch (err) {
+                console.error(`  ❌ ${category} kategorisi yüklenemedi:`, err);
+                return [];
+            }
         });
-        if (!resp.ok) throw new Error(`Bağlantı verisi alınamadı (${resp.status})`);
-        const payload = await resp.json();
-        const links = Array.isArray(payload?.links) ? payload.links : [];
-        countryLinksCache = { links, generated_at: payload?.generated_at || null };
+
+        const results = await Promise.all(promises);
+        const allLinks = results.flat();
+        
+        countryLinksCache = { 
+            links: allLinks, 
+            generated_at: new Date().toISOString() 
+        };
+        
+        console.log(`✅ [loadCountryLinks] Toplam ${allLinks.length} bağlantı yüklendi:`);
+        console.log(`   - Güncel: ${results[0].length}`);
+        console.log(`   - Dünya: ${results[1].length}`);
+        console.log(`   - Ekonomi: ${results[2].length}`);
+        console.log(`   - Spor: ${results[3].length}`);
     } catch (error) {
-        console.warn("Ülke bağlantıları yüklenemedi.", error);
+        console.error("❌ [loadCountryLinks] Kritik hata:", error);
         countryLinksCache = { links: [], generated_at: null };
     }
 
     return countryLinksCache;
 }
 
-function createConnectionArc(startVec, endVec, weight = 1, options = {}) {
-    if (!startVec || !endVec) return null;
-    // Küre 1.25 kat büyük olduğu için vektörleri de ölçeklendiriyoruz
-    const start = startVec.clone().normalize().multiplyScalar(1.26);  // 1.01 * 1.25
-    const end = endVec.clone().normalize().multiplyScalar(1.26);
-    const mid = start.clone().add(end).normalize().multiplyScalar(1.5);  // 1.2 * 1.25
-    const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-    const segments = 64;
-    const radius = 0.003 + Math.min(Number.isFinite(weight) ? weight : 1, 12) * 0.0012;
-    const geometry = new THREE.TubeGeometry(curve, segments, radius, 12, false);
-    const color = options.color || "#ffe6a0";
-    const opacity = Math.max(0, Math.min(1, options.opacity ?? 0.7));
-    const material = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(color),
-        transparent: true,
-        opacity,
-        blending: options.blending || THREE.AdditiveBlending,
-        depthWrite: false
-    });
-    return new THREE.Mesh(geometry, material);
+function createConnectionArc(startVec, endVec, options = {}) {
+    // 3D globe bağlantı çizgileri tamamen devre dışı
+    // Bu fonksiyon artık kullanılmıyor
+    console.log('⚠️ createConnectionArc çağrıldı ama devre dışı');
+    return null;
 }
 
 async function renderCountryConnections() {
-    if (!connectionsGroup) return;
-    const payload = await loadCountryLinks();
-    clearGroup(connectionsGroup);
+    // 3D globe bağlantı çizgileri tamamen kaldırıldı
+    // Bu fonksiyon artık hiçbir şey yapmıyor
+    console.log('ℹ️ 3D globe bağlantı çizgileri tamamen devre dışı');
+}
 
-    const links = Array.isArray(payload?.links) ? payload.links : [];
-    if (!links.length) return;
+// SVG haritada ülkenin merkez koordinatlarını al
+function getCountrySvgCenter(countryName) {
+    if (!svgMapDomEl) return null;
+    
+    const canonical = canonicalizeCountryName(countryName);
+    if (!canonical) return null;
+    
+    const svgName = canonicalToSvgName(canonical);
+    if (!svgName) return null;
+    
+    const pathEl = Array.from(svgMapDomEl.querySelectorAll('path')).find(
+        p => p.getAttribute('data-name') === svgName || p.getAttribute('id') === svgName
+    );
+    
+    if (!pathEl) return null;
+    
+    try {
+        const bbox = pathEl.getBBox();
+        return {
+            x: bbox.x + bbox.width / 2,
+            y: bbox.y + bbox.height / 2
+        };
+    } catch (e) {
+        return null;
+    }
+}
 
-    // Çoklu bağlantıları grupla - aynı kaynak ülkeden çıkan bağlantıları say
-    const connectionCounts = new Map();
-    const importantLinks = links.filter((link) => {
-        const sourceCanonical = canonicalizeCountryName(link?.source);
-        const targetCanonical = canonicalizeCountryName(link?.target);
-        const sourceImportance = findCountryImportanceEntry(link?.source) || findCountryImportanceEntry(sourceCanonical);
-        const targetImportance = findCountryImportanceEntry(link?.target) || findCountryImportanceEntry(targetCanonical);
-        
-        const importanceValues = [];
-        if (sourceImportance && Number.isFinite(sourceImportance.normalized)) {
-            importanceValues.push(sourceImportance.normalized);
-        }
-        if (targetImportance && Number.isFinite(targetImportance.normalized)) {
-            importanceValues.push(targetImportance.normalized);
-        }
-        
-        const avgImportance = importanceValues.length
-            ? importanceValues.reduce((sum, value) => sum + value, 0) / importanceValues.length
-            : 0;
-            
-        // Bağlantı sayısını takip et
-        const sourceKey = sourceCanonical || link?.source;
-        if (sourceKey) {
-            connectionCounts.set(sourceKey, (connectionCounts.get(sourceKey) || 0) + 1);
-        }
-            
-        return avgImportance > 0.3; // Sadece önemli bağlantıları göster
+// SVG üzerinde kavisli bağlantı çizgisi oluştur
+function createSvgConnectionPath(start, end, color, linkData) {
+    if (!start || !end) return null;
+    
+    // Kavis merkezi - ortanın biraz üstü
+    const midX = (start.x + end.x) / 2;
+    const midY = (start.y + end.y) / 2;
+    const distance = Math.sqrt(Math.pow(end.x - start.x, 2) + Math.pow(end.y - start.y, 2));
+    const curvature = distance * 0.15; // Kavis yüksekliği
+    
+    // Quadratic bezier curve için path
+    const pathD = `M ${start.x} ${start.y} Q ${midX} ${midY - curvature} ${end.x} ${end.y}`;
+    
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', pathD);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', '2.5'); // Kalın çizgi
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('class', 'connection-line');
+    path.style.cursor = 'pointer';
+    path.style.transition = 'stroke 0.2s ease';
+    
+    // Hover efekti için data attributeları
+    path.dataset.originalColor = color;
+    path.dataset.newsUrl = linkData.newsUrl || '';
+    path.dataset.newsTitle = linkData.newsTitle || '';
+    path.dataset.category = linkData.category || 'guncel';
+    
+    // Hover event listeners
+    path.addEventListener('mouseenter', function() {
+        this.setAttribute('stroke-width', '3.5'); // Hover'da daha kalın
+        // Rengi parlaklaştır
+        const brightColor = adjustColorBrightness(color, 50);
+        this.setAttribute('stroke', brightColor);
     });
-
-    // En önemli 50 bağlantıyı göster
-    importantLinks.slice(0, 50).forEach((link) => {
-        const sourceCanonical = canonicalizeCountryName(link?.source);
-        const targetCanonical = canonicalizeCountryName(link?.target);
-        const sourceVec = getCountryVectorByName(sourceCanonical || link?.source);
-        const targetVec = getCountryVectorByName(targetCanonical || link?.target);
-        if (!sourceVec || !targetVec) return;
-        
-        const weight = Number(link?.weight) || 1;
-        const sourceImportance = findCountryImportanceEntry(link?.source) || findCountryImportanceEntry(sourceCanonical);
-        const targetImportance = findCountryImportanceEntry(link?.target) || findCountryImportanceEntry(targetCanonical);
-        const importanceValues = [];
-        if (sourceImportance && Number.isFinite(sourceImportance.normalized)) {
-            importanceValues.push(sourceImportance.normalized);
-        }
-        if (targetImportance && Number.isFinite(targetImportance.normalized)) {
-            importanceValues.push(targetImportance.normalized);
-        }
-        const avgImportance = importanceValues.length
-            ? importanceValues.reduce((sum, value) => sum + value, 0) / importanceValues.length
-            : null;
-            
-        // Önem skoruna göre dinamik renk ve kalınlık
-        const arcColor = avgImportance !== null ? colorForImportance(avgImportance) : "#ffe6a0";
-        const arcOpacity = avgImportance !== null
-            ? Math.max(0.4, Math.min(0.9, 0.4 + avgImportance * 0.5))
-            : 0.6;
-            
-        // Çoklu bağlantı desteği - aynı ülkeden çıkan bağlantı sayısına göre kalınlık
-        const sourceKey = sourceCanonical || link?.source;
-        const connectionCount = connectionCounts.get(sourceKey) || 1;
-        const multiConnectionWeight = weight * (avgImportance !== null ? (0.5 + avgImportance * 1.5) : 1) * Math.min(connectionCount, 3);
-        
-        const mesh = createConnectionArc(sourceVec, targetVec, multiConnectionWeight, { 
-            color: arcColor, 
-            opacity: arcOpacity 
-        });
-        if (mesh) {
-            // Bağlantı animasyonu ekle
-            mesh.userData.originalOpacity = arcOpacity;
-            mesh.userData.animationTime = 0;
-            connectionsGroup.add(mesh);
+    
+    path.addEventListener('mouseleave', function() {
+        this.setAttribute('stroke-width', '2.5');
+        this.setAttribute('stroke', this.dataset.originalColor);
+    });
+    
+    // Click event
+    path.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const url = this.dataset.newsUrl;
+        if (url) {
+            window.open(url, '_blank');
         }
     });
     
-    // Çoklu bağlantı istatistiklerini konsola yazdır
-    console.log("Çoklu bağlantı istatistikleri:");
-    Array.from(connectionCounts.entries())
-        .filter(([country, count]) => count > 1)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 10)
-        .forEach(([country, count]) => {
-            console.log(`${country}: ${count} bağlantı`);
+    return path;
+}
+
+// Renk parlaklığını ayarla
+function adjustColorBrightness(hex, percent) {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const amt = Math.round(2.55 * percent);
+    const R = Math.min(255, (num >> 16) + amt);
+    const G = Math.min(255, (num >> 8 & 0x00FF) + amt);
+    const B = Math.min(255, (num & 0x0000FF) + amt);
+    return '#' + (0x1000000 + (R << 16) + (G << 8) + B).toString(16).slice(1);
+}
+
+// Düz haritada bağlantı çizgilerini render et
+// Tüm bağlantı çizgilerini temizle
+function clearAllConnections() {
+    console.log('🧹 Eski bağlantı çizgileri temizleniyor...');
+    
+    // SVG haritadan bağlantıları temizle
+    if (svgMapDomEl) {
+        const flatConnections = svgMapDomEl.querySelector('#flat-connections-group');
+        if (flatConnections) {
+            flatConnections.remove();
+            console.log('✅ SVG harita bağlantıları temizlendi');
+        }
+    }
+    
+    // Haber kartları container'ını temizle
+    const newsContainer = document.getElementById('connection-news-container');
+    if (newsContainer) {
+        newsContainer.innerHTML = '';
+        console.log('✅ Haber kartları temizlendi');
+    }
+    
+    // 3D globe bağlantıları artık yok - bu bölüm kaldırıldı
+    console.log('ℹ️ 3D globe bağlantıları zaten devre dışı');
+}
+
+async function renderFlatMapConnections() {
+    console.log('🗺️ Düz harita bağlantı çizgileri oluşturuluyor...');
+    
+    if (!svgMapDomEl) {
+        console.error('❌ SVG harita bulunamadı!');
+        return;
+    }
+    
+    // Önceki bağlantı grubu varsa temizle
+    let connectionsGroup = svgMapDomEl.querySelector('#flat-connections-group');
+    if (connectionsGroup) {
+        connectionsGroup.remove();
+    }
+    
+    // Yeni grup oluştur
+    connectionsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    connectionsGroup.setAttribute('id', 'flat-connections-group');
+    svgMapDomEl.appendChild(connectionsGroup);
+    console.log('✅ Bağlantı grubu oluşturuldu');
+    
+    // Haber kartları için container oluştur veya temizle
+    let newsContainer = document.getElementById('connection-news-container');
+    if (!newsContainer) {
+        newsContainer = document.createElement('div');
+        newsContainer.id = 'connection-news-container';
+        newsContainer.className = 'connection-news-container';
+        document.body.appendChild(newsContainer);
+    } else {
+        newsContainer.innerHTML = '';
+    }
+    console.log('✅ Haber kartları container\'ı hazır');
+    
+    const payload = await loadCountryLinks();
+    const links = Array.isArray(payload?.links) ? payload.links : [];
+    
+    if (!links.length) {
+        console.warn('⚠️ Bağlantı verisi bulunamadı');
+        return;
+    }
+    
+    console.log(`✅ ${links.length} bağlantı yüklendi`);
+    
+    let processedCount = 0;
+    let skippedCount = 0;
+    const MAX_CONNECTIONS = 150;
+    
+    const limitedLinks = links.slice(0, MAX_CONNECTIONS);
+    
+    limitedLinks.forEach((linkData) => {
+        const places = linkData.yerler || [];
+        if (places.length < 2) {
+            skippedCount++;
+            return;
+        }
+        
+        const source = places[0];
+        const target = places[1];
+        
+        const sourceName = source?.ad || source?.ulke;
+        const targetName = target?.ad || target?.ulke;
+        
+        if (!sourceName || !targetName) {
+            skippedCount++;
+            return;
+        }
+        
+        // SVG koordinatlarını al
+        const sourceCenter = getCountrySvgCenter(sourceName);
+        const targetCenter = getCountrySvgCenter(targetName);
+        
+        if (!sourceCenter || !targetCenter) {
+            skippedCount++;
+            return;
+        }
+        
+        // Kategori rengini belirle
+        const category = linkData.category || 'guncel';
+        const color = CATEGORY_COLORS[category] || CATEGORY_COLORS.guncel;
+        
+        // Düz çizgi path oluştur
+        const pathD = `M ${sourceCenter.x} ${sourceCenter.y} L ${targetCenter.x} ${targetCenter.y}`;
+        
+        // Benzersiz ID oluştur
+        const connectionId = `connection-${processedCount}`;
+        
+        // Düz haritada ince çizgi oluştur
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', '3'); // İnce çizgi
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('class', 'connection-line');
+        path.setAttribute('id', connectionId);
+        path.style.cursor = 'pointer';
+        path.style.transition = 'all 0.3s ease';
+        
+        // Data attributes - Haber bilgileri
+        path.dataset.category = category;
+        path.dataset.newsUrl = linkData.guid ? `https://www.aa.com.tr/tr/${linkData.guid}` : '';
+        path.dataset.newsTitle = linkData.aciklama || '';
+        path.dataset.connectionId = connectionId;
+        
+        // Hover efekti
+        path.addEventListener('mouseenter', function() {
+            this.setAttribute('stroke-width', '5'); // Hover'da biraz kalınlaşır
         });
+        
+        path.addEventListener('mouseleave', function() {
+            this.setAttribute('stroke-width', '3');
+        });
+        
+        // Click event - Habere git
+        path.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const url = this.dataset.newsUrl;
+            const title = this.dataset.newsTitle;
+            
+            if (url) {
+                console.log(`🔗 Habere yönlendiriliyor: ${title}`);
+                window.open(url, '_blank', 'noopener,noreferrer');
+            } else {
+                console.warn('⚠️ Bu bağlantı için haber URL\'si bulunamadı');
+            }
+        });
+        
+        connectionsGroup.appendChild(path);
+        
+        // Haber kartı oluştur
+        const newsCard = document.createElement('div');
+        newsCard.className = 'connection-news-card';
+        newsCard.dataset.connectionId = connectionId;
+        
+        const categoryBadge = document.createElement('span');
+        categoryBadge.className = 'news-card-category';
+        categoryBadge.style.backgroundColor = color;
+        categoryBadge.textContent = category.charAt(0).toUpperCase() + category.slice(1);
+        
+        const newsTitle = document.createElement('h4');
+        newsTitle.className = 'news-card-title';
+        newsTitle.textContent = linkData.aciklama || 'Haber başlığı bulunamadı';
+        
+        const newsRoute = document.createElement('div');
+        newsRoute.className = 'news-card-route';
+        newsRoute.innerHTML = `<span>${sourceName}</span> ↔ <span>${targetName}</span>`;
+        
+        newsCard.appendChild(categoryBadge);
+        newsCard.appendChild(newsTitle);
+        newsCard.appendChild(newsRoute);
+        
+        // Haber kartına tıklayınca çizgiyi parlat ve habere git
+        newsCard.addEventListener('click', function() {
+            const lineId = this.dataset.connectionId;
+            const line = document.getElementById(lineId);
+            const url = linkData.guid ? `https://www.aa.com.tr/tr/${linkData.guid}` : '';
+            
+            if (line) {
+                // Tüm çizgilerin parlaklığını kaldır
+                document.querySelectorAll('.connection-line').forEach(l => {
+                    l.style.filter = 'none';
+                    l.style.opacity = '0.6';
+                });
+                
+                // Bu çizgiyi parlat
+                line.style.filter = 'drop-shadow(0 0 20px ' + color + ') brightness(1.5)';
+                line.style.opacity = '1';
+                
+                console.log(`✨ Çizgi parlatıldı: ${lineId}`);
+                
+                // 3 saniye sonra normale dön
+                setTimeout(() => {
+                    line.style.filter = 'none';
+                    line.style.opacity = '0.9';
+                }, 3000);
+            }
+            
+            if (url) {
+                console.log(`🔗 Habere yönlendiriliyor: ${linkData.aciklama}`);
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        });
+        
+        newsContainer.appendChild(newsCard);
+        processedCount++;
+    });
+    
+    console.log(`✅ ${processedCount} bağlantı çizgisi oluşturuldu (sadece düz haritada) (${skippedCount} atlandı)`);
 }
 
 function findCountryImportanceEntry(countryName) {
@@ -1543,9 +1796,8 @@ function createGlobe() {
 
     globeGroup.add(globeStrokesMesh, globeSelectionOuterMesh, globeColorMesh);
 
-    connectionsGroup = new THREE.Group();
-    connectionsGroup.renderOrder = 3;
-    globeGroup.add(connectionsGroup);
+    // 3D globe bağlantı çizgileri tamamen kaldırıldı
+    // connectionsGroup artık kullanılmıyor
     
     // 3D işaretleyiciler artık kullanılmıyor - 2D haritada gösteriliyor
 }
@@ -2859,24 +3111,11 @@ function render() {
         if (intersects.length) {
             updateMap(intersects[0].uv);
         }
+        
+        // 3D bağlantı çizgileri kaldırıldı - düz haritada gösteriliyor
     }
     
     // 2D işaretleyiciler CSS animasyonu ile yanıp sönüyor, burada işlem yapmaya gerek yok
-
-    // Bağlantı animasyonları kaldırıldı
-    // if (connectionsGroup) {
-    //     connectionsGroup.children.forEach((mesh) => {
-    //         if (mesh.userData.originalOpacity !== undefined) {
-    //             mesh.userData.animationTime += 0.02;
-    //             const pulse = Math.sin(mesh.userData.animationTime) * 0.3 + 0.7;
-    //             mesh.material.opacity = mesh.userData.originalOpacity * pulse;
-    //         }
-    //     });
-    // }
-
-    //if (isTouchScreen && isHoverable) {
-      //  isHoverable = false;
-    //}
 
     renderer.render(scene, camera);
 }
@@ -4837,4 +5076,333 @@ if (document.readyState === 'loading') {
 } else {
     console.log('✅ [TICKER] DOM already loaded, initializing immediately');
     initTickerNews();
+}
+
+// ================================
+// Country Connections Visualization System
+// ================================
+
+// Country coordinates mapping (Turkish country names to SVG x, y positions)
+const COUNTRY_COORDINATES = {
+    'Türkiye': { x: 1220, y: 300 },
+    'Almanya': { x: 1050, y: 210 },
+    'İngiltere': { x: 980, y: 195 },
+    'Fransa': { x: 1010, y: 250 },
+    'İtalya': { x: 1090, y: 280 },
+    'İspanya': { x: 970, y: 290 },
+    'Hollanda': { x: 1040, y: 195 },
+    'Belçika': { x: 1030, y: 210 },
+    'İsviçre': { x: 1050, y: 245 },
+    'Avusturya': { x: 1085, y: 245 },
+    'Yunanistan': { x: 1140, y: 310 },
+    'Bulgaristan': { x: 1155, y: 280 },
+    'Romanya': { x: 1160, y: 260 },
+    'Polonya': { x: 1120, y: 210 },
+    'Ukrayna': { x: 1190, y: 235 },
+    'Rusya': { x: 1320, y: 180 },
+    'İsveç': { x: 1095, y: 145 },
+    'Norveç': { x: 1065, y: 125 },
+    'Finlandiya': { x: 1155, y: 130 },
+    'Danimarka': { x: 1060, y: 175 },
+    'Portekiz': { x: 945, y: 295 },
+    'İrlanda': { x: 955, y: 175 },
+    'ABD': { x: 450, y: 280 },
+    'Kanada': { x: 450, y: 200 },
+    'Meksika': { x: 420, y: 360 },
+    'Brezilya': { x: 660, y: 580 },
+    'Arjantin': { x: 630, y: 700 },
+    'Şili': { x: 580, y: 700 },
+    'Kolombiya': { x: 580, y: 470 },
+    'Venezuela': { x: 620, y: 460 },
+    'Peru': { x: 570, y: 560 },
+    'Çin': { x: 1540, y: 300 },
+    'Japonya': { x: 1740, y: 305 },
+    'Güney Kore': { x: 1680, y: 310 },
+    'Hindistan': { x: 1420, y: 370 },
+    'Pakistan': { x: 1350, y: 335 },
+    'İran': { x: 1280, y: 310 },
+    'Irak': { x: 1240, y: 315 },
+    'Suriye': { x: 1215, y: 310 },
+    'Lübnan': { x: 1200, y: 315 },
+    'İsrail': { x: 1200, y: 330 },
+    'Filistin': { x: 1198, y: 335 },
+    'Mısır': { x: 1180, y: 365 },
+    'Suudi Arabistan': { x: 1250, y: 375 },
+    'BAE': { x: 1290, y: 380 },
+    'Katar': { x: 1275, y: 380 },
+    'Kuveyt': { x: 1260, y: 340 },
+    'Ürdün': { x: 1210, y: 330 },
+    'Cezayir': { x: 1035, y: 355 },
+    'Fas': { x: 980, y: 340 },
+    'Libya': { x: 1105, y: 355 },
+    'Tunus': { x: 1055, y: 325 },
+    'Güney Afrika': { x: 1140, y: 710 },
+    'Nijerya': { x: 1050, y: 470 },
+    'Kenya': { x: 1210, y: 505 },
+    'Etiyopya': { x: 1215, y: 470 },
+    'Avustralya': { x: 1750, y: 670 },
+    'Yeni Zelanda': { x: 1870, y: 775 },
+    'Endonezya': { x: 1625, y: 545 },
+    'Malezya': { x: 1555, y: 495 },
+    'Singapur': { x: 1560, y: 510 },
+    'Tayland': { x: 1535, y: 455 },
+    'Vietnam': { x: 1560, y: 445 },
+    'Filipinler': { x: 1655, y: 455 },
+    'Azerbaycan': { x: 1240, y: 285 },
+    'Gürcistan': { x: 1228, y: 280 },
+    'Ermenistan': { x: 1235, y: 290 },
+    'Kazakistan': { x: 1350, y: 250 },
+    'Özbekistan': { x: 1355, y: 285 },
+    'Afganistan': { x: 1360, y: 315 },
+    'KKTC': { x: 1195, y: 315 }
+};
+
+// Global state
+let connectionsData = [];
+let activeFilters = new Set(['guncel', 'dunya', 'ekonomi', 'spor']);
+let connectionsVisible = false;
+
+// Load connections from articles.json
+async function loadConnectionsData() {
+    try {
+        console.log('🔗 [CONNECTIONS] Loading connections data...');
+        const response = await fetch('../data/processed/articles/articles.json');
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const articles = await response.json();
+        console.log(`📊 [CONNECTIONS] Loaded ${articles.length} articles from JSON`);
+        
+        connectionsData = [];
+        
+        articles.forEach((article, index) => {
+            if (article.connections && Array.isArray(article.connections) && article.connections.length > 0) {
+                console.log(`📍 [CONNECTIONS] Article ${index}: "${article.title}" has ${article.connections.length} connections`);
+                
+                article.connections.forEach(conn => {
+                    // Ülkeler arası bağlantı varsa
+                    if (conn.kaynak && conn.hedef) {
+                        const kaynakUlke = conn.kaynak.ulke;
+                        const hedefUlke = conn.hedef.ulke;
+                        
+                        // En az biri ülke bazında olmalı
+                        if (kaynakUlke && hedefUlke) {
+                            connectionsData.push({
+                                kaynak: kaynakUlke,
+                                hedef: hedefUlke,
+                                kategori: article.category || 'guncel',
+                                baslik: article.title || article.summary || 'Başlık yok',
+                                link: article.url || '#',
+                                tarih: article.published_at || ''
+                            });
+                            console.log(`  ✅ Connection: ${kaynakUlke} → ${hedefUlke} [${article.category}]`);
+                        }
+                    }
+                });
+            }
+        });
+        
+        console.log(`✅ [CONNECTIONS] Loaded ${connectionsData.length} total connections`);
+        return connectionsData;
+    } catch (error) {
+        console.error('❌ [CONNECTIONS] Error loading connections:', error);
+        console.error('❌ [CONNECTIONS] Error details:', error.message);
+        return [];
+    }
+}
+
+// Render connection lines on the SVG map
+function renderConnectionLines() {
+    const connectionsLayer = document.getElementById('connectionsLayer');
+    if (!connectionsLayer) return;
+    
+    connectionsLayer.innerHTML = '';
+    
+    const filteredConnections = connectionsData.filter(conn => 
+        activeFilters.has(conn.kategori)
+    );
+    
+    console.log(`🎨 [CONNECTIONS] Rendering ${filteredConnections.length} connections`);
+    
+    filteredConnections.forEach((conn, index) => {
+        const kaynakCoords = COUNTRY_COORDINATES[conn.kaynak];
+        const hedefCoords = COUNTRY_COORDINATES[conn.hedef];
+        
+        if (!kaynakCoords || !hedefCoords) {
+            console.warn(`⚠️ Missing coordinates for: ${conn.kaynak} -> ${conn.hedef}`);
+            return;
+        }
+        
+        // Kavisli çizgi için kontrol noktası hesapla (orta noktanın üstünde)
+        const midX = (kaynakCoords.x + hedefCoords.x) / 2;
+        const midY = (kaynakCoords.y + hedefCoords.y) / 2;
+        
+        // Mesafeye göre kavis yüksekliği
+        const distance = Math.sqrt(
+            Math.pow(hedefCoords.x - kaynakCoords.x, 2) + 
+            Math.pow(hedefCoords.y - kaynakCoords.y, 2)
+        );
+        const curveHeight = distance * 0.15; // Mesafenin %15'i kadar kavis
+        
+        // Kontrol noktası (orta noktanın yukarısında)
+        const controlX = midX;
+        const controlY = midY - curveHeight;
+        
+        // TEK PATH - Hem görsel hem tıklanabilir (SADE)
+        const pathData = `M ${kaynakCoords.x} ${kaynakCoords.y} Q ${controlX} ${controlY} ${hedefCoords.x} ${hedefCoords.y}`;
+        
+        // Kategori rengini belirle
+        const categoryColors = {
+            'guncel': '#3b82f6',
+            'dunya': '#8b5cf6',
+            'ekonomi': '#10b981',
+            'spor': '#f59e0b'
+        };
+        const strokeColor = categoryColors[conn.kategori] || '#3b82f6';
+        
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathData);
+        path.setAttribute('id', `path-${index}`);
+        path.setAttribute('stroke', strokeColor); // Direkt inline style
+        path.setAttribute('stroke-width', '8'); // 3px + 5px = 8px
+        path.setAttribute('fill', 'none');
+        path.classList.add('connection-line', conn.kategori);
+        path.dataset.kaynak = conn.kaynak;
+        path.dataset.hedef = conn.hedef;
+        path.dataset.link = conn.link;
+        
+        // Tooltip
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = `${conn.kaynak} → ${conn.hedef}\n${conn.baslik}\n\n✨ Tıklayarak habere git`;
+        path.appendChild(title);
+        
+        // Click handler
+        path.addEventListener('click', (e) => {
+            e.stopPropagation();
+            console.log(`🖱️ Clicked: ${conn.kaynak} → ${conn.hedef}`);
+            window.open(conn.link, '_blank');
+        });
+        
+        connectionsLayer.appendChild(path);
+        
+        console.log(`  ➕ Line added: ${conn.kaynak} → ${conn.hedef}`);
+    });
+}
+
+// Render connections list below map
+function renderConnectionsList() {
+    const connectionsList = document.getElementById('connectionsList');
+    if (!connectionsList) return;
+    
+    const filteredConnections = connectionsData.filter(conn => 
+        activeFilters.has(conn.kategori)
+    );
+    
+    if (filteredConnections.length === 0) {
+        connectionsList.innerHTML = '<p style="text-align: center; color: #666;">Seçili kategoride bağlantı bulunamadı.</p>';
+        return;
+    }
+    
+    connectionsList.innerHTML = filteredConnections.map(conn => {
+        const categoryName = {
+            'guncel': 'Güncel',
+            'dunya': 'Dünya',
+            'ekonomi': 'Ekonomi',
+            'spor': 'Spor'
+        }[conn.kategori] || conn.kategori;
+        
+        return `
+            <div class="connection-item ${conn.kategori}" data-link="${conn.link}">
+                <div class="connection-route">
+                    <span class="country-name">${conn.kaynak}</span>
+                    <span class="arrow">→</span>
+                    <span class="country-name">${conn.hedef}</span>
+                </div>
+                <div class="connection-title">${conn.baslik}</div>
+                <div class="connection-meta">
+                    <span class="category-badge ${conn.kategori}">${categoryName}</span>
+                    ${conn.tarih ? `<span class="date">${conn.tarih}</span>` : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    // Add click handlers to list items
+    document.querySelectorAll('.connection-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const link = item.dataset.link;
+            if (link && link !== '#') {
+                window.open(link, '_blank');
+            }
+        });
+    });
+}
+
+// Toggle connections visibility
+function toggleConnections() {
+    connectionsVisible = !connectionsVisible;
+    
+    const connectionsLayer = document.getElementById('connectionsLayer');
+    const connectionsFilters = document.getElementById('connectionsFilters');
+    const connectionsListContainer = document.getElementById('connectionsListContainer');
+    const toggleBtn = document.getElementById('connectionsToggleBtn');
+    
+    if (connectionsVisible) {
+        connectionsLayer.style.display = 'block';
+        connectionsFilters.style.display = 'flex';
+        connectionsListContainer.style.display = 'block';
+        toggleBtn.classList.add('active');
+        renderConnectionLines();
+        renderConnectionsList();
+    } else {
+        connectionsLayer.style.display = 'none';
+        connectionsFilters.style.display = 'none';
+        connectionsListContainer.style.display = 'none';
+        toggleBtn.classList.remove('active');
+    }
+}
+
+// Initialize connections system
+async function initConnectionsSystem() {
+    console.log('🚀 [CONNECTIONS] Initializing connections system...');
+    
+    await loadConnectionsData();
+    
+    // Toggle button event listener
+    const toggleBtn = document.getElementById('connectionsToggleBtn');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', toggleConnections);
+    }
+    
+    // Filter chips event listeners
+    const filterChips = document.querySelectorAll('.filter-chip');
+    filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            const category = chip.dataset.category;
+            
+            if (activeFilters.has(category)) {
+                activeFilters.delete(category);
+                chip.classList.remove('active');
+            } else {
+                activeFilters.add(category);
+                chip.classList.add('active');
+            }
+            
+            if (connectionsVisible) {
+                renderConnectionLines();
+                renderConnectionsList();
+            }
+        });
+    });
+    
+    console.log('✅ [CONNECTIONS] Connections system initialized');
+}
+
+// Initialize connections on page load
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initConnectionsSystem);
+} else {
+    initConnectionsSystem();
 }
