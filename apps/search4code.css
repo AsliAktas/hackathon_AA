@@ -3095,8 +3095,10 @@ body.quiz-open .quiz-overlay {
 }
 
 .quiz-score-total {
-    font-size: 28px;
-    color: rgba(255, 255, 255, 0.7);
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.6);
+    display: block;
+    margin-top: 4px;
 }
 
 /* Leaderboard Modal */

@@ -4210,46 +4210,82 @@ function showQuizResults(result) {
     const totalQuestions = result.total_questions || userAnswers.length || currentQuizData?.questions?.length || 0;
     const xpEarned = result.xp_earned || 0;
     
+    // Yüzdelik hesaplama
+    const percentage = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+    
+    // Yüzdelik dilime göre mesaj ve emoji belirleme
+    let resultMessage = '';
+    let resultEmoji = '';
+    
+    if (percentage === 0) {
+        resultMessage = 'Başlangıç Seviyesi';
+        resultEmoji = '📚';
+    } else if (percentage <= 10) {
+        resultMessage = 'Daha Çok Çalışmalısın';
+        resultEmoji = '💪';
+    } else if (percentage <= 20) {
+        resultMessage = 'Başlangıç İyi';
+        resultEmoji = '🌱';
+    } else if (percentage <= 30) {
+        resultMessage = 'Gelişme Var';
+        resultEmoji = '📈';
+    } else if (percentage <= 40) {
+        resultMessage = 'İyi Gidiyorsun';
+        resultEmoji = '👍';
+    } else if (percentage <= 50) {
+        resultMessage = 'Orta Seviye';
+        resultEmoji = '⭐';
+    } else if (percentage <= 60) {
+        resultMessage = 'İyi Performans';
+        resultEmoji = '🎯';
+    } else if (percentage <= 70) {
+        resultMessage = 'Çok İyi';
+        resultEmoji = '✨';
+    } else if (percentage <= 80) {
+        resultMessage = 'Harika Gidiyorsun';
+        resultEmoji = '🌟';
+    } else if (percentage <= 90) {
+        resultMessage = 'Mükemmel';
+        resultEmoji = '🏆';
+    } else if (percentage < 100) {
+        resultMessage = 'Neredeyse Kusursuz';
+        resultEmoji = '💎';
+    } else {
+        resultMessage = 'Kusursuz!';
+        resultEmoji = '👑';
+    }
+    
     console.log('🔢 Kullanılacak Değerler:', {
         correctCount: correctCount,
         totalQuestions: totalQuestions,
-        xpEarned: xpEarned
+        percentage: percentage,
+        xpEarned: xpEarned,
+        resultMessage: resultMessage,
+        resultEmoji: resultEmoji
     });
     
     // DOM'un tamamen render edilmesini bekle
     requestAnimationFrame(() => {
-        // 0 XP durumunda farklı mesaj ve emoji göster
-        if (xpEarned === 0 || correctCount === 0) {
-            if (quizTrophyEl) {
-                quizTrophyEl.textContent = '😔';
-                console.log('✅ Trophy emoji güncellendi: 😔');
-            }
-            if (quizResultTitleEl) {
-                quizResultTitleEl.textContent = 'Tekrar Deneyin!';
-                console.log('✅ Başlık güncellendi: Tekrar Deneyin!');
-            }
-        } else {
-            // Normal başarı durumu
-            if (quizTrophyEl) {
-                quizTrophyEl.textContent = '🏆';
-                console.log('✅ Trophy emoji güncellendi: 🏆');
-            }
-            if (quizResultTitleEl) {
-                quizResultTitleEl.textContent = 'Harika İş!';
-                console.log('✅ Başlık güncellendi: Harika İş!');
-            }
+        // Emoji ve mesajı güncelle
+        if (quizTrophyEl) {
+            quizTrophyEl.textContent = resultEmoji;
+            console.log('✅ Trophy emoji güncellendi:', resultEmoji);
+        }
+        if (quizResultTitleEl) {
+            quizResultTitleEl.textContent = resultMessage;
+            console.log('✅ Başlık güncellendi:', resultMessage);
         }
         
         if (finalScoreEl) {
-            finalScoreEl.textContent = correctCount;
-            console.log('✅ finalScore güncellendi:', correctCount, 'Görünen değer:', finalScoreEl.textContent);
+            finalScoreEl.textContent = `%${percentage}`;
+            console.log('✅ finalScore güncellendi:', `%${percentage}`, 'Görünen değer:', finalScoreEl.textContent);
         }
         
-        // TÜM quiz-score-total elementlerini güncelle
+        // TÜM quiz-score-total elementlerini güncelle - Alt bilgi olarak doğru/toplam göster
         if (scoreTotalElements && scoreTotalElements.length > 0) {
             scoreTotalElements.forEach((el, index) => {
-                el.textContent = `/ ${totalQuestions}`;
-                console.log(`✅ scoreTotalEl[${index}] güncellendi:`, `/ ${totalQuestions}`, 'Görünen değer:', el.textContent);
+                el.textContent = `(${correctCount}/${totalQuestions})`;
+                console.log(`✅ scoreTotalEl[${index}] güncellendi:`, `(${correctCount}/${totalQuestions})`, 'Görünen değer:', el.textContent);
                 // Ek güvenlik - inline style ile zorla göster
                 el.style.display = 'inline';
                 el.style.visibility = 'visible';
@@ -4262,7 +4298,7 @@ function showQuizResults(result) {
             console.log('✅ xpEarned güncellendi:', `${xpEarned} XP`, 'Görünen değer:', xpEarnedEl.textContent);
         }
         
-        console.log(`✅ FINAL: ${correctCount}/${totalQuestions} doğru, ${xpEarned} XP`);
+        console.log(`✅ FINAL: ${correctCount}/${totalQuestions} doğru (%${percentage}), ${xpEarned} XP - ${resultMessage}`);
         console.log('========================================');
     });
 
@@ -4375,48 +4411,6 @@ function showQuizResults(result) {
     console.log('Sonuçlar ekranı gösterildi, okunan haberler sıfırlandı');
 }
 
-// Small confetti implementation (vanilla, lightweight)
-function runConfetti() {
-    try {
-        const canvas = document.getElementById('confettiCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const DPR = window.devicePixelRatio || 1;
-        canvas.width = window.innerWidth * DPR;
-        canvas.height = window.innerHeight * DPR;
-        ctx.scale(DPR, DPR);
-
-        const particles = [];
-        const colors = ['#ffc107','#ff5252','#4caf50','#2196f3','#9c27b0'];
-        for (let i=0;i<80;i++) {
-            particles.push({
-                x: Math.random()*window.innerWidth,
-                y: -10 - Math.random()*200,
-                vx: (Math.random()-0.5)*6,
-                vy: 2+Math.random()*6,
-                size: 6+Math.random()*8,
-                color: colors[Math.floor(Math.random()*colors.length)],
-                rot: Math.random()*360,
-            });
-        }
-
-        let t = 0;
-        const id = setInterval(()=>{
-            t+=1;
-            ctx.clearRect(0,0,canvas.width,canvas.height);
-            particles.forEach(p=>{
-                p.x += p.vx; p.y += p.vy; p.vy += 0.08;
-                ctx.save();
-                ctx.translate(p.x, p.y);
-                ctx.rotate(p.rot*Math.PI/180);
-                ctx.fillStyle = p.color;
-                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
-                ctx.restore();
-            });
-            if (t>120) { clearInterval(id); ctx.clearRect(0,0,canvas.width,canvas.height); }
-        }, 16);
-    } catch (e) { console.warn('Confetti failed', e); }
-}
 
 function playAchievementUnlock(achievementId) {
     // find the badge element in DOM and add unlock class
@@ -4429,8 +4423,6 @@ function playAchievementUnlock(achievementId) {
             setTimeout(()=>el.classList.remove('unlock'), 1200);
         }
     } catch (e) { /* ignore */ }
-    // play confetti
-    runConfetti();
 }
 
 function closeQuiz() {
