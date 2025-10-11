@@ -1351,7 +1351,20 @@ body.country-open .country-panel {
 
     <script src="data/news.js"></script>
     <script src="verilerin_tamami.js?v=2"></script>
-    <script type="module" src="search4code.js?v=2"></script>
+    <script src="quiz_sorulari.js?v=5"></script>
+    <script>
+        // Quiz yükleme testi
+        console.log('🧪 POST-QUIZ LOAD CHECK:');
+        console.log('   window.quizSorulari:', typeof window.quizSorulari);
+        console.log('   Uzunluk:', window.quizSorulari?.length);
+        console.log('   haberVerisi:', typeof window.haberVerisi, '(' + window.haberVerisi?.length + ')');
+        
+        if (!window.quizSorulari) {
+            console.error('❌ Quiz dosyası yüklenmedi!');
+            console.error('   Tüm window keys:', Object.keys(window).slice(0, 20));
+        }
+    </script>
+    <script type="module" src="search4code.js?v=5"></script>
     
     <!-- TTS Player JavaScript -->
     <script>

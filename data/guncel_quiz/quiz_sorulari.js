@@ -1771,4 +1771,11 @@ const sorular = [
     }
   }
 ];
+
+// Global scope'a export et
+if (typeof window !== 'undefined') {
+    window.quizSorulari = sorular;
+    console.log('🎯 Quiz soruları global scope\'a eklendi:', sorular.length);
+}
+
 export default sorular;
