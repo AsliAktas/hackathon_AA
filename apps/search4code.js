@@ -3774,9 +3774,17 @@ async function openQuiz() {
 
         const statusData = await statusResponse.json();
         
+        // Okunan haber sayısını kontrol et (minimum 5 olmalı)
+        const readCount = readArticles.size;
+        if (readCount < 5) {
+            alert(`Quiz'e başlamak için en az 5 haber okumalısınız. Şu an ${readCount} haber okudunuz.`);
+            closeQuiz();
+            return;
+        }
+        
         // Okunan haber sayısı kadar soru al (maksimum 10)
-        const questionCount = Math.min(readArticles.size, 10);
-        const questionsResponse = await fetch(`${API_BASE_URL}/quiz/questions?difficulty=kolay&limit=${questionCount}`, {
+        const questionCount = Math.min(readCount, 10);
+        const questionsResponse = await fetch(`${API_BASE_URL}/quiz/questions?difficulty=guncel&limit=${questionCount}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -3869,6 +3877,29 @@ function showQuestion(index) {
         
         quizOptions.appendChild(button);
     });
+    
+    // Haber detayı butonu ekle (başta gizli, cevap sonrası gösterilecek)
+    if (question.baslik && question.metin) {
+        const newsDetailBtn = document.createElement('button');
+        newsDetailBtn.className = 'quiz-news-detail-btn';
+        newsDetailBtn.innerHTML = '📰 Haberin Detayını Gör';
+        newsDetailBtn.dataset.baslik = question.baslik;
+        newsDetailBtn.dataset.metin = question.metin;
+        
+        newsDetailBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('📰 Haber detay butonuna tıklandı!');
+            console.log('Baslik:', question.baslik);
+            console.log('Metin:', question.metin.substring(0, 50) + '...');
+            showNewsPopup(question.baslik, question.metin);
+        });
+        
+        quizOptions.appendChild(newsDetailBtn);
+        console.log('✅ Haber detay butonu eklendi (başta gizli)');
+    } else {
+        console.warn('⚠️ Haber bilgisi eksik - baslik veya metin yok');
+    }
     
     console.log('Seçenekler eklendi, Next butonu devre dışı bırakılıyor');
     // Disable next button
@@ -3963,11 +3994,22 @@ async function selectOption(selectedButton, optionIndex) {
                 }
             }
             
-            // Enable next button after a short delay
-            console.log('Cevap işlendi, Next butonu aktif ediliyor...');
+            // Enable next button and show news detail button after a short delay
+            console.log('Cevap işlendi, Next butonu aktif ediliyor ve haber detay butonu gösteriliyor...');
             setTimeout(() => {
                 quizNextBtn.disabled = false;
                 console.log('Next butonu aktif edildi');
+                
+                // Haber detay butonunu göster
+                const newsDetailBtn = quizOptions.querySelector('.quiz-news-detail-btn');
+                if (newsDetailBtn) {
+                    newsDetailBtn.style.display = 'block';
+                    console.log('📰 Haber detay butonu gösterildi - display:', newsDetailBtn.style.display);
+                    console.log('Buton text:', newsDetailBtn.innerHTML);
+                    console.log('Buton dataset:', newsDetailBtn.dataset.baslik);
+                } else {
+                    console.error('❌ Haber detay butonu bulunamadı!');
+                }
             }, 800);
         } else {
             console.error('API cevap hatası:', response.status, response.statusText);
@@ -4038,13 +4080,26 @@ async function submitQuiz() {
             xp_earned: answer.xp_earned || 0
         }));
         
+        // DEBUG: Soru sayılarını kontrol et
+        console.log('🔍 DEBUG - Quiz Tamamlandı:', {
+            userAnswersLength: userAnswers.length,
+            currentQuizQuestionsLength: currentQuizData.questions.length,
+            correctCount: correctCount,
+            totalXP: totalXP
+        });
+        
+        // Gerçekte cevaplanmış soru sayısını kullan
+        const actualTotalQuestions = Math.max(userAnswers.length, currentQuizData.questions.length);
+        
         // Sonuçları göster
         const result = {
             correct_count: correctCount,
-            total_questions: currentQuizData.questions.length,
+            total_questions: actualTotalQuestions,
             xp_earned: totalXP,
             results: results
         };
+        
+        console.log('📊 Sonuç objesi:', result);
         
         showQuizResults(result);
         
@@ -4092,15 +4147,91 @@ async function submitQuiz() {
 }
 
 function showQuizResults(result) {
-    console.log('showQuizResults çağrıldı');
+    console.log('========================================');
+    console.log('🎯 showQuizResults çağrıldı');
+    console.log('Result objesi:', result);
+    console.log('Current Quiz Data:', currentQuizData);
+    console.log('User Answers:', userAnswers);
+    console.log('========================================');
+    
     quizLoading.classList.add('hidden');
     quizContent.classList.add('hidden');
     quizCompleted.classList.add('hidden');
     quizResults.classList.remove('hidden');
 
-    // Update score
-    document.querySelector('#finalScore').textContent = result.correct_count;
-    document.querySelector('#xpEarned').textContent = `${result.xp_earned} XP`;
+    // Update score - doğru soru sayısı ve toplam soru sayısı
+    const finalScoreEl = document.querySelector('#finalScore');
+    const scoreTotalElements = document.querySelectorAll('.quiz-score-total'); // TÜM elementleri al
+    const xpEarnedEl = document.querySelector('#xpEarned');
+    const quizTrophyEl = document.querySelector('#quizResults .quiz-trophy');
+    const quizResultTitleEl = document.querySelector('#quizResults h2');
+    
+    console.log('🔍 DOM Elementleri:', {
+        finalScoreEl: !!finalScoreEl,
+        scoreTotalElementsCount: scoreTotalElements.length,
+        xpEarnedEl: !!xpEarnedEl
+    });
+    
+    // Güvenli güncelleme - kesinlikle bir değer olsun
+    const correctCount = result.correct_count || 0;
+    const totalQuestions = result.total_questions || userAnswers.length || currentQuizData?.questions?.length || 0;
+    const xpEarned = result.xp_earned || 0;
+    
+    console.log('🔢 Kullanılacak Değerler:', {
+        correctCount: correctCount,
+        totalQuestions: totalQuestions,
+        xpEarned: xpEarned
+    });
+    
+    // DOM'un tamamen render edilmesini bekle
+    requestAnimationFrame(() => {
+        // 0 XP durumunda farklı mesaj ve emoji göster
+        if (xpEarned === 0 || correctCount === 0) {
+            if (quizTrophyEl) {
+                quizTrophyEl.textContent = '😔';
+                console.log('✅ Trophy emoji güncellendi: 😔');
+            }
+            if (quizResultTitleEl) {
+                quizResultTitleEl.textContent = 'Tekrar Deneyin!';
+                console.log('✅ Başlık güncellendi: Tekrar Deneyin!');
+            }
+        } else {
+            // Normal başarı durumu
+            if (quizTrophyEl) {
+                quizTrophyEl.textContent = '🏆';
+                console.log('✅ Trophy emoji güncellendi: 🏆');
+            }
+            if (quizResultTitleEl) {
+                quizResultTitleEl.textContent = 'Harika İş!';
+                console.log('✅ Başlık güncellendi: Harika İş!');
+            }
+        }
+        
+        if (finalScoreEl) {
+            finalScoreEl.textContent = correctCount;
+            console.log('✅ finalScore güncellendi:', correctCount, 'Görünen değer:', finalScoreEl.textContent);
+        }
+        
+        // TÜM quiz-score-total elementlerini güncelle
+        if (scoreTotalElements && scoreTotalElements.length > 0) {
+            scoreTotalElements.forEach((el, index) => {
+                el.textContent = `/ ${totalQuestions}`;
+                console.log(`✅ scoreTotalEl[${index}] güncellendi:`, `/ ${totalQuestions}`, 'Görünen değer:', el.textContent);
+                // Ek güvenlik - inline style ile zorla göster
+                el.style.display = 'inline';
+                el.style.visibility = 'visible';
+                el.style.opacity = '1';
+            });
+        }
+        
+        if (xpEarnedEl) {
+            xpEarnedEl.textContent = `${xpEarned} XP`;
+            console.log('✅ xpEarned güncellendi:', `${xpEarned} XP`, 'Görünen değer:', xpEarnedEl.textContent);
+        }
+        
+        console.log(`✅ FINAL: ${correctCount}/${totalQuestions} doğru, ${xpEarned} XP`);
+        console.log('========================================');
+    });
 
     // Show results list
     const resultsList = document.querySelector('#quizResultsList');
@@ -4225,13 +4356,15 @@ function updateReadArticlesCount() {
     // Buton tooltip'ini güncelle
     const quizBtn = document.querySelector('#quizBtn');
     if (quizBtn) {
-        quizBtn.title = `Quiz - ${count}/5 Haber Okundu`;
-        
-        // 5'e ulaştıysa quiz açılabilir
         if (count >= 5) {
+            // Quiz aktif - kaç soru geleceğini göster
+            const questionCount = Math.min(count, 10);
+            quizBtn.title = `Quiz Hazır! ${questionCount} Soru (${count} haber okundu)`;
             quizBtn.style.opacity = '1';
             quizBtn.style.cursor = 'pointer';
         } else {
+            // Quiz henüz aktif değil
+            quizBtn.title = `Quiz - ${count}/5 Haber Okundu (En az 5 haber gerekli)`;
             quizBtn.style.opacity = '0.7';
             quizBtn.style.cursor = 'not-allowed';
         }
@@ -5446,4 +5579,96 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initConnectionsSystem);
 } else {
     initConnectionsSystem();
+}
+
+// ============================================================================
+// Quiz News Popup Functions
+// ============================================================================
+
+function showNewsPopup(baslik, metin) {
+    console.log('========================================');
+    console.log('📰 showNewsPopup çağrıldı!');
+    console.log('Baslik:', baslik);
+    console.log('Metin uzunluğu:', metin?.length || 0);
+    console.log('========================================');
+    
+    // Popup overlay oluştur veya mevcut olanı bul
+    let popupOverlay = document.querySelector('.quiz-news-popup-overlay');
+    console.log('Mevcut popup overlay:', popupOverlay ? 'VAR' : 'YOK - yeni oluşturulacak');
+    
+    if (!popupOverlay) {
+        console.log('Yeni popup overlay oluşturuluyor...');
+        popupOverlay = document.createElement('div');
+        popupOverlay.className = 'quiz-news-popup-overlay';
+        
+        popupOverlay.innerHTML = `
+            <div class="quiz-news-popup">
+                <button class="quiz-news-popup-close">✕</button>
+                <div class="quiz-news-popup-header">
+                    <span class="quiz-news-popup-icon">📰</span>
+                    <h3>Haber Detayı</h3>
+                </div>
+                <div class="quiz-news-popup-title"></div>
+                <div class="quiz-news-popup-text"></div>
+            </div>
+        `;
+        
+        document.body.appendChild(popupOverlay);
+        console.log('✅ Popup overlay body\'e eklendi');
+        
+        // Close button event
+        const closeBtn = popupOverlay.querySelector('.quiz-news-popup-close');
+        closeBtn.addEventListener('click', () => {
+            console.log('Close butonu tıklandı');
+            closeNewsPopup();
+        });
+        
+        // Click outside to close
+        popupOverlay.addEventListener('click', (e) => {
+            if (e.target === popupOverlay) {
+                closeNewsPopup();
+            }
+        });
+        
+        // ESC tuşu ile kapat
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && popupOverlay.classList.contains('active')) {
+                closeNewsPopup();
+            }
+        });
+    }
+    
+    // İçeriği güncelle
+    const titleEl = popupOverlay.querySelector('.quiz-news-popup-title');
+    const textEl = popupOverlay.querySelector('.quiz-news-popup-text');
+    
+    console.log('İçerik elementleri:', {
+        titleEl: !!titleEl,
+        textEl: !!textEl
+    });
+    
+    if (titleEl) {
+        titleEl.textContent = baslik;
+        console.log('✅ Başlık set edildi');
+    }
+    if (textEl) {
+        textEl.textContent = metin;
+        console.log('✅ Metin set edildi');
+    }
+    
+    // Popup'ı göster
+    console.log('Popup active class ekleniyor...');
+    popupOverlay.classList.add('active');
+    console.log('Popup classes:', popupOverlay.className);
+    console.log('Popup display style:', window.getComputedStyle(popupOverlay).display);
+    
+    console.log('✅✅✅ Haber popup açıldı! ✅✅✅');
+}
+
+function closeNewsPopup() {
+    const popupOverlay = document.querySelector('.quiz-news-popup-overlay');
+    if (popupOverlay) {
+        popupOverlay.classList.remove('active');
+        console.log('✅ Haber popup kapatıldı');
+    }
 }

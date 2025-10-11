@@ -1016,6 +1016,8 @@ class QuizQuestion(BaseModel):
     difficulty: str
     source_url: Optional[str] = None
     original_news_url: Optional[str] = None
+    baslik: Optional[str] = None  # Haber başlığı
+    metin: Optional[str] = None   # Haber metni
 
 
 class QuizStatusResponse(BaseModel):
@@ -1037,26 +1039,40 @@ class QuizAnswerResponse(BaseModel):
 
 @lru_cache(maxsize=10)
 def _load_quiz_questions(difficulty: str) -> List[Dict[str, Any]]:
-    """Quiz sorularını yükle ve cache'le"""
-    quiz_dir = Path(DATA_DIR) / "history_quiz_sorular"
+    """Güncel quiz sorularını yükle (JavaScript dosyasından)"""
+    quiz_file = Path(DATA_DIR) / "guncel_quiz" / "quiz_sorulari (1) (1).js"
     
-    # Zorluk seviyesine göre dosya isimlerini kontrol et
-    possible_files = [
-        quiz_dir / f"history_quiz_{difficulty}_20.json",
-        quiz_dir / f"history_quiz_{difficulty}_30.json",
-    ]
+    if not quiz_file.exists():
+        return []
     
-    all_questions = []
-    for file_path in possible_files:
-        if file_path.exists():
-            try:
-                questions = json.loads(file_path.read_text(encoding="utf-8"))
-                if isinstance(questions, list):
-                    all_questions.extend(questions)
-            except Exception:
-                continue
-    
-    return all_questions
+    try:
+        # JavaScript dosyasını oku
+        content = quiz_file.read_text(encoding="utf-8")
+        
+        # "const sorular = " kısmını kaldır ve JSON parse et
+        # Dosya formatı: const sorular = [{...}]; export default sorular;
+        import re
+        # JSON array kısmını çıkar
+        match = re.search(r'const sorular = (\[.*?\]);', content, re.DOTALL)
+        if not match:
+            return []
+        
+        json_str = match.group(1)
+        all_questions = json.loads(json_str)
+        
+        if not isinstance(all_questions, list):
+            return []
+        
+        # Kategori filtresi uygula (difficulty yerine kategori kullan)
+        if difficulty and difficulty != "all":
+            filtered = [q for q in all_questions if q.get("kategori") == difficulty]
+            return filtered
+        
+        return all_questions
+        
+    except Exception as e:
+        print(f"Quiz yükleme hatası: {e}")
+        return []
 
 
 def get_optional_current_user(token: Optional[str] = Depends(oauth2_scheme_optional)) -> Optional[Dict[str, Any]]:
@@ -1076,28 +1092,22 @@ def get_optional_current_user(token: Optional[str] = Depends(oauth2_scheme_optio
 @app.get("/quiz/status", response_model=QuizStatusResponse)
 def quiz_status(current_user: Optional[Dict[str, Any]] = Depends(get_optional_current_user)):
     """Quiz durumunu ve kullanıcı ilerlemesini döndür"""
-    quiz_dir = Path(DATA_DIR) / "history_quiz_sorular"
+    quiz_file = Path(DATA_DIR) / "guncel_quiz" / "quiz_sorulari (1) (1).js"
     
-    if not quiz_dir.exists():
+    if not quiz_file.exists():
         raise HTTPException(404, "Quiz soruları bulunamadı")
     
-    # Mevcut zorluk seviyelerini tespit et
-    difficulties = set()
-    total_questions = 0
+    # Tüm soruları yükle ve kategorileri tespit et
+    all_questions = _load_quiz_questions("all")
     
-    for file_path in quiz_dir.glob("history_quiz_*.json"):
-        # history_quiz_kolay_20.json -> kolay
-        parts = file_path.stem.split("_")
-        if len(parts) >= 3:
-            difficulty = parts[2]
-            difficulties.add(difficulty)
-            
-            try:
-                questions = json.loads(file_path.read_text(encoding="utf-8"))
-                if isinstance(questions, list):
-                    total_questions += len(questions)
-            except Exception:
-                continue
+    # Kategorileri topla
+    difficulties = set()
+    for q in all_questions:
+        kategori = q.get("kategori")
+        if kategori:
+            difficulties.add(kategori)
+    
+    total_questions = len(all_questions)
     
     user_progress = None
     if current_user:
@@ -1131,29 +1141,55 @@ def quiz_status(current_user: Optional[Dict[str, Any]] = Depends(get_optional_cu
 
 @app.get("/quiz/questions", response_model=List[QuizQuestion])
 def get_quiz_questions(
-    difficulty: str = Query(default="kolay", description="kolay, orta, zor"),
+    difficulty: str = Query(default="guncel", description="guncel, ekonomi, spor, dunya"),
     limit: int = Query(default=10, ge=1, le=50),
 ):
-    """Belirtilen zorluk seviyesinden quiz soruları getir"""
+    """Belirtilen kategoriden quiz soruları getir"""
     questions = _load_quiz_questions(difficulty)
     
     if not questions:
-        raise HTTPException(404, f"{difficulty} seviyesinde soru bulunamadı")
+        raise HTTPException(404, f"{difficulty} kategorisinde soru bulunamadı")
     
-    # Rastgele soru seçimi yerine ilk N soruyu döndür (gerekirse randomize edilebilir)
+    # Rastgele soru seçimi
     import random
-    selected = random.sample(questions, min(limit, len(questions)))
     
-    # Doğru cevabı gizle
+    # Geçerli soruları filtrele (hata içermeyenler)
+    valid_questions = []
+    for q in questions:
+        bosluk = q.get("bosluk_doldurma_4sik")
+        if isinstance(bosluk, dict) and "hata" not in bosluk and "soru" in bosluk:
+            valid_questions.append(q)
+    
+    if not valid_questions:
+        raise HTTPException(404, f"{difficulty} kategorisinde geçerli soru bulunamadı")
+    
+    selected = random.sample(valid_questions, min(limit, len(valid_questions)))
+    
+    # Yeni formata dönüştür ve doğru cevabı gizle
     result = []
     for q in selected:
-        q_copy = q.copy()
-        # Options'dan is_correct alanını kaldır (güvenlik)
-        if "options" in q_copy:
-            q_copy["options"] = [
-                {"text": opt.get("text", "")} for opt in q_copy["options"]
-            ]
-        result.append(q_copy)
+        bosluk = q.get("bosluk_doldurma_4sik", {})
+        
+        # Seçenekleri [{text: "..."}, {text: "..."}] formatına çevir
+        secenekler = bosluk.get("secenekler", {})
+        options = [
+            {"text": secenekler.get("A", "")},
+            {"text": secenekler.get("B", "")},
+            {"text": secenekler.get("C", "")},
+            {"text": secenekler.get("D", "")},
+        ]
+        
+        result.append({
+            "question_id": str(q.get("id")),
+            "question_text": bosluk.get("soru", ""),
+            "options": options,
+            "difficulty": q.get("kategori", difficulty),
+            "source_url": None,  # Yeni formatta URL yok
+            "original_news_url": None,
+            # Ek alanlar (frontend için)
+            "baslik": q.get("baslik"),
+            "metin": q.get("metin"),
+        })
     
     return result
 
@@ -1168,10 +1204,10 @@ def submit_quiz_answer(
     
     # Soruyu bul
     question_found = None
-    for difficulty in ["kolay", "orta", "zor"]:
-        questions = _load_quiz_questions(difficulty)
+    for kategori in ["guncel", "ekonomi", "spor", "dunya"]:
+        questions = _load_quiz_questions(kategori)
         for q in questions:
-            if q.get("question_id") == answer.question_id:
+            if str(q.get("id")) == answer.question_id:
                 question_found = q
                 break
         if question_found:
@@ -1180,12 +1216,11 @@ def submit_quiz_answer(
     if not question_found:
         raise HTTPException(404, "Soru bulunamadı")
     
-    # Doğru cevabı bul
-    correct_option = None
-    for opt in question_found.get("options", []):
-        if opt.get("is_correct"):
-            correct_option = opt.get("text")
-            break
+    # Doğru cevabı bul (yeni format)
+    bosluk = question_found.get("bosluk_doldurma_4sik", {})
+    dogru_harf = bosluk.get("dogru_cevap", "")
+    secenekler = bosluk.get("secenekler", {})
+    correct_option = secenekler.get(dogru_harf, "")
     
     is_correct = (answer.selected_option == correct_option)
     
@@ -1204,10 +1239,10 @@ def submit_quiz_answer(
                 break
         
         if not already_answered:
-            # Zorluk seviyesine göre XP
-            difficulty = question_found.get("difficulty", "kolay")
-            xp_map = {"kolay": 10, "orta": 20, "zor": 30}
-            xp_earned = xp_map.get(difficulty, 10)
+            # Kategoriye göre XP (tüm kategoriler eşit puan)
+            kategori = question_found.get("kategori", "guncel")
+            xp_map = {"guncel": 10, "ekonomi": 10, "spor": 10, "dunya": 10}
+            xp_earned = xp_map.get(kategori, 10)
             
             # XP kaydet
             event_payload = {
