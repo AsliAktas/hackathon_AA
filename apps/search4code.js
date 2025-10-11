@@ -1517,11 +1517,31 @@ async function renderFlatMapConnections() {
         path.style.cursor = 'pointer';
         path.style.transition = 'all 0.3s ease';
         
+        // Slug oluştur (AA.com.tr URL formatı için)
+        const createSlug = (text) => {
+            if (!text) return 'haber';
+            return text
+                .toLowerCase()
+                .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+                .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .substring(0, 100);
+        };
+        const newsSlug = createSlug(linkData.aciklama);
+        
         // Data attributes - Haber bilgileri
         path.dataset.category = category;
-        path.dataset.newsUrl = linkData.guid ? `https://www.aa.com.tr/tr/${linkData.guid}` : '';
+        path.dataset.newsUrl = linkData.guid ? `https://www.aa.com.tr/tr/${category}/${newsSlug}/${linkData.guid}` : '';
         path.dataset.newsTitle = linkData.aciklama || '';
         path.dataset.connectionId = connectionId;
+        
+        // DEBUG: Çizgi URL'sini kontrol et
+        console.log(`🔍 DEBUG - Çizgi URL (${processedCount}):`, {
+            url: path.dataset.newsUrl,
+            slug: newsSlug,
+            guid: linkData.guid
+        });
         
         // Hover efekti
         path.addEventListener('mouseenter', function() {
@@ -1539,12 +1559,20 @@ async function renderFlatMapConnections() {
             
             const url = this.dataset.newsUrl;
             const title = this.dataset.newsTitle;
+            const cat = this.dataset.category;
+            
+            console.log('🎯 DEBUG - Çizgi Tıklandı:', {
+                url: url,
+                category: cat,
+                title: title?.substring(0, 50) + '...',
+                hasURL: !!url
+            });
             
             if (url) {
-                console.log(`🔗 Habere yönlendiriliyor: ${title}`);
+                console.log(`✅ Çizgi URL açılıyor: ${url}`);
                 window.open(url, '_blank', 'noopener,noreferrer');
             } else {
-                console.warn('⚠️ Bu bağlantı için haber URL\'si bulunamadı');
+                console.error('❌ Çizgi için URL bulunamadı!');
             }
         });
         
@@ -1554,6 +1582,16 @@ async function renderFlatMapConnections() {
         const newsCard = document.createElement('div');
         newsCard.className = 'connection-news-card';
         newsCard.dataset.connectionId = connectionId;
+        
+        // DEBUG: Haber verisini kontrol et
+        console.log('🔍 DEBUG - Haber Kartı Oluşturuluyor:', {
+            index: processedCount,
+            guid: linkData.guid,
+            category: category,
+            aciklama: linkData.aciklama?.substring(0, 50) + '...',
+            sourceName: sourceName,
+            targetName: targetName
+        });
         
         const categoryBadge = document.createElement('span');
         categoryBadge.className = 'news-card-category';
@@ -1572,35 +1610,38 @@ async function renderFlatMapConnections() {
         newsCard.appendChild(newsTitle);
         newsCard.appendChild(newsRoute);
         
-        // Haber kartına tıklayınca çizgiyi parlat ve habere git
+        // Haber kartına tıklayınca habere git
         newsCard.addEventListener('click', function() {
-            const lineId = this.dataset.connectionId;
-            const line = document.getElementById(lineId);
-            const url = linkData.guid ? `https://www.aa.com.tr/tr/${linkData.guid}` : '';
+            // AA.com.tr için slug oluştur (Türkçe karakterleri düzelt)
+            const createSlug = (text) => {
+                if (!text) return 'haber';
+                return text
+                    .toLowerCase()
+                    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+                    .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '')
+                    .substring(0, 100);
+            };
             
-            if (line) {
-                // Tüm çizgilerin parlaklığını kaldır
-                document.querySelectorAll('.connection-line').forEach(l => {
-                    l.style.filter = 'none';
-                    l.style.opacity = '0.6';
-                });
-                
-                // Bu çizgiyi parlat
-                line.style.filter = 'drop-shadow(0 0 20px ' + color + ') brightness(1.5)';
-                line.style.opacity = '1';
-                
-                console.log(`✨ Çizgi parlatıldı: ${lineId}`);
-                
-                // 3 saniye sonra normale dön
-                setTimeout(() => {
-                    line.style.filter = 'none';
-                    line.style.opacity = '0.9';
-                }, 3000);
-            }
+            const slug = createSlug(linkData.aciklama);
+            // AA.com.tr doğru URL formatı: kategori/slug/guid
+            const url = linkData.guid ? `https://www.aa.com.tr/tr/${category}/${slug}/${linkData.guid}` : '';
+            
+            console.log('🎯 DEBUG - Haber Kartı Tıklandı:', {
+                guid: linkData.guid,
+                category: category,
+                slug: slug,
+                fullURL: url,
+                hasGuid: !!linkData.guid,
+                originalTitle: linkData.aciklama?.substring(0, 50) + '...'
+            });
             
             if (url) {
-                console.log(`🔗 Habere yönlendiriliyor: ${linkData.aciklama}`);
+                console.log(`✅ URL açılıyor: ${url}`);
                 window.open(url, '_blank', 'noopener,noreferrer');
+            } else {
+                console.error('❌ URL oluşturulamadı! linkData:', linkData);
             }
         });
         
