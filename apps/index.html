@@ -61,7 +61,7 @@ body.country-open .country-panel {
             /* Modern glassmorphic user profile */
             .user-profile {
                   position: fixed;
-                  top: 180px; /* Biraz daha aşağı - daha estetik görünüm */
+                  top: 100px; /* 20px aşağı (80px + 20px) */
                   left: 12px; /* Sol kenardan daha az boşluk */
                   right: auto;
             background: rgba(255, 255, 255, 0.08);
@@ -73,15 +73,18 @@ body.country-open .country-panel {
             border: 1px solid rgba(255, 255, 255, 0.15);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             z-index: 100;
-            width: 200px; /* Genişliği azalt */
+            width: 250px; /* Genişliği artır */
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             font-size: 14px;
             color: #ffffff;
             transition: all 0.3s ease;
+            /* %20 büyütme */
+            transform: scale(1.2);
+            transform-origin: top left;
         }
         
         .user-profile:hover {
-            transform: translateY(-2px);
+            transform: translateY(-2px) scale(1.2);
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         }
         
@@ -90,12 +93,25 @@ body.country-open .country-panel {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            object-fit: contain;
+            flex-shrink: 0;
         }
         
         #displayName { 
             font-weight: 700;
             font-size: 16px;
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info > span:last-child {
+            position: relative;
+            top: 1px;
         }
         
         .xp-bar-container { 
@@ -995,8 +1011,9 @@ body.country-open .country-panel {
 
       <div class="user-profile">
         <div class="user-info">
+            <img src="YK_Logo.jpeg" alt="Profile" class="user-avatar">
             <span id="displayName">Kullanıcı Yükleniyor...</span>
-            <span>| Seviye: <span id="userLevel">...</span></span>
+            <span>Seviye: <span id="userLevel">...</span></span>
         </div>
             <div class="xp-bar-container">
                   <div id="xpProgressBar" class="xp-bar-progress"></div>

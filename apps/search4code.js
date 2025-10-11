@@ -193,16 +193,23 @@ let globeGroup, globeColorMesh, globeStrokesMesh, globeSelectionOuterMesh;
 const svgViewBox = [2000, 1000];
 const offsetY = -.1;
 
-const params = {
+// LocalStorage'dan ayarları yükle
+const GLOBE_SETTINGS_KEY = 'globe_settings';
+const savedSettings = localStorage.getItem(GLOBE_SETTINGS_KEY);
+const defaultSettings = {
     strokeColor: "#111111",
     defaultColor: "#9a9591",
     hoverColor: "#00C9A2",
     fogColor: "#e4e5e6",
     fogDistance: 2.65,
-    strokeWidth: 0.75,  // Optimal sınır kalınlığı
+    autoRotateSpeed: 0.5,
+    strokeWidth: 0.75,
     hiResScalingFactor: 2,
     lowResScalingFactor: .7
-}
+};
+
+// Kaydedilmiş ayarları kullan veya varsayılanları kullan
+const params = savedSettings ? { ...defaultSettings, ...JSON.parse(savedSettings) } : defaultSettings;
 
 const importanceColorStops = [
     { stop: 0.0, color: [16, 185, 129] },    // Yeşil - çok az önemli (1-2)
@@ -831,7 +838,7 @@ function bootstrap() {
         
         initUserProfile();
         initScene();
-        createControls();
+        // createControls(); // Kalıcı ayarlar localStorage'da olduğu için GUI kaldırıldı
         loadCountryScores()
             .then(() => {
                 applyCountryImportanceColors();
@@ -931,8 +938,8 @@ function initScene() {
     scene = new THREE.Scene();
     scene.fog = new THREE.Fog(params.fogColor, 0, params.fogDistance);
 
-    // Kamera boyutları ve pozisyonu küre büyümesine göre ayarlandı
-    camera = new THREE.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, 0, 3.5);
+    // Kamera boyutları küçültülerek globe %30 büyütüldü (1.5 / 1.3 ≈ 1.15)
+    camera = new THREE.OrthographicCamera(-1.15, 1.15, 1.15, -1.15, 0, 3.5);
     camera.position.z = 1.6;  // 1.3'ten 1.6'ya artırıldı
 
     globeGroup = new THREE.Group();
@@ -1463,7 +1470,8 @@ function createOrbitControls() {
     controls.minPolarAngle = .46 * Math.PI;
     controls.maxPolarAngle = .46 * Math.PI;
     controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.4;
+    // Kaydedilmiş ayardan yükle veya varsayılan değeri kullan
+    controls.autoRotateSpeed = params.autoRotateSpeed || 0.4;
 
     controls.addEventListener("start", () => {
         isDragging = true;
@@ -2874,9 +2882,9 @@ function render() {
 }
 
 function updateSize() {
-    // Canvas boyutu artırıldı: 500'den 700'e, padding 50'den 20'ye
-    // Böylece harita ekranda daha fazla yer kaplıyor
-    const side = Math.min(700, Math.min(window.innerWidth, window.innerHeight) - 20);
+    // Globe tam ekran yüksekliğinde - üstten alta kadar
+    // Header (48px) ve biraz padding (20px) çıkarılıyor
+    const side = Math.min(window.innerWidth - 40, window.innerHeight - 68);
     containerEl.style.width = side + "px";
     containerEl.style.height = side + "px";
     renderer.setSize(side, side);
@@ -2888,30 +2896,57 @@ function createControls() {
 	
 	 gui.close();
 	
+    // Ayarları kaydetme fonksiyonu
+    const saveSettings = () => {
+        const settingsToSave = {
+            strokeColor: params.strokeColor,
+            defaultColor: params.defaultColor,
+            hoverColor: params.hoverColor,
+            fogColor: params.fogColor,
+            fogDistance: params.fogDistance,
+            autoRotateSpeed: controls.autoRotateSpeed
+        };
+        localStorage.setItem(GLOBE_SETTINGS_KEY, JSON.stringify(settingsToSave));
+        console.log('⚙️ Globe settings saved:', settingsToSave);
+    };
+	
     // rotation speed control
     try {
-        gui.add(controls, "autoRotateSpeed", 0, 3).name("rotate speed");
+        gui.add(controls, "autoRotateSpeed", 0, 3)
+            .name("rotate speed")
+            .onChange(saveSettings);
     } catch (e) {
         // ignore if controls not ready
     }
 
     gui.addColor(params, "strokeColor")
-        .onChange(prepareHiResTextures)
+        .onChange(() => {
+            prepareHiResTextures();
+            saveSettings();
+        })
         .name("stroke")
     gui.addColor(params, "defaultColor")
-        .onChange(prepareHiResTextures)
+        .onChange(() => {
+            prepareHiResTextures();
+            saveSettings();
+        })
         .name("color")
     gui.addColor(params, "hoverColor")
-        .onChange(prepareLowResTextures)
+        .onChange(() => {
+            prepareLowResTextures();
+            saveSettings();
+        })
         .name("highlight")
     gui.addColor(params, "fogColor")
         .onChange(() => {
             scene.fog = new THREE.Fog(params.fogColor, 0, params.fogDistance);
+            saveSettings();
         })
         .name("fog");
     gui.add(params, "fogDistance", 1, 4)
         .onChange(() => {
             scene.fog = new THREE.Fog(params.fogColor, 0, params.fogDistance);
+            saveSettings();
         })
         .name("fog distance");
 }
@@ -4710,9 +4745,7 @@ function renderTickerNews() {
 
         track.innerHTML = `
             <span class="ticker-news-item">
-                <span class="ticker-exclamation">❗</span>
                 <span class="ticker-news-content">Yüksek öneme sahip haber şu anda bulunmuyor</span>
-                <span class="ticker-exclamation">❗</span>
             </span>
         `;
         return;
@@ -4722,7 +4755,7 @@ function renderTickerNews() {
     console.log('🎨 [TICKER] Rendering', tickerNewsData.length, 'news items');
     
     const newsItems = tickerNewsData.map((article, index) => {
-        // Haber başlığı - sadece içerik, ünlem işaretleri ayrı
+        // Haber başlığı - modern separator ile
         const title = article.title || 'Başlıksız Haber';
         const url = article.url || '#';
         
@@ -4736,9 +4769,8 @@ function renderTickerNews() {
                rel="noopener noreferrer" 
                class="ticker-news-item"
                data-article-url="${url}">
-                <span class="ticker-exclamation">❗</span>
                 <span class="ticker-news-content">${title}</span>
-                <span class="ticker-exclamation">❗</span>
+                <span class="ticker-separator">•</span>
             </a>
         `;
     }).join('');
