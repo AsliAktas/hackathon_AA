@@ -3026,11 +3026,41 @@ body.quiz-open .quiz-overlay {
     text-align: left;
 }
 
+.quiz-results-list {
+    max-height: 400px;
+    overflow-y: auto;
+    margin: 20px 0;
+    padding-right: 8px;
+}
+
+.quiz-results-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.quiz-results-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+}
+
+.quiz-results-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+.quiz-results-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
 .quiz-result-item {
     padding: 12px 16px;
     margin-bottom: 8px;
     border-radius: 8px;
     border-left: 4px solid;
+    transition: transform 0.2s ease;
+}
+
+.quiz-result-item:hover {
+    transform: translateX(4px);
 }
 
 .quiz-result-item.correct {

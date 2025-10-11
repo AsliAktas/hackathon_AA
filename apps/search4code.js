@@ -3759,17 +3759,6 @@ async function openQuiz() {
     quizResults.classList.add('hidden');
 
     try {
-        // Quiz durumunu kontrol et
-        const statusResponse = await fetch(`${API_BASE_URL}/quiz/status`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        if (!statusResponse.ok) {
-            throw new Error('Quiz durumu kontrol edilemedi');
-        }
-
-        const statusData = await statusResponse.json();
-        
         // Okunan haber sayısını kontrol et (minimum 5 olmalı)
         const readCount = readArticles.size;
         if (readCount < 5) {
@@ -3778,17 +3767,65 @@ async function openQuiz() {
             return;
         }
         
+        // Quiz sorularını local dosyadan al
+        console.log('🔍 DEBUG: window.quizSorulari kontrolü:');
+        console.log('   typeof window.quizSorulari:', typeof window.quizSorulari);
+        console.log('   window.quizSorulari:', window.quizSorulari);
+        console.log('   Array.isArray:', Array.isArray(window.quizSorulari));
+        
+        if (!window.quizSorulari || !Array.isArray(window.quizSorulari)) {
+            console.error('❌ Quiz soruları yüklenemedi!');
+            console.error('   Tüm window özellikleri:', Object.keys(window).filter(k => k.includes('quiz') || k.includes('soru')));
+            throw new Error('Quiz soruları yüklenmemiş! quiz_sorulari.js dosyasını kontrol edin.');
+        }
+        
+        console.log(`📚 Quiz soruları yüklendi: ${window.quizSorulari.length} toplam soru`);
+        
         // Okunan haber sayısı kadar soru al (maksimum 10)
         const questionCount = Math.min(readCount, 10);
-        const questionsResponse = await fetch(`${API_BASE_URL}/quiz/questions?difficulty=guncel&limit=${questionCount}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
+        
+        // Tüm kategorilerden geçerli sorular al
+        const allQuestions = window.quizSorulari.filter(q => {
+            // Hatalı soruları ve eksik field'ları filtrele
+            if (q.hata) return false;
+            if (!q.bosluk_doldurma_4sik) return false;
+            if (!q.bosluk_doldurma_4sik.secenekler) return false;
+            if (!q.bosluk_doldurma_4sik.soru) return false;
+            if (!q.bosluk_doldurma_4sik.dogru_cevap) return false;
+            
+            const opts = q.bosluk_doldurma_4sik.secenekler;
+            if (!opts.A || !opts.B || !opts.C || !opts.D) return false;
+            
+            return true;
         });
-
-        if (!questionsResponse.ok) {
-            throw new Error('Quiz soruları çekilemedi');
+        
+        console.log(`✅ ${allQuestions.length} geçerli soru bulundu`);
+        
+        if (allQuestions.length === 0) {
+            throw new Error('Kullanılabilir quiz sorusu bulunamadı!');
         }
-
-        const questions = await questionsResponse.json();
+        
+        // Random sorular seç
+        const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
+        const selectedQuestions = shuffled.slice(0, questionCount);
+        
+        console.log(`✅ ${selectedQuestions.length} soru seçildi (${questionCount} istendi)`);
+        
+        // Soruları API formatına dönüştür
+        const questions = selectedQuestions.map(q => ({
+            id: q.id,
+            category: q.kategori,
+            baslik: q.baslik,
+            metin: q.metin,
+            question: q.bosluk_doldurma_4sik.soru,
+            options: [
+                q.bosluk_doldurma_4sik.secenekler.A,
+                q.bosluk_doldurma_4sik.secenekler.B,
+                q.bosluk_doldurma_4sik.secenekler.C,
+                q.bosluk_doldurma_4sik.secenekler.D
+            ],
+            correct_answer: q.bosluk_doldurma_4sik.secenekler[q.bosluk_doldurma_4sik.dogru_cevap]
+        }));
         
         currentQuizData = {
             questions: questions,
@@ -3802,7 +3839,7 @@ async function openQuiz() {
         startQuiz();
     } catch (error) {
         console.error("Quiz yükleme hatası:", error);
-        alert('Quiz yüklenirken bir hata oluştu. Lütfen tekrar deneyin.');
+        alert('Quiz yüklenirken bir hata oluştu: ' + error.message);
         closeQuiz();
     }
 }
@@ -3845,7 +3882,7 @@ function showQuestion(index) {
     console.log('showQuestion çağrıldı - index:', index);
     
     const question = currentQuizData.questions[index];
-    console.log('Gösterilecek soru:', question.question_text);
+    console.log('Gösterilecek soru:', question.question);
     
     // Update progress
     quizProgressText.textContent = `Soru ${index + 1} / ${currentQuizData.questions.length}`;
@@ -3853,7 +3890,7 @@ function showQuestion(index) {
     quizProgressFill.style.width = `${progress}%`;
     
     // Show question text
-    quizQuestionText.textContent = question.question_text;
+    quizQuestionText.textContent = question.question;
     
     // Clear and create options
     quizOptions.innerHTML = '';
@@ -3862,12 +3899,12 @@ function showQuestion(index) {
     question.options.forEach((option, optionIndex) => {
         const button = document.createElement('button');
         button.className = 'quiz-option';
-        button.textContent = option.text;
-        button.dataset.questionId = question.question_id;
+        button.textContent = option; // option direkt string
+        button.dataset.questionId = question.id; // question_id yerine id
         button.dataset.optionIndex = optionIndex;
         
         button.addEventListener('click', () => {
-            console.log('Quiz option tıklandı:', option.text);
+            console.log('Quiz option tıklandı:', option);
             selectOption(button, optionIndex);
         });
         
@@ -3946,72 +3983,68 @@ async function selectOption(selectedButton, optionIndex) {
         userAnswers.push(answerData);
     }
     
-    // Check answer with API
+    // Check answer locally (no API call)
     try {
         const question = currentQuizData.questions[currentQuestionIndex];
-        const selectedOptionText = question.options[optionIndex].text;
+        const selectedOptionText = question.options[optionIndex];
+        const correctAnswer = question.correct_answer;
         
-        const response = await fetch(`${API_BASE_URL}/quiz/answer`, {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                question_id: questionId,
-                selected_option: selectedOptionText
-            })
-        });
+        // Local kontrolü yap
+        const isCorrect = selectedOptionText === correctAnswer;
+        const xpEarned = isCorrect ? 10 : 0; // Doğru cevap = 10 XP
         
-        if (response.ok) {
-            const result = await response.json();
-            
-            // Update answer data with result
-            const answerIndex = userAnswers.findIndex(a => a.question_id === questionId);
-            if (answerIndex >= 0) {
-                userAnswers[answerIndex].is_correct = result.correct;
-                userAnswers[answerIndex].xp_earned = result.xp_earned || 0;
-            }
-            
-            // Show correct/wrong feedback
-            if (result.correct) {
-                selectedButton.classList.add('correct');
-                selectedButton.classList.remove('wrong');
-            } else {
-                selectedButton.classList.add('wrong');
-                // Also show the correct answer
-                if (result.correct_answer) {
-                    const allOptions = quizOptions.querySelectorAll('.quiz-option');
-                    allOptions.forEach(btn => {
-                        if (btn.textContent === result.correct_answer) {
-                            btn.classList.add('correct');
-                        }
-                    });
-                }
-            }
-            
-            // Enable next button and show news detail button after a short delay
-            console.log('Cevap işlendi, Next butonu aktif ediliyor ve haber detay butonu gösteriliyor...');
-            setTimeout(() => {
-                quizNextBtn.disabled = false;
-                console.log('Next butonu aktif edildi');
-                
-                // Haber detay butonunu göster
-                const newsDetailBtn = quizOptions.querySelector('.quiz-news-detail-btn');
-                if (newsDetailBtn) {
-                    newsDetailBtn.style.display = 'block';
-                    console.log('📰 Haber detay butonu gösterildi - display:', newsDetailBtn.style.display);
-                    console.log('Buton text:', newsDetailBtn.innerHTML);
-                    console.log('Buton dataset:', newsDetailBtn.dataset.baslik);
-                } else {
-                    console.error('❌ Haber detay butonu bulunamadı!');
-                }
-            }, 800);
-        } else {
-            console.error('API cevap hatası:', response.status, response.statusText);
-            // Fallback: just enable next button
-            quizNextBtn.disabled = false;
+        // Update answer data with result
+        const answerIndex = userAnswers.findIndex(a => a.question_id === questionId);
+        if (answerIndex >= 0) {
+            userAnswers[answerIndex].is_correct = isCorrect;
+            userAnswers[answerIndex].xp_earned = xpEarned;
+            userAnswers[answerIndex].selected_answer = selectedOptionText; // Kullanıcının seçtiği cevap metni
+            userAnswers[answerIndex].correct_answer = correctAnswer; // Doğru cevap metni
         }
+        
+        console.log(`📝 Cevap kontrol edildi: ${isCorrect ? '✅ Doğru' : '❌ Yanlış'} (${xpEarned} XP)`);
+        
+        // Show correct/wrong feedback
+        if (isCorrect) {
+            selectedButton.classList.add('correct');
+            selectedButton.classList.remove('wrong');
+        } else {
+            selectedButton.classList.add('wrong');
+            // Also show the correct answer
+            const allOptions = quizOptions.querySelectorAll('.quiz-option');
+            allOptions.forEach(btn => {
+                if (btn.textContent === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+        
+        // XP'yi backend'e kaydet (opsiyonel, auth varsa)
+        if (authState?.token && isCorrect) {
+            try {
+                await grantXp('quiz_correct', `quiz:${questionId}`, xpEarned);
+            } catch (err) {
+                console.warn('XP kaydedilemedi:', err);
+            }
+        }
+        
+        // Enable next button and show news detail button after a short delay
+        console.log('Cevap işlendi, Next butonu aktif ediliyor ve haber detay butonu gösteriliyor...');
+        setTimeout(() => {
+            quizNextBtn.disabled = false;
+            console.log('Next butonu aktif edildi');
+            
+            // Haber detay butonunu göster
+            const newsDetailBtn = quizOptions.querySelector('.quiz-news-detail-btn');
+            if (newsDetailBtn) {
+                newsDetailBtn.style.display = 'block';
+                console.log('📰 Haber detay butonu gösterildi - display:', newsDetailBtn.style.display);
+                console.log('Buton text:', newsDetailBtn.innerHTML);
+                console.log('Buton dataset:', newsDetailBtn.dataset.baslik);
+            } else {
+                console.error('❌ Haber detay butonu bulunamadı!');
+            }
+        }, 800);
     } catch (error) {
         console.error('Cevap kontrol hatası:', error);
         // Fallback: just enable next button
@@ -4229,32 +4262,104 @@ function showQuizResults(result) {
         console.log('========================================');
     });
 
-    // Show results list
+    // Show results list - Her sorunun detaylarını göster
     const resultsList = document.querySelector('#quizResultsList');
+    
+    console.log('📋 Results List Debug:', {
+        resultsListElement: !!resultsList,
+        resultResults: result.results,
+        resultResultsLength: result.results?.length,
+        userAnswersLength: userAnswers.length,
+        currentQuizDataQuestionsLength: currentQuizData?.questions?.length
+    });
+    
+    if (!resultsList) {
+        console.error('❌ quizResultsList elementi bulunamadı!');
+        return;
+    }
+    
     resultsList.innerHTML = '';
 
     if (result.results && Array.isArray(result.results)) {
+        console.log(`🔄 ${result.results.length} sonuç işlenecek...`);
+        
         result.results.forEach((res, index) => {
-            const question = currentQuizData.questions.find(q => q.question_id === res.question_id);
-            if (!question) return;
+            console.log(`  📌 Soru ${index + 1} işleniyor:`, res);
+            
+            // userAnswers'dan detaylı bilgi al
+            const userAnswer = userAnswers[index];
+            if (!userAnswer) {
+                console.warn(`  ⚠️ userAnswer[${index}] bulunamadı`);
+                return;
+            }
+            
+            console.log(`  ✓ userAnswer bulundu:`, userAnswer);
+            
+            // question_id string veya number olabilir, ikisini de dene
+            const questionId = userAnswer.question_id;
+            const question = currentQuizData.questions.find(q => {
+                return String(q.id) === String(questionId);
+            });
+            
+            if (!question) {
+                console.warn(`  ⚠️ Question bulunamadı (ID: ${questionId})`);
+                console.warn(`  Available question IDs:`, currentQuizData.questions.map(q => q.id));
+                return;
+            }
+            
+            console.log(`  ✓ Question bulundu:`, question);
 
             const div = document.createElement('div');
             div.className = `quiz-result-item ${res.is_correct ? 'correct' : 'wrong'}`;
             
             const icon = res.is_correct ? '✅' : '❌';
             const status = res.is_correct ? 'Doğru' : 'Yanlış';
+            const xpText = res.is_correct ? '<span style="color: #fbbf24;">+10 XP</span>' : '<span style="color: #9ca3af;">0 XP</span>';
+            
+            // Kullanıcının seçtiği ve doğru cevabı bul
+            let selectedAnswer = userAnswer.selected_answer;
+            let correctAnswer = userAnswer.correct_answer || question.correct_answer;
+            
+            // Eğer selected_answer yoksa, selected_option_index'den al
+            if (!selectedAnswer && userAnswer.selected_option_index !== undefined) {
+                selectedAnswer = question.options[userAnswer.selected_option_index];
+            }
+            
+            selectedAnswer = selectedAnswer || 'Yanıtlanmadı';
+            
+            console.log(`  🔍 Cevap bilgileri:`, {
+                selectedAnswer,
+                correctAnswer,
+                isCorrect: res.is_correct
+            });
             
             div.innerHTML = `
-                <div style="font-weight: 600; margin-bottom: 4px;">
-                    ${icon} Soru ${index + 1}: ${status}
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <div style="font-weight: 600;">
+                        ${icon} Soru ${index + 1}: ${status}
+                    </div>
+                    <div style="font-size: 14px;">
+                        ${xpText}
+                    </div>
                 </div>
-                <div style="font-size: 12px; color: #cbd5e0;">
-                    ${question.question_text}
+                <div style="font-size: 13px; color: #cbd5e0; margin-bottom: 8px; line-height: 1.4;">
+                    ${question.question}
+                </div>
+                <div style="font-size: 12px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <div style="color: ${res.is_correct ? '#10b981' : '#ef4444'}; margin-bottom: 3px;">
+                        <strong>Sizin Cevabınız:</strong> ${selectedAnswer}
+                    </div>
+                    ${!res.is_correct ? `<div style="color: #10b981;"><strong>Doğru Cevap:</strong> ${correctAnswer}</div>` : ''}
                 </div>
             `;
             
             resultsList.appendChild(div);
+            console.log(`  ✅ Soru ${index + 1} eklendi`);
         });
+        
+        console.log(`✅ Toplam ${resultsList.children.length} soru kartı oluşturuldu`);
+    } else {
+        console.warn('⚠️ result.results yok veya array değil');
     }
     
     // Quiz sonucunu kaydet
