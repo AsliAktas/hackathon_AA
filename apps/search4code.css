@@ -17,7 +17,7 @@
 
 .news-ticker-container {
     position: fixed;
-    top: 76px;
+    top: 0px;
     left: 0;
     width: 100%;
     height: 48px;
@@ -300,7 +300,7 @@ body {
     transform: translateY(-3px);
 }
 
-/* Bottom Actions Container - Leaderboard & Quiz (Liquid Glass) */
+/* Bottom Actions Container - Leaderboard & Quiz & Quiz Analysis (Liquid Glass) */
 .bottom-actions-container {
     position: fixed;
     bottom: 30px;
@@ -332,6 +332,7 @@ body {
 .bottom-btn-wrapper {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 12px;
     position: relative;
 }
@@ -350,6 +351,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 #leaderboardBtn:hover {
@@ -361,30 +363,55 @@ body {
     transform: scale(0.95);
 }
 
-.bottom-btn-wrapper.quiz-wrapper #quizBtn {
+#quizAnalysisBtn {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     border: none;
     color: white;
-    font-size: 28px;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
+    font-size: 24px;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    z-index: 2;
+    flex-shrink: 0;
 }
 
-.bottom-btn-wrapper.quiz-wrapper #quizBtn:hover {
+#quizAnalysisBtn:hover {
     transform: scale(1.05);
     box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
 }
 
-.bottom-btn-wrapper.quiz-wrapper #quizBtn:active {
+#quizAnalysisBtn:active {
+    transform: scale(0.95);
+}
+
+#quizBtn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    font-size: 24px;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+#quizBtn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+#quizBtn:active {
     transform: scale(0.95);
 }
 
@@ -396,43 +423,10 @@ body {
     letter-spacing: 0.5px;
 }
 
-/* Quiz Progress Circle - 5 parça butonun çevresinde (haber okuma için) */
-.bottom-btn-wrapper.quiz-wrapper .quiz-progress-circle {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    transform: translateY(-50%);
-    width: 76px;
-    height: 76px;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.bottom-btn-wrapper.quiz-wrapper .quiz-progress-circle svg {
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
-}
-
-.bottom-btn-wrapper.quiz-wrapper .quiz-progress-segment {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.2);
-    stroke-width: 5;
-    stroke-linecap: round;
-    transition: all 0.4s ease;
-}
-
-.bottom-btn-wrapper.quiz-wrapper .quiz-progress-segment.read {
-    stroke: #4CAF50;
-    filter: drop-shadow(0 0 6px rgba(76, 217, 100, 0.8));
-}
-
-/* Quiz badge (haber sayacı) kaldırıldı */
-
 /* Top-center search bar */
 .top-search {
     position: fixed;
-    top: 16px;
+    top: 94px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 150;
@@ -492,8 +486,8 @@ body {
 /* Seviye Rozetleri (Metalik - altta) */
 .profile-badges {
     position: fixed;
-    left: 12px;
-    top: 355px; /* İlk Kez rozetlerinin altında, düzenli aralık */
+    right: 12px;
+    top: 385px; /* İlk Kez rozetlerinin altında, düzenli aralık */
     width: auto; /* İçeriğe göre genişlik */
     min-width: 220px;
     background: rgba(255,255,255,0.02);
@@ -515,8 +509,8 @@ body {
 /* İlk Kez Rozetleri (Parlak - üstte) */
 .achievement-panel {
     position: fixed;
-    left: 12px;
-    top: 220px; /* User-profile'ın altında, biraz boşluklu */
+    right: 12px;
+    top: 250px; /* User-profile'ın altında, biraz boşluklu */
     width: auto; /* İçeriğe göre genişlik */
     min-width: 220px;
     background: rgba(255,255,255,0.02);
@@ -784,7 +778,7 @@ body {
 /* Modern container for the globe with glassmorphic frame */
 .globe-wrapper {
     /* pull the globe-up more so it's positioned higher on the page */
-    margin-top: -40px; /* Daha az yukarı çek, daha merkezi konum */
+    margin-top: -10px; /* Daha az yukarı çek, alttaki butonlara daha yakın */
     margin-bottom: 80vh; /* Alt boşluk - scroll için alan */
     position: relative;
     padding: 8px;

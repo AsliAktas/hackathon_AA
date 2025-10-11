@@ -222,6 +222,8 @@ let lastIntersectionPoint = null;
 let storedCameraState = null;
 let cameraZoomTween = null;
 let globeRotationTween = null;
+let isDragging = false;
+let dragStartTime = 0;
 
 const baseMaterialOpacity = {
     color: 1,
@@ -925,6 +927,20 @@ function initScene() {
     prepareHiResTextures();
     prepareLowResTextures();
 
+    // Globe üzerine gelindiğinde dönmeyi durdur, çıkıldığında başlat
+    if (canvasEl) {
+        canvasEl.addEventListener('mouseenter', () => {
+            if (controls && controls.autoRotate) {
+                controls.autoRotate = false;
+            }
+        });
+        
+        canvasEl.addEventListener('mouseleave', () => {
+            if (controls && !storedCameraState) {
+                controls.autoRotate = true;
+            }
+        });
+    }
 
     updateSize();
 
@@ -1346,6 +1362,8 @@ function createOrbitControls() {
     controls.autoRotateSpeed = 0.4;
 
     controls.addEventListener("start", () => {
+        isDragging = true;
+        dragStartTime = Date.now();
         isHoverable = false;
         pointer = new THREE.Vector2(-1, -1);
         gsap.to(globeGroup.scale, {
@@ -1357,8 +1375,21 @@ function createOrbitControls() {
         })
     });
     controls.addEventListener("end", () => {
-        console.log("Küre çevirme bitti. Tıklama anında aktif edildi!");
-        isHoverable = true;
+        const dragDuration = Date.now() - dragStartTime;
+        isDragging = false;
+        
+        // Eğer sürükleme 150ms'den uzun sürdüyse, bu bir döndürme işlemidir
+        // Kısa sürükleme veya tıklama durumunda seçime izin ver
+        if (dragDuration > 150) {
+            console.log("Küre döndürme algılandı, seçim devre dışı");
+            // Kısa bir gecikme ile isHoverable'ı aktif et
+            setTimeout(() => {
+                isHoverable = true;
+            }, 100);
+        } else {
+            console.log("Tıklama algılandı, seçim aktif");
+            isHoverable = true;
+        }
 
         gsap.to(globeGroup.scale, {
             duration: .6,
@@ -2108,7 +2139,8 @@ function computeFocusVectorFromIdx(idx) {
     const centerX = bbox.x + bbox.width / 2;
     const centerY = bbox.y + bbox.height / 2;
     const u = centerX / svgViewBox[0];
-    const v = centerY / svgViewBox[1];
+    // offsetY'yi ekle - updateMap fonksiyonuyla aynı formül
+    const v = (centerY / svgViewBox[1] - offsetY);
     const longitude = (u - 0.5) * Math.PI * 2;
     const latitude = (0.5 - v) * Math.PI;
     const x = Math.cos(latitude) * Math.sin(longitude);
@@ -2121,14 +2153,17 @@ function focusGlobeOnCountry(point = null) {
     if (!globeGroup || !camera) return;
 
     let focusVector = null;
-    if (point instanceof THREE.Vector3) {
+    
+    // Öncelikle ülke indeksinden merkez noktasını al (daha doğru)
+    if (!focusVector && typeof selectedCountryIdx === "number") {
+        focusVector = computeFocusVectorFromIdx(selectedCountryIdx);
+    }
+
+    // Eğer tıklama noktası varsa onu kullan
+    if (!focusVector && point instanceof THREE.Vector3) {
         globeGroup.updateMatrixWorld();
         const localPoint = globeGroup.worldToLocal(point.clone());
         focusVector = localPoint.normalize();
-    }
-
-    if (!focusVector && typeof selectedCountryIdx === "number") {
-        focusVector = computeFocusVectorFromIdx(selectedCountryIdx);
     }
 
     if (!focusVector && lastIntersectionPoint) {
@@ -2165,11 +2200,12 @@ function focusGlobeOnCountry(point = null) {
         controls.autoRotate = false;
     }
 
-    const targetZoom = storedCameraState.zoom * 1.25;
+    // Daha az zoom yap - 1.35x daha dengeli
+    const targetZoom = storedCameraState.zoom * 1.35;
     if (cameraZoomTween) cameraZoomTween.kill();
     cameraZoomTween = gsap.to(camera, {
         duration: 1.0,
-        zoom: Math.min(targetZoom, 2.0),
+        zoom: Math.min(targetZoom, 1.8),
         onUpdate: () => camera.updateProjectionMatrix(),
         ease: "power2.inOut"
     });

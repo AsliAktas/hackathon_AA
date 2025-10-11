@@ -61,7 +61,7 @@ body.country-open .country-panel {
             /* Modern glassmorphic user profile */
             .user-profile {
                   position: fixed;
-                  top: 130px; /* 100-150px aşağı kaydırıldı */
+                  top: 180px; /* Biraz daha aşağı - daha estetik görünüm */
                   left: 12px; /* Sol kenardan daha az boşluk */
                   right: auto;
             background: rgba(255, 255, 255, 0.08);
@@ -78,7 +78,6 @@ body.country-open .country-panel {
             font-size: 14px;
             color: #ffffff;
             transition: all 0.3s ease;
-            position: relative;
         }
         
         .user-profile:hover {
@@ -152,55 +151,6 @@ body.country-open .country-panel {
         }
         
       /* Modern leaderboard button - inside user profile */
-      /* Quiz button - next to logout */
-      #quizBtn { 
-        position: static;
-        margin-top: 16px;
-        margin-left: 12px;
-        background: rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(20px) saturate(180%);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 50%;
-        width: 48px;
-        height: 48px;
-        font-size: 22px;
-        cursor: pointer;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        transition: all 0.3s ease;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-      }
-      
-      #quizBtn:hover {
-        transform: translateY(-3px) scale(1.05);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
-      }
-      
-      #quizBtn:active {
-        transform: translateY(-1px) scale(1);
-      }
-
-      #quizBtn .quiz-badge {
-        position: absolute;
-        top: -4px;
-        right: -4px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        font-size: 10px;
-        font-weight: bold;
-        padding: 2px 5px;
-        border-radius: 8px;
-        border: 2px solid rgba(10, 10, 10, 0.9);
-        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.5);
-      }
-
-      #quizBtn.completed {
-        background: rgba(76, 175, 80, 0.2);
-        border-color: rgba(76, 175, 80, 0.4);
-      }
       
       /* Button container for logout + quiz */
       .button-container {
@@ -1054,15 +1004,14 @@ body.country-open .country-panel {
             </div>
         <div class="button-container">
             <button type="button" id="logoutBtn" class="logout-btn">Çıkış Yap</button>
-            <button id="quizAnalysisBtn" title="Quiz Analizi">📊</button>
         </div>
         
             </div>
 
-            <!-- Achievements: İlk Kez.. (Üstte, parlak olanlar) -->
-            <div class="achievement-panel" aria-label="İlk Kez Rozetleri">
-                  <h3 class="badge-title">İlk Kez..</h3>
-                  <div id="achievementContainer" class="badge-container" aria-hidden="false" title="İlk Kez Rozetleri">
+            <!-- Achievements: Günlük Rozetler (Üstte, parlak olanlar) -->
+            <div class="achievement-panel" aria-label="Günlük Rozetler">
+                  <h3 class="badge-title">Günlük Rozetler</h3>
+                  <div id="achievementContainer" class="badge-container" aria-hidden="false" title="Günlük Rozetler">
                         <!-- İlk quiz, ilk haber gibi rozetler JS ile buraya eklenecek -->
                   </div>
             </div>
@@ -2072,39 +2021,25 @@ body.country-open .country-panel {
         🎧
     </button>
 
-    <!-- Bottom Action Buttons (Leaderboard + Quiz) -->
+    <!-- Bottom Action Buttons (Quiz + Leaderboard + Quiz Analysis) -->
     <div class="bottom-actions-container">
+        <div class="bottom-btn-wrapper">
+            <button id="quizBtn" title="Quiz - 5 Haber Oku">
+                🎯
+            </button>
+            <span class="bottom-btn-label">Quiz</span>
+        </div>
         <div class="bottom-btn-wrapper">
             <button id="leaderboardBtn" title="Liderlik Tablosu">
                 🏆
             </button>
             <span class="bottom-btn-label">Leaderboard</span>
         </div>
-        <div class="bottom-btn-wrapper quiz-wrapper">
-            <div class="quiz-progress-circle">
-                <svg viewBox="0 0 100 100" class="progress-ring">
-                    <!-- 5 parça - her okunan haber için 1 parça renklenecek -->
-                    <!-- Parça 1: 0° - 60° -->
-                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                            stroke-dasharray="42 209.4" stroke-dashoffset="0" data-index="0" />
-                    <!-- Parça 2: 72° - 132° -->
-                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                            stroke-dasharray="42 209.4" stroke-dashoffset="-50.26" data-index="1" />
-                    <!-- Parça 3: 144° - 204° -->
-                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                            stroke-dasharray="42 209.4" stroke-dashoffset="-100.52" data-index="2" />
-                    <!-- Parça 4: 216° - 276° -->
-                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                            stroke-dasharray="42 209.4" stroke-dashoffset="-150.78" data-index="3" />
-                    <!-- Parça 5: 288° - 348° -->
-                    <circle class="quiz-progress-segment" cx="50" cy="50" r="40" 
-                            stroke-dasharray="42 209.4" stroke-dashoffset="-201.04" data-index="4" />
-                </svg>
-            </div>
-            <button id="quizBtn" title="Quiz - 5 Haber Oku">
-                🎯
+        <div class="bottom-btn-wrapper">
+            <button id="quizAnalysisBtn" title="Quiz Analizi">
+                📊
             </button>
-            <span class="bottom-btn-label">Quiz</span>
+            <span class="bottom-btn-label">Analiz</span>
         </div>
     </div>
 
