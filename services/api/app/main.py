@@ -1040,7 +1040,7 @@ class QuizAnswerResponse(BaseModel):
 @lru_cache(maxsize=10)
 def _load_quiz_questions(difficulty: str) -> List[Dict[str, Any]]:
     """Güncel quiz sorularını yükle (JavaScript dosyasından)"""
-    quiz_file = Path(DATA_DIR) / "guncel_quiz" / "quiz_sorulari (1) (1).js"
+    quiz_file = Path(DATA_DIR) / "guncel_quiz" / "quiz_sorulari.js"
     
     if not quiz_file.exists():
         return []
@@ -1092,7 +1092,7 @@ def get_optional_current_user(token: Optional[str] = Depends(oauth2_scheme_optio
 @app.get("/quiz/status", response_model=QuizStatusResponse)
 def quiz_status(current_user: Optional[Dict[str, Any]] = Depends(get_optional_current_user)):
     """Quiz durumunu ve kullanıcı ilerlemesini döndür"""
-    quiz_file = Path(DATA_DIR) / "guncel_quiz" / "quiz_sorulari (1) (1).js"
+    quiz_file = Path(DATA_DIR) / "guncel_quiz" / "quiz_sorulari.js"
     
     if not quiz_file.exists():
         raise HTTPException(404, "Quiz soruları bulunamadı")

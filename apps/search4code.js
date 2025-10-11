@@ -3,12 +3,6 @@ import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {GUI} from "https://cdn.skypack.dev/lil-gui@0.17.0";
 import {COUNTRY_TURKISH_DISPLAY_NAMES} from "./country-names-tr.js";
 
-// --- YENİ KONTROL KODUNU BURAYA EKLE ---
-console.log("Script çalışmaya başladı. #map elementi:", document.querySelector("#map"));
-// '?.' operatörü, #map null ise hata vermesini engeller
-console.log("#map içindeki path sayısı:", document.querySelector("#map")?.querySelectorAll("path").length); 
-// --- KONTROL KODU SONU ---
-
 const API_BASE_URL = (() => {
     try {
         const metaValue = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content');
@@ -439,37 +433,25 @@ leaderboardModal.addEventListener('click', (event) => event.stopPropagation());
 
 // Quiz event listeners
 if (quizBtn) {
-    console.log('Quiz butonu bulundu, event listener ekleniyor');
     quizBtn.addEventListener('click', () => {
-        console.log('Quiz butonuna tıklandı!');
         openQuiz();
     });
-} else {
-    console.error('Quiz butonu bulunamadı!');
 }
 
 if (quizNextBtn) {
-    console.log('Quiz Next butonu bulundu, event listener ekleniyor');
     quizNextBtn.addEventListener('click', () => {
-        console.log('Quiz Next butonuna tıklandı!');
         if (!quizNextBtn.disabled) {
             handleNextQuestion();
         }
     });
-} else {
-    console.error('Quiz Next butonu bulunamadı!');
 }
 
 // Quiz X (close) button
 if (quizCloseBtn) {
-    console.log('Quiz X butonu bulundu, event listener ekleniyor');
     quizCloseBtn.addEventListener('click', (e) => {
-        console.log('Quiz X butonuna tıklandı!');
         e.stopPropagation(); // Modal'a ulaşmasın
         closeQuiz();
     });
-} else {
-    console.error('Quiz X butonu bulunamadı!');
 }
 
 if (quizOverlay) {
@@ -479,13 +461,18 @@ if (quizOverlay) {
 }
 if (quizModal) {
     // Quiz modal içindeki tıklamaların overlay'e ulaşmasını engelle
-    // AMA close butonlar için exception bırak
     quizModal.addEventListener('click', (event) => {
-        // Eğer close button değilse, propagation'ı durdur
-        if (!event.target.classList.contains('quiz-close-action-btn') && 
-            !event.target.classList.contains('quiz-close-btn')) {
-            event.stopPropagation();
-        }
+        // Modal içindeki tüm tıklamaların overlay'e ulaşmasını engelle
+        event.stopPropagation();
+    });
+    
+    // Quiz action butonlarına (Tamam, Kapat) event listener ekle
+    const actionButtons = quizModal.querySelectorAll('.quiz-close-action-btn');
+    actionButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeQuiz();
+        });
     });
 }
 
@@ -1598,17 +1585,21 @@ async function renderFlatMapConnections() {
         categoryBadge.style.backgroundColor = color;
         categoryBadge.textContent = category.charAt(0).toUpperCase() + category.slice(1);
         
-        const newsTitle = document.createElement('h4');
-        newsTitle.className = 'news-card-title';
-        newsTitle.textContent = linkData.aciklama || 'Haber başlığı bulunamadı';
-        
         const newsRoute = document.createElement('div');
         newsRoute.className = 'news-card-route';
         newsRoute.innerHTML = `<span>${sourceName}</span> ↔ <span>${targetName}</span>`;
         
-        newsCard.appendChild(categoryBadge);
+        const headerRow = document.createElement('div');
+        headerRow.className = 'news-card-header';
+        headerRow.appendChild(categoryBadge);
+        headerRow.appendChild(newsRoute);
+        
+        const newsTitle = document.createElement('h4');
+        newsTitle.className = 'news-card-title';
+        newsTitle.textContent = linkData.aciklama || 'Haber başlığı bulunamadı';
+        
+        newsCard.appendChild(headerRow);
         newsCard.appendChild(newsTitle);
-        newsCard.appendChild(newsRoute);
         
         // Haber kartına tıklayınca habere git
         newsCard.addEventListener('click', function() {
@@ -3740,23 +3731,17 @@ async function checkQuizStatus() {
 }
 
 async function openQuiz() {
-    console.log('openQuiz çağrıldı - readArticles.size:', readArticles.size);
-    
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
     if (!token) {
-        console.log('Token yok, giriş gerekli');
         alert('Quiz\'e katılmak için giriş yapmalısınız!');
         return;
     }
     
     // En az 5 haber okunmuş mu kontrol et
-    console.log('readArticles kontrol:', readArticles.size, 'adet haber okunmuş');
     if (readArticles.size < 5) {
         alert(`Quiz için en az 5 haber okumalısınız. Şu an ${readArticles.size}/5 haber okudunuz.`);
         return;
     }
-    
-    console.log('Quiz açılıyor...');
 
     // Reset state
     currentQuizData = null;
@@ -4340,7 +4325,6 @@ function playAchievementUnlock(achievementId) {
 }
 
 function closeQuiz() {
-    console.log('closeQuiz çağrıldı - Stack trace:', new Error().stack);
     document.body.classList.remove('quiz-open');
     
     // Reset to loading state after a delay
