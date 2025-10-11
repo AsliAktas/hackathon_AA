@@ -850,6 +850,197 @@ body.country-open .country-panel {
       }
       
       .auth-error.visible { opacity: 1; }
+
+      /* TTS Player Widget Styles */
+      .tts-player-widget {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        width: 320px;
+        background: linear-gradient(135deg, rgba(20, 20, 30, 0.95) 0%, rgba(26, 26, 46, 0.9) 100%);
+        backdrop-filter: blur(20px);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        z-index: 1000;
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+
+      .tts-player-widget.show {
+        transform: translateX(0);
+      }
+
+      .tts-player-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .tts-player-header h3 {
+        margin: 0;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .tts-close-btn {
+        background: none;
+        border: none;
+        color: #ffffff;
+        font-size: 20px;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: background-color 0.2s ease;
+      }
+
+      .tts-close-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .tts-category-selector {
+        margin-bottom: 16px;
+      }
+
+      .tts-category-selector label {
+        display: block;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+
+      .tts-category-selector select {
+        width: 100%;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s ease;
+      }
+
+      .tts-category-selector select:focus {
+        border-color: #a8b3ff;
+      }
+
+      .tts-category-selector select option {
+        background: #1a1a2e;
+        color: #ffffff;
+      }
+
+      .tts-controls {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .tts-btn {
+        flex: 1;
+        padding: 10px 12px;
+        background: linear-gradient(135deg, #a8b3ff 0%, #c49fff 100%);
+        border: none;
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(168, 179, 255, 0.3);
+      }
+
+      .tts-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(168, 179, 255, 0.4);
+      }
+
+      .tts-btn:active {
+        transform: translateY(0);
+      }
+
+      .tts-stop-btn {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+        box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+      }
+
+      .tts-stop-btn:hover {
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+      }
+
+      .tts-info {
+        margin-top: 12px;
+      }
+
+      .tts-current-file {
+        color: #ffffff;
+        font-size: 12px;
+        margin-bottom: 8px;
+        opacity: 0.8;
+        word-break: break-all;
+      }
+
+      .tts-progress {
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .tts-progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #a8b3ff 0%, #c49fff 100%);
+        width: 0%;
+        transition: width 0.1s ease;
+      }
+
+      .tts-toggle-btn {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #a8b3ff 0%, #c49fff 100%);
+        border: none;
+        border-radius: 50%;
+        color: #ffffff;
+        font-size: 20px;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(168, 179, 255, 0.4);
+        z-index: 1001;
+        transition: all 0.3s ease;
+      }
+
+      .tts-toggle-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(168, 179, 255, 0.6);
+      }
+
+      .tts-toggle-btn.hidden {
+        display: none;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .tts-player-widget {
+          width: calc(100vw - 40px);
+          left: 20px;
+          right: 20px;
+        }
+        
+        .tts-toggle-btn {
+          bottom: 20px;
+          left: 20px;
+        }
+      }
     </style>
     
     <script src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
@@ -1175,6 +1366,257 @@ body.country-open .country-panel {
 
     <script src="data/news.js"></script>
     <script type="module" src="search4code.js"></script>
+    
+    <!-- TTS Player JavaScript -->
+    <script>
+        // TTS Player functionality
+        class TTSPlayer {
+            constructor() {
+                this.audio = document.getElementById('ttsAudio');
+                this.widget = document.getElementById('ttsPlayerWidget');
+                this.toggleBtn = document.getElementById('ttsToggleBtn');
+                this.closeBtn = document.getElementById('ttsCloseBtn');
+                this.categorySelect = document.getElementById('ttsCategory');
+                this.playBtn = document.getElementById('ttsPlayBtn');
+                this.randomBtn = document.getElementById('ttsRandomBtn');
+                this.stopBtn = document.getElementById('ttsStopBtn');
+                this.currentFileDisplay = document.getElementById('ttsCurrentFile');
+                this.progressBar = document.getElementById('ttsProgressBar');
+                
+                this.isPlaying = false;
+                this.currentFile = null;
+                this.audioFiles = {
+                    all: [],
+                    dunya: [],
+                    ekonomi: [],
+                    guncel: [],
+                    spor: []
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.loadAudioFiles();
+                this.setupEventListeners();
+                this.updateProgress();
+            }
+            
+            loadAudioFiles() {
+                // Load audio files for each category
+                const categories = ['all', 'dunya', 'ekonomi', 'guncel', 'spor'];
+                
+                categories.forEach(category => {
+                    if (category === 'all') {
+                        // Load all files from all categories
+                        this.audioFiles[category] = [
+                            ...this.getFilesFromCategory('dunya'),
+                            ...this.getFilesFromCategory('ekonomi'),
+                            ...this.getFilesFromCategory('guncel'),
+                            ...this.getFilesFromCategory('spor')
+                        ];
+                    } else {
+                        this.audioFiles[category] = this.getFilesFromCategory(category);
+                    }
+                });
+            }
+            
+            getFilesFromCategory(category) {
+                // Real file structure based on actual TTS files
+                const fileData = {
+                    dunya: [
+                        'utt_0001_a0643ec8.mp3', 'utt_0002_7b360172.mp3', 'utt_0003_e3a1124b.mp3', 'utt_0004_1c71dcf8.mp3', 'utt_0005_eb0fdbdf.mp3',
+                        'utt_0006_c45adbb8.mp3', 'utt_0007_d63d5d3a.mp3', 'utt_0008_3ea1c393.mp3', 'utt_0009_e4e134b6.mp3', 'utt_0010_25887c1e.mp3',
+                        'utt_0011_80f231e8.mp3', 'utt_0012_9ce443a5.mp3', 'utt_0013_82f659c0.mp3', 'utt_0014_a1f8b64c.mp3', 'utt_0015_d4eb1982.mp3',
+                        'utt_0016_c675b686.mp3', 'utt_0017_5982d8a8.mp3', 'utt_0018_a9375611.mp3', 'utt_0019_cc319283.mp3', 'utt_0020_646f339b.mp3',
+                        'utt_0021_9096762e.mp3', 'utt_0022_9d784d80.mp3', 'utt_0023_775af483.mp3', 'utt_0024_b5041eb6.mp3', 'utt_0025_4c31e021.mp3',
+                        'utt_0026_3d4f4e04.mp3', 'utt_0027_e768c7dc.mp3', 'utt_0028_6ddb6170.mp3', 'utt_0029_dcdb1581.mp3', 'utt_0030_ffb1955e.mp3'
+                    ],
+                    ekonomi: [
+                        'utt_0001_8fe38a21.mp3', 'utt_0002_426b5341.mp3', 'utt_0003_3ee748ed.mp3', 'utt_0004_0c01a8fc.mp3', 'utt_0005_73620ef4.mp3',
+                        'utt_0006_4b66c823.mp3', 'utt_0007_dc148593.mp3', 'utt_0008_4c97b2fb.mp3', 'utt_0009_41406bd6.mp3', 'utt_0010_d23beda5.mp3',
+                        'utt_0011_19006afe.mp3', 'utt_0012_74a49084.mp3', 'utt_0013_7fe3552e.mp3', 'utt_0014_94dc1570.mp3', 'utt_0015_aa676f27.mp3',
+                        'utt_0016_cb6882bf.mp3', 'utt_0017_7ebf9a56.mp3', 'utt_0018_b580fb07.mp3', 'utt_0019_f1025ffd.mp3', 'utt_0020_e74c6e48.mp3',
+                        'utt_0021_91522321.mp3', 'utt_0022_7ce850a0.mp3', 'utt_0023_2aee8264.mp3', 'utt_0024_a2da9d40.mp3', 'utt_0025_cfcedb4a.mp3',
+                        'utt_0026_86cfbabe.mp3', 'utt_0027_08830a29.mp3', 'utt_0028_0ec42abd.mp3', 'utt_0029_4a2d4c3c.mp3', 'utt_0030_cbedb6cd.mp3'
+                    ],
+                    guncel: [
+                        'utt_0001_35b582f1.mp3', 'utt_0002_feb8224f.mp3', 'utt_0003_74d5ab20.mp3', 'utt_0004_24050172.mp3', 'utt_0005_c7326c0f.mp3',
+                        'utt_0006_66835bf4.mp3', 'utt_0007_abcd3aca.mp3', 'utt_0008_f9b717ab.mp3', 'utt_0009_a4e25dda.mp3', 'utt_0010_b880a513.mp3',
+                        'utt_0011_355fc784.mp3', 'utt_0012_a0ccfb93.mp3', 'utt_0013_3cf63838.mp3', 'utt_0014_29314fec.mp3', 'utt_0015_b2976736.mp3',
+                        'utt_0016_ab0fc065.mp3', 'utt_0017_7c931bd7.mp3', 'utt_0018_ab5f2957.mp3', 'utt_0019_f29a8e5b.mp3', 'utt_0020_c5fc4f74.mp3'
+                    ],
+                    spor: [
+                        'utt_0001_05496bd0.mp3', 'utt_0002_8144387e.mp3', 'utt_0003_f142a176.mp3', 'utt_0004_fa87d8b8.mp3', 'utt_0005_6b9e0d68.mp3',
+                        'utt_0006_11fd7564.mp3', 'utt_0007_a3452782.mp3', 'utt_0008_fd003477.mp3', 'utt_0009_cb6d4f16.mp3', 'utt_0010_3e9f5d97.mp3',
+                        'utt_0011_39cc71bb.mp3', 'utt_0012_9cc7887c.mp3', 'utt_0013_6bba63a9.mp3', 'utt_0014_079044e2.mp3', 'utt_0015_ec6b8c2f.mp3',
+                        'utt_0016_1c65f0aa.mp3', 'utt_0017_ff815eeb.mp3', 'utt_0018_6dba88cf.mp3', 'utt_0019_719de4ed.mp3', 'utt_0020_397b7eb4.mp3',
+                        'utt_0021_78aa9c85.mp3', 'utt_0022_92372e03.mp3', 'utt_0023_8301e955.mp3', 'utt_0024_760c51fb.mp3', 'utt_0025_609dec7a.mp3',
+                        'utt_0026_9c6b0970.mp3', 'utt_0027_8b2c4d1e.mp3'
+                    ]
+                };
+                
+                const files = [];
+                const filenames = fileData[category] || [];
+                
+                filenames.forEach(filename => {
+                    files.push({
+                        filename: filename,
+                        path: `../data/tts_out/${category}/${filename}`,
+                        category: category
+                    });
+                });
+                
+                return files;
+            }
+            
+            
+            setupEventListeners() {
+                // Toggle widget visibility
+                this.toggleBtn.addEventListener('click', () => {
+                    this.toggleWidget();
+                });
+                
+                // Close widget
+                this.closeBtn.addEventListener('click', () => {
+                    this.hideWidget();
+                });
+                
+                // Category change
+                this.categorySelect.addEventListener('change', () => {
+                    this.stopAudio();
+                });
+                
+                // Play button
+                this.playBtn.addEventListener('click', () => {
+                    this.playRandomAudio();
+                });
+                
+                // Random button
+                this.randomBtn.addEventListener('click', () => {
+                    this.playRandomAudio();
+                });
+                
+                // Stop button
+                this.stopBtn.addEventListener('click', () => {
+                    this.stopAudio();
+                });
+                
+                // Audio events
+                this.audio.addEventListener('loadstart', () => {
+                    this.updateCurrentFile('Yükleniyor...');
+                });
+                
+                this.audio.addEventListener('canplay', () => {
+                    this.updateCurrentFile(this.currentFile ? this.currentFile.filename : 'Hazır');
+                });
+                
+                this.audio.addEventListener('timeupdate', () => {
+                    this.updateProgress();
+                });
+                
+                this.audio.addEventListener('ended', () => {
+                    this.isPlaying = false;
+                    this.updatePlayButton();
+                });
+                
+                this.audio.addEventListener('error', (e) => {
+                    console.error('Audio error:', e);
+                    this.updateCurrentFile('Hata: Dosya yüklenemedi');
+                });
+            }
+            
+            toggleWidget() {
+                if (this.widget.classList.contains('show')) {
+                    this.hideWidget();
+                } else {
+                    this.showWidget();
+                }
+            }
+            
+            showWidget() {
+                this.widget.classList.add('show');
+                this.toggleBtn.classList.add('hidden');
+            }
+            
+            hideWidget() {
+                this.widget.classList.remove('show');
+                this.toggleBtn.classList.remove('hidden');
+                this.stopAudio();
+            }
+            
+            getCurrentCategoryFiles() {
+                const category = this.categorySelect.value;
+                return this.audioFiles[category] || [];
+            }
+            
+            getRandomFile() {
+                const files = this.getCurrentCategoryFiles();
+                if (files.length === 0) {
+                    return null;
+                }
+                
+                const randomIndex = Math.floor(Math.random() * files.length);
+                return files[randomIndex];
+            }
+            
+            playRandomAudio() {
+                const file = this.getRandomFile();
+                if (!file) {
+                    this.updateCurrentFile('Bu kategoride dosya bulunamadı');
+                    return;
+                }
+                
+                this.currentFile = file;
+                this.audio.src = file.path;
+                this.audio.load();
+                
+                this.audio.play().then(() => {
+                    this.isPlaying = true;
+                    this.updatePlayButton();
+                    this.updateCurrentFile(file.filename);
+                }).catch(error => {
+                    console.error('Playback error:', error);
+                    this.updateCurrentFile('Oynatma hatası');
+                });
+            }
+            
+            stopAudio() {
+                this.audio.pause();
+                this.audio.currentTime = 0;
+                this.isPlaying = false;
+                this.updatePlayButton();
+                this.updateCurrentFile('Durduruldu');
+                this.updateProgress();
+            }
+            
+            updatePlayButton() {
+                if (this.isPlaying) {
+                    this.playBtn.textContent = '⏸️ Duraklat';
+                } else {
+                    this.playBtn.textContent = '▶️ Oynat';
+                }
+            }
+            
+            updateCurrentFile(filename) {
+                this.currentFileDisplay.textContent = filename;
+            }
+            
+            updateProgress() {
+                if (this.audio.duration) {
+                    const progress = (this.audio.currentTime / this.audio.duration) * 100;
+                    this.progressBar.style.width = progress + '%';
+                } else {
+                    this.progressBar.style.width = '0%';
+                }
+            }
+        }
+        
+        // Initialize TTS Player when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new TTSPlayer();
+        });
+    </script>
 
 
 
@@ -1633,6 +2075,45 @@ body.country-open .country-panel {
     <!-- Scroll to Top Button -->
     <button class="scroll-to-top" id="scrollToTop" title="Başa Dön" aria-label="Başa Dön">
         ↑
+    </button>
+
+    <!-- TTS Audio Player Widget -->
+    <div class="tts-player-widget" id="ttsPlayerWidget">
+        <div class="tts-player-header">
+            <h3>🎧 Ses Oynatıcı</h3>
+            <button class="tts-close-btn" id="ttsCloseBtn">×</button>
+        </div>
+        
+        <div class="tts-category-selector">
+            <label for="ttsCategory">Kategori Seçin:</label>
+            <select id="ttsCategory">
+                <option value="all">Tümü</option>
+                <option value="dunya">Dünya</option>
+                <option value="ekonomi">Ekonomi</option>
+                <option value="guncel">Güncel</option>
+                <option value="spor">Spor</option>
+            </select>
+        </div>
+        
+        <div class="tts-controls">
+            <button class="tts-btn tts-play-btn" id="ttsPlayBtn">▶️ Oynat</button>
+            <button class="tts-btn tts-random-btn" id="ttsRandomBtn">🎲 Rastgele</button>
+            <button class="tts-btn tts-stop-btn" id="ttsStopBtn">⏹️ Durdur</button>
+        </div>
+        
+        <div class="tts-info">
+            <div class="tts-current-file" id="ttsCurrentFile">Dosya seçilmedi</div>
+            <div class="tts-progress">
+                <div class="tts-progress-bar" id="ttsProgressBar"></div>
+            </div>
+        </div>
+        
+        <audio id="ttsAudio" preload="none"></audio>
+    </div>
+
+    <!-- TTS Player Toggle Button -->
+    <button class="tts-toggle-btn" id="ttsToggleBtn" title="Ses Oynatıcı">
+        🎧
     </button>
 
 </body>
