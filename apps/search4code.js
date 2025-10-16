@@ -2248,7 +2248,7 @@ function displayHighImportanceNewsModal(countryName, articles) {
                     hour: '2-digit',
                     minute: '2-digit'
                 }) : 'Tarih yok'}</span>
-                ${article.url ? `<a href="${article.url}" target="_blank" class="news-link">Haberi Oku →</a>` : ''}
+                ${article.url ? `<a href="${article.url}" target="_blank" class="news-link" data-article-url="${article.url}">Haberi Oku →</a>` : ''}
             </div>
         </div>
     `).join('');
@@ -2270,6 +2270,37 @@ function displayHighImportanceNewsModal(countryName, articles) {
     
     // Modal'ı göster
     modal.style.display = 'flex';
+    
+    // Haber linklerine click event ekle
+    setTimeout(() => {
+        const newsLinks = modal.querySelectorAll('.news-link[data-article-url]');
+        newsLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const articleUrl = e.currentTarget.getAttribute('data-article-url');
+                if (articleUrl) {
+                    // Haberi okundu olarak işaretle
+                    const isNewRead = markArticleAsRead(articleUrl);
+                    
+                    if (isNewRead) {
+                        console.log('✅ Yeni haber okundu (high importance modal):', articleUrl);
+                        
+                        // XP ver
+                        if (typeof grantXp === 'function' && typeof grantedXpRefs !== 'undefined') {
+                            const refId = `read:${articleUrl}`;
+                            if (!grantedXpRefs.has(refId)) {
+                                grantXp('read', refId, 10).then(res => {
+                                    if (res && !res.dedup) {
+                                        grantedXpRefs.add(refId);
+                                        localStorage.setItem('grantedXpRefs', JSON.stringify([...grantedXpRefs]));
+                                    }
+                                }).catch(err => console.error('XP grant failed:', err));
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    }, 100);
     
     // Overlay'e tıklandığında kapat
     modal.addEventListener('click', (e) => {
@@ -2349,7 +2380,7 @@ function displayMediumImportanceNewsModal(countryName, articles) {
                     hour: '2-digit',
                     minute: '2-digit'
                 }) : 'Tarih yok'}</span>
-                ${article.url ? `<a href="${article.url}" target="_blank" class="news-link">Haberi Oku →</a>` : ''}
+                ${article.url ? `<a href="${article.url}" target="_blank" class="news-link" data-article-url="${article.url}">Haberi Oku →</a>` : ''}
             </div>
         </div>
     `).join('');
@@ -2371,6 +2402,33 @@ function displayMediumImportanceNewsModal(countryName, articles) {
     
     // Modal'ı göster
     modal.style.display = 'flex';
+    
+    // Haber linklerine click event ekle
+    setTimeout(() => {
+        const newsLinks = modal.querySelectorAll('.news-link[data-article-url]');
+        newsLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const articleUrl = e.currentTarget.getAttribute('data-article-url');
+                if (articleUrl) {
+                    const isNewRead = markArticleAsRead(articleUrl);
+                    if (isNewRead) {
+                        console.log('✅ Yeni haber okundu (medium importance modal):', articleUrl);
+                        if (typeof grantXp === 'function' && typeof grantedXpRefs !== 'undefined') {
+                            const refId = `read:${articleUrl}`;
+                            if (!grantedXpRefs.has(refId)) {
+                                grantXp('read', refId, 10).then(res => {
+                                    if (res && !res.dedup) {
+                                        grantedXpRefs.add(refId);
+                                        localStorage.setItem('grantedXpRefs', JSON.stringify([...grantedXpRefs]));
+                                    }
+                                }).catch(err => console.error('XP grant failed:', err));
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    }, 100);
     
     // Overlay'e tıklandığında kapat
     modal.addEventListener('click', (e) => {
@@ -2450,7 +2508,7 @@ function displayLowImportanceNewsModal(countryName, articles) {
                     hour: '2-digit',
                     minute: '2-digit'
                 }) : 'Tarih yok'}</span>
-                ${article.url ? `<a href="${article.url}" target="_blank" class="news-link">Haberi Oku →</a>` : ''}
+                ${article.url ? `<a href="${article.url}" target="_blank" class="news-link" data-article-url="${article.url}">Haberi Oku →</a>` : ''}
             </div>
         </div>
     `).join('');
@@ -2472,6 +2530,33 @@ function displayLowImportanceNewsModal(countryName, articles) {
     
     // Modal'ı göster
     modal.style.display = 'flex';
+    
+    // Haber linklerine click event ekle
+    setTimeout(() => {
+        const newsLinks = modal.querySelectorAll('.news-link[data-article-url]');
+        newsLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const articleUrl = e.currentTarget.getAttribute('data-article-url');
+                if (articleUrl) {
+                    const isNewRead = markArticleAsRead(articleUrl);
+                    if (isNewRead) {
+                        console.log('✅ Yeni haber okundu (low importance modal):', articleUrl);
+                        if (typeof grantXp === 'function' && typeof grantedXpRefs !== 'undefined') {
+                            const refId = `read:${articleUrl}`;
+                            if (!grantedXpRefs.has(refId)) {
+                                grantXp('read', refId, 10).then(res => {
+                                    if (res && !res.dedup) {
+                                        grantedXpRefs.add(refId);
+                                        localStorage.setItem('grantedXpRefs', JSON.stringify([...grantedXpRefs]));
+                                    }
+                                }).catch(err => console.error('XP grant failed:', err));
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    }, 100);
     
     // Overlay'e tıklandığında kapat
     modal.addEventListener('click', (e) => {
@@ -3479,10 +3564,10 @@ async function updateUserProfileUI() {
             if (badgeContainer) {
                 badgeContainer.innerHTML = '';
                 const level = Number(data.level) || 0;
-                const all = ['demir', 'bakir', 'gumus', 'altin'];
-                const req = { demir: 5, bakir: 15, gumus: 25, altin: 50 };
-                const prettyNames = { demir: 'Demir', bakir: 'Bakır', gumus: 'Gümüş', altin: 'Altın' };
-                const badgeEmojis = { demir: '⚙️', bakir: '🥉', gumus: '🥈', altin: '🥇' };
+                const all = ['bakir', 'gumus', 'altin'];
+                const req = { bakir: 3, gumus: 5, altin: 10 };
+                const prettyNames = { bakir: 'Bakır', gumus: 'Gümüş', altin: 'Altın' };
+                const badgeEmojis = { bakir: '🥉', gumus: '🥈', altin: '🥇' };
                 console.log('Rozet render - Kullanıcı seviyesi:', level);
                 all.forEach((b) => {
                     const el = document.createElement('span');
@@ -5237,6 +5322,27 @@ function renderFilteredNews() {
         title.rel = 'noopener noreferrer';
         title.textContent = article.title || 'Başlıksız Haber';
         
+        // Haber okuma takibi ekle
+        if (article.url) {
+            title.addEventListener('click', (e) => {
+                const isNewRead = markArticleAsRead(article.url);
+                if (isNewRead) {
+                    console.log('✅ Yeni haber okundu (filtered news list):', article.url);
+                    if (typeof grantXp === 'function' && typeof grantedXpRefs !== 'undefined') {
+                        const refId = `read:${article.url}`;
+                        if (!grantedXpRefs.has(refId)) {
+                            grantXp('read', refId, 10).then(res => {
+                                if (res && !res.dedup) {
+                                    grantedXpRefs.add(refId);
+                                    localStorage.setItem('grantedXpRefs', JSON.stringify([...grantedXpRefs]));
+                                }
+                            }).catch(err => console.error('XP grant failed:', err));
+                        }
+                    }
+                }
+            });
+        }
+        
         const meta = document.createElement('div');
         meta.className = 'news-meta';
         
@@ -5885,6 +5991,33 @@ function renderTickerNews() {
     // Update animation duration
     track.style.animationDuration = `${duration}s`;
     
+    // Ticker haber linklerine click event ekle
+    setTimeout(() => {
+        const tickerLinks = track.querySelectorAll('.ticker-news-item[data-article-url]');
+        tickerLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const articleUrl = e.currentTarget.getAttribute('data-article-url');
+                if (articleUrl && articleUrl !== '#') {
+                    const isNewRead = markArticleAsRead(articleUrl);
+                    if (isNewRead) {
+                        console.log('✅ Yeni haber okundu (news ticker):', articleUrl);
+                        if (typeof grantXp === 'function' && typeof grantedXpRefs !== 'undefined') {
+                            const refId = `read:${articleUrl}`;
+                            if (!grantedXpRefs.has(refId)) {
+                                grantXp('read', refId, 10).then(res => {
+                                    if (res && !res.dedup) {
+                                        grantedXpRefs.add(refId);
+                                        localStorage.setItem('grantedXpRefs', JSON.stringify([...grantedXpRefs]));
+                                    }
+                                }).catch(err => console.error('XP grant failed:', err));
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    }, 100);
+    
     console.log(`✅ [TICKER] Animation configured: ${trackWidth}px in ${duration}s at ${speed}px/s`);
     console.log('🎉 [TICKER] Render complete!');
 }
@@ -6354,4 +6487,673 @@ function closeNewsPopup() {
         popupOverlay.classList.remove('active');
         console.log('✅ Haber popup kapatıldı');
     }
+}
+
+// ============================================================================
+// TÜRKİYE HARİTA SİSTEMİ
+// ============================================================================
+
+// Türkiye illeri - Gerçek SVG koordinatları
+const TURKEY_CITIES = {
+    "Adana": { x: 540, y: 380 },
+    "Adıyaman": { x: 580, y: 370 },
+    "Afyonkarahisar": { x: 400, y: 320 },
+    "Ağrı": { x: 740, y: 310 },
+    "Amasya": { x: 520, y: 240 },
+    "Ankara": { x: 450, y: 310 },
+    "Antalya": { x: 410, y: 380 },
+    "Artvin": { x: 680, y: 200 },
+    "Aydın": { x: 340, y: 360 },
+    "Balıkesir": { x: 350, y: 300 },
+    "Bilecik": { x: 390, y: 280 },
+    "Bingöl": { x: 660, y: 310 },
+    "Bitlis": { x: 710, y: 330 },
+    "Bolu": { x: 430, y: 260 },
+    "Burdur": { x: 390, y: 360 },
+    "Bursa": { x: 370, y: 280 },
+    "Çanakkale": { x: 310, y: 280 },
+    "Çankırı": { x: 450, y: 260 },
+    "Çorum": { x: 500, y: 260 },
+    "Denizli": { x: 370, y: 360 },
+    "Diyarbakır": { x: 640, y: 350 },
+    "Edirne": { x: 310, y: 230 },
+    "Elazığ": { x: 610, y: 330 },
+    "Erzincan": { x: 620, y: 300 },
+    "Erzurum": { x: 680, y: 290 },
+    "Eskişehir": { x: 410, y: 300 },
+    "Gaziantep": { x: 580, y: 380 },
+    "Giresun": { x: 590, y: 240 },
+    "Gümüşhane": { x: 620, y: 260 },
+    "Hakkari": { x: 750, y: 370 },
+    "Hatay": { x: 560, y: 410 },
+    "Isparta": { x: 400, y: 350 },
+    "Mersin": { x: 500, y: 390 },
+    "İstanbul": { x: 360, y: 250 },
+    "İzmir": { x: 330, y: 340 },
+    "Kars": { x: 730, y: 260 },
+    "Kastamonu": { x: 470, y: 240 },
+    "Kayseri": { x: 520, y: 330 },
+    "Kırklareli": { x: 330, y: 230 },
+    "Kırşehir": { x: 480, y: 310 },
+    "Kocaeli": { x: 390, y: 260 },
+    "Konya": { x: 450, y: 350 },
+    "Kütahya": { x: 390, y: 310 },
+    "Malatya": { x: 600, y: 330 },
+    "Manisa": { x: 350, y: 330 },
+    "Kahramanmaraş": { x: 570, y: 360 },
+    "Mardin": { x: 660, y: 370 },
+    "Muğla": { x: 350, y: 380 },
+    "Muş": { x: 690, y: 320 },
+    "Nevşehir": { x: 490, y: 330 },
+    "Niğde": { x: 490, y: 350 },
+    "Ordu": { x: 560, y: 240 },
+    "Rize": { x: 650, y: 230 },
+    "Sakarya": { x: 410, y: 260 },
+    "Samsun": { x: 540, y: 240 },
+    "Siirt": { x: 690, y: 360 },
+    "Sinop": { x: 510, y: 220 },
+    "Sivas": { x: 560, y: 300 },
+    "Tekirdağ": { x: 330, y: 240 },
+    "Tokat": { x: 540, y: 270 },
+    "Trabzon": { x: 620, y: 230 },
+    "Tunceli": { x: 620, y: 320 },
+    "Şanlıurfa": { x: 610, y: 370 },
+    "Uşak": { x: 370, y: 330 },
+    "Van": { x: 730, y: 340 },
+    "Yozgat": { x: 510, y: 300 },
+    "Zonguldak": { x: 440, y: 230 },
+    "Aksaray": { x: 490, y: 340 },
+    "Bayburt": { x: 650, y: 260 },
+    "Karaman": { x: 470, y: 360 },
+    "Kırıkkale": { x: 470, y: 290 },
+    "Batman": { x: 680, y: 360 },
+    "Şırnak": { x: 710, y: 380 },
+    "Bartın": { x: 450, y: 230 },
+    "Ardahan": { x: 720, y: 250 },
+    "Iğdır": { x: 760, y: 290 },
+    "Yalova": { x: 380, y: 260 },
+    "Karabük": { x: 450, y: 240 },
+    "Kilis": { x: 580, y: 390 },
+    "Osmaniye": { x: 560, y: 380 },
+    "Düzce": { x: 430, y: 250 }
+};
+
+let turkeyNewsData = {};
+let currentSelectedCity = null;
+let currentCategoryFilter = 'all'; // Kategori filtresi
+
+// Türkiye harita modalını başlat
+function initTurkeyMapModal() {
+    console.log('🗺️ Türkiye harita sistemi başlatılıyor...');
+    
+    // Düz haritadaki Türkiye path'ini bul ve click eventi ekle
+    const worldMapSvg = document.querySelector('#map');
+    if (worldMapSvg) {
+        const turkeyPath = worldMapSvg.querySelector('[data-name="Turkey"]');
+        if (turkeyPath) {
+            // Tıklanabilir görünüm
+            turkeyPath.style.cursor = 'pointer';
+            turkeyPath.style.transition = 'all 0.3s ease';
+            
+            // Hover efektleri
+            turkeyPath.addEventListener('mouseenter', () => {
+                turkeyPath.style.fill = '#3b82f6'; // Mavi
+                turkeyPath.style.filter = 'drop-shadow(0 0 15px rgba(59, 130, 246, 0.8)) brightness(1.3)';
+                turkeyPath.style.transform = 'scale(1.05)';
+                turkeyPath.style.transformOrigin = 'center';
+            });
+            
+            turkeyPath.addEventListener('mouseleave', () => {
+                turkeyPath.style.fill = ''; // Orijinal renge dön
+                turkeyPath.style.filter = '';
+                turkeyPath.style.transform = 'scale(1)';
+            });
+            
+            // Click eventi
+            turkeyPath.addEventListener('click', () => {
+                console.log('🇹🇷 Türkiye haritası tıklandı');
+                // Tıklama animasyonu
+                turkeyPath.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    turkeyPath.style.transform = 'scale(1.05)';
+                    setTimeout(() => {
+                        turkeyPath.style.transform = 'scale(1)';
+                    }, 100);
+                }, 100);
+                openTurkeyMapModal();
+            });
+            
+            console.log('✅ Türkiye path\'ine click eventi ve hover efektleri eklendi');
+        } else {
+            console.warn('⚠️ Türkiye path bulunamadı');
+        }
+    }
+    
+    // Modal kontrolleri
+    const modal = document.getElementById('turkeyMapModal');
+    const closeBtn = document.getElementById('turkeyMapCloseBtn');
+    const generalBtn = document.getElementById('turkeyGeneralBtn');
+    
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeTurkeyMapModal);
+    }
+    
+    if (generalBtn) {
+        generalBtn.addEventListener('click', showTurkeyGeneralNews);
+    }
+    
+    // Kategori filtre butonları
+    const categoryFilterBtns = document.querySelectorAll('.category-filter-btn');
+    categoryFilterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Aktif durumu güncelle
+            categoryFilterBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Kategori filtresini güncelle
+            currentCategoryFilter = this.getAttribute('data-category');
+            console.log('📂 Kategori filtresi değişti:', currentCategoryFilter);
+            
+            // Haritayı yeniden render et
+            renderTurkeySVGMap();
+            
+            // Eğer bir şehir seçiliyse, o şehrin haberlerini güncelle
+            if (currentSelectedCity) {
+                showCityNews(currentSelectedCity);
+            }
+        });
+    });
+    
+    // ESC tuşu ile kapatma
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal && modal.style.display !== 'none') {
+            closeTurkeyMapModal();
+        }
+    });
+    
+    console.log('✅ Türkiye harita sistemi başlatıldı');
+}
+
+// Türkiye harita modalını aç
+async function openTurkeyMapModal() {
+    console.log('📂 Türkiye harita modalı açılıyor...');
+    
+    // Türkiye haberlerini işle (async - test verilerini yükler)
+    await processTurkeyNews();
+    
+    // SVG haritasını render et
+    await renderTurkeySVGMap();
+    
+    // Modalı göster
+    const modal = document.getElementById('turkeyMapModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        console.log('✅ Modal açıldı');
+    }
+}
+
+// Türkiye harita modalını kapat
+function closeTurkeyMapModal() {
+    const modal = document.getElementById('turkeyMapModal');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+        currentSelectedCity = null;
+        console.log('✅ Modal kapatıldı');
+    }
+}
+
+// Türkiye haberlerini işle ve şehirlere göre grupla
+async function processTurkeyNews() {
+    console.log('📊 Türkiye haberleri işleniyor...');
+    
+    turkeyNewsData = {};
+    
+    // 1️⃣ ÖNEMLİ: Test verilerini yükle (yüksek önem skorlu 20 haber)
+    try {
+        const testResponse = await fetch('data/test-high-importance-news.json');
+        const testNews = await testResponse.json();
+        console.log('🎯 YÜKSEK ÖNEM test haberleri yüklendi:', testNews.length);
+        
+        // Test haberlerini ekle
+        testNews.forEach(haber => {
+            const location = haber.location || 'Türkiye Geneli';
+            if (!turkeyNewsData[location]) {
+                turkeyNewsData[location] = [];
+            }
+            turkeyNewsData[location].push(haber);
+        });
+    } catch (error) {
+        console.warn('⚠️ Test haberleri yüklenemedi:', error);
+    }
+    
+    // 2️⃣ Gerçek haberler varsa onları da ekle
+    if (window.haberVerisi && Array.isArray(window.haberVerisi)) {
+        window.haberVerisi.forEach(haber => {
+            // Sadece Türkiye haberlerini al (type === "şehir" veya type === "genel")
+            if (haber.type === 'şehir' || haber.type === 'genel') {
+                const location = haber.location || 'Türkiye Geneli';
+                
+                if (!turkeyNewsData[location]) {
+                    turkeyNewsData[location] = [];
+                }
+                
+                turkeyNewsData[location].push(haber);
+            }
+        });
+    }
+    
+    // Her şehir için haberleri önem skoruna göre sırala
+    Object.keys(turkeyNewsData).forEach(city => {
+        turkeyNewsData[city].sort((a, b) => (b.score || 0) - (a.score || 0));
+    });
+    
+    console.log('✅ Türkiye haberleri işlendi:', Object.keys(turkeyNewsData).length, 'lokasyon');
+    console.log('Şehirler:', Object.keys(turkeyNewsData));
+}
+
+// Türkiye GeoJSON haritasını render et - Gerçek il sınırlarıyla
+async function renderTurkeySVGMap() {
+    const svg = document.getElementById('turkeyMap');
+    if (!svg) {
+        console.error('❌ turkeyMap SVG elementi bulunamadı');
+        return;
+    }
+    
+    svg.innerHTML = ''; // Temizle
+    
+    try {
+        // GeoJSON dosyasını yükle
+        const response = await fetch('data/turkey-map.json');
+        const geoData = await response.json();
+        
+        console.log('📥 GeoJSON yüklendi:', geoData.features.length, 'il');
+        
+        // SVG boyutlarını hesapla
+        const width = 1000;
+        const height = 600;
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        
+        // D3 projection ve path generator
+        const projection = d3.geoMercator()
+            .center([35, 39])
+            .scale(2800)
+            .translate([width / 2, height / 2]);
+        
+        const pathGenerator = d3.geoPath().projection(projection);
+        
+        // Her il için path oluştur
+        geoData.features.forEach(feature => {
+            const cityName = feature.properties.name;
+            const allCityNews = turkeyNewsData[cityName] || [];
+            
+            // Kategori filtresine göre haberleri filtrele
+            const cityNews = currentCategoryFilter === 'all' 
+                ? allCityNews 
+                : allCityNews.filter(news => news.category === currentCategoryFilter);
+            
+            const newsCount = cityNews.length;
+            
+            // Ortalama önem skorunu hesapla (filtrelenmiş haberlerden)
+            let avgScore = 0;
+            if (newsCount > 0) {
+                avgScore = cityNews.reduce((sum, n) => sum + (n.score || 0), 0) / newsCount;
+            }
+            
+            // Renge göre sınıflandır
+            let fillColor = 'rgba(100,100,120,0.2)'; // Varsayılan gri
+            let strokeColor = '#9b59b6';
+            let strokeWidth = '1';
+            let cssClass = '';
+            
+            if (newsCount > 0) {
+                if (avgScore >= 8) {
+                    fillColor = 'rgba(239,68,68,0.7)';
+                    strokeColor = '#dc2626';
+                    strokeWidth = '2';
+                    cssClass = 'city-high-importance';
+                } else if (avgScore >= 6) {
+                    fillColor = 'rgba(249,115,22,0.7)';
+                    strokeColor = '#ea580c';
+                    strokeWidth = '2';
+                    cssClass = 'city-medium-high-importance';
+                } else if (avgScore >= 4) {
+                    fillColor = 'rgba(251,191,36,0.6)';
+                    strokeColor = '#d97706';
+                    strokeWidth = '1.5';
+                } else {
+                    fillColor = 'rgba(16,185,129,0.5)';
+                    strokeColor = '#059669';
+                    strokeWidth = '1.5';
+                }
+            }
+            
+            // Path elementi oluştur
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', pathGenerator(feature));
+            path.setAttribute('fill', fillColor);
+            path.setAttribute('stroke', strokeColor);
+            path.setAttribute('stroke-width', strokeWidth);
+            path.setAttribute('data-city', cityName);
+            path.classList.add('province');
+            if (cssClass) path.classList.add(cssClass);
+            
+            path.style.cursor = 'pointer';
+            path.style.transition = 'all 0.3s ease';
+            
+            // Hover effects
+            const originalFill = fillColor;
+            const originalWidth = strokeWidth;
+            
+            path.addEventListener('mouseenter', function() {
+                this.style.filter = 'brightness(1.4)';
+                this.setAttribute('stroke-width', (parseFloat(originalWidth) + 1).toString());
+            });
+            
+            path.addEventListener('mouseleave', function() {
+                this.style.filter = 'brightness(1)';
+                this.setAttribute('stroke-width', originalWidth);
+            });
+            
+            // Click event
+            path.addEventListener('click', function() {
+                showCityNews(cityName);
+            });
+            
+            svg.appendChild(path);
+            
+            // Şehir label ve badge ekle
+            if (newsCount > 0) {
+                // İl merkezini hesapla (centroid)
+                const bounds = path.getBBox();
+                const centerX = bounds.x + bounds.width / 2;
+                const centerY = bounds.y + bounds.height / 2;
+                
+                // Şehir ismi
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('x', centerX);
+                label.setAttribute('y', centerY);
+                label.setAttribute('text-anchor', 'middle');
+                label.setAttribute('font-size', '12');
+                label.setAttribute('font-weight', '700');
+                label.setAttribute('fill', '#ffffff');
+                label.style.pointerEvents = 'none';
+                label.style.textShadow = '2px 2px 4px rgba(0,0,0,0.9)';
+                label.textContent = cityName;
+                svg.appendChild(label);
+                
+                // ⚠️ KRİTİK HABER İKONU (avgScore >= 8.0)
+                if (avgScore >= 8.0) {
+                    const warningIcon = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    warningIcon.setAttribute('x', centerX - 30);
+                    warningIcon.setAttribute('y', centerY - 8);
+                    warningIcon.setAttribute('text-anchor', 'middle');
+                    warningIcon.setAttribute('font-size', '20');
+                    warningIcon.setAttribute('fill', avgScore >= 9.0 ? '#ff0000' : '#ff6b00');
+                    warningIcon.style.pointerEvents = 'none';
+                    warningIcon.style.filter = 'drop-shadow(0 0 6px rgba(255,0,0,0.8))';
+                    warningIcon.textContent = '⚠️';
+                    warningIcon.classList.add('warning-pulse');
+                    svg.appendChild(warningIcon);
+                }
+                
+                // Haber sayısı badge
+                const badgeCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                badgeCircle.setAttribute('cx', centerX + 35);
+                badgeCircle.setAttribute('cy', centerY - 12);
+                badgeCircle.setAttribute('r', '12');
+                badgeCircle.setAttribute('fill', avgScore >= 8.0 ? '#dc2626' : '#9b59b6');
+                badgeCircle.setAttribute('stroke', '#ffffff');
+                badgeCircle.setAttribute('stroke-width', '2');
+                badgeCircle.style.pointerEvents = 'none';
+                svg.appendChild(badgeCircle);
+                
+                const badgeText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                badgeText.setAttribute('x', centerX + 35);
+                badgeText.setAttribute('y', centerY - 7);
+                badgeText.setAttribute('text-anchor', 'middle');
+                badgeText.setAttribute('font-size', '11');
+                badgeText.setAttribute('font-weight', 'bold');
+                badgeText.setAttribute('fill', '#ffffff');
+                badgeText.style.pointerEvents = 'none';
+                badgeText.textContent = newsCount;
+                svg.appendChild(badgeText);
+            }
+        });
+        
+        console.log('✅ Türkiye haritası render edildi - 81 il ile!');
+        
+    } catch (error) {
+        console.error('❌ Harita yüklenemedi:', error);
+        svg.innerHTML = '<text x="500" y="300" text-anchor="middle" fill="white">Harita yüklenemedi. Lütfen sayfayı yenileyin.</text>';
+    }
+}
+
+// Şehir haberlerini göster
+function showCityNews(cityName) {
+    console.log('📰 Şehir haberleri gösteriliyor:', cityName);
+    
+    currentSelectedCity = cityName;
+    const allNews = turkeyNewsData[cityName] || [];
+    
+    // Kategori filtresini uygula
+    const filteredNews = currentCategoryFilter === 'all' 
+        ? allNews 
+        : allNews.filter(news => news.category === currentCategoryFilter);
+    
+    // Başlığı güncelle
+    const title = document.getElementById('turkeyMapTitle');
+    if (title) {
+        const categoryText = currentCategoryFilter === 'all' ? '' : ` (${currentCategoryFilter})`;
+        title.textContent = `${cityName.toUpperCase()} HABERLERİ${categoryText} - ${filteredNews.length} Haber`;
+    }
+    
+    // Haritayı normal renkli duruma geri getir (tek şehir seçildiğinde)
+    renderTurkeySVGMap();
+    
+    // Haber listesini render et
+    renderTurkeyNewsList(filteredNews);
+}
+
+// Türkiye geneli haberlerini göster
+function showTurkeyGeneralNews() {
+    console.log('🇹🇷 Türkiye geneli haberleri gösteriliyor');
+    
+    currentSelectedCity = 'Türkiye Geneli';
+    
+    // Tüm şehirlerdeki haberleri topla
+    const allNews = [];
+    Object.keys(turkeyNewsData).forEach(city => {
+        allNews.push(...turkeyNewsData[city]);
+    });
+    
+    // Kategori filtresini uygula
+    const filteredNews = currentCategoryFilter === 'all' 
+        ? allNews 
+        : allNews.filter(news => news.category === currentCategoryFilter);
+    
+    // Başlığı güncelle
+    const title = document.getElementById('turkeyMapTitle');
+    if (title) {
+        const categoryText = currentCategoryFilter === 'all' ? '' : ` (${currentCategoryFilter})`;
+        title.textContent = `TÜRKİYE GENELİ HABERLERİ${categoryText} - ${filteredNews.length} Haber`;
+    }
+    
+    // Tüm Türkiye'nin ortalama skorunu hesapla ve haritayı tek renk yap
+    applyTurkeyGeneralColor(filteredNews);
+    
+    // Haber listesini render et
+    renderTurkeyNewsList(filteredNews);
+}
+
+// Türkiye Geneli için haritayı tek renk yap
+function applyTurkeyGeneralColor(newsList) {
+    const svg = document.getElementById('turkeyMap');
+    if (!svg) return;
+    
+    // Tüm haberlerin ortalama skorunu hesapla
+    let avgScore = 0;
+    if (newsList.length > 0) {
+        avgScore = newsList.reduce((sum, n) => sum + (n.score || 0), 0) / newsList.length;
+    }
+    
+    // Renge göre sınıflandır
+    let fillColor = 'rgba(100,100,120,0.3)';
+    let strokeColor = '#9b59b6';
+    
+    if (newsList.length > 0) {
+        if (avgScore >= 8) {
+            fillColor = 'rgba(239,68,68,0.7)';
+            strokeColor = '#dc2626';
+        } else if (avgScore >= 6) {
+            fillColor = 'rgba(249,115,22,0.7)';
+            strokeColor = '#ea580c';
+        } else if (avgScore >= 4) {
+            fillColor = 'rgba(251,191,36,0.6)';
+            strokeColor = '#d97706';
+        } else {
+            fillColor = 'rgba(16,185,129,0.5)';
+            strokeColor = '#059669';
+        }
+    }
+    
+    // Animasyon sınıfını belirle
+    let animationClass = '';
+    if (newsList.length > 0) {
+        if (avgScore >= 8) {
+            animationClass = 'turkey-general-high';
+        } else if (avgScore >= 6) {
+            animationClass = 'turkey-general-medium-high';
+        } else if (avgScore >= 4) {
+            animationClass = 'turkey-general-medium';
+        } else {
+            animationClass = 'turkey-general-low';
+        }
+    }
+    
+    // Tüm illeri aynı renge boya ve animasyon ekle
+    const provinces = svg.querySelectorAll('.province');
+    provinces.forEach(province => {
+        province.setAttribute('fill', fillColor);
+        province.setAttribute('stroke', strokeColor);
+        province.setAttribute('stroke-width', '1.5');
+        
+        // Önceki animasyon sınıflarını temizle
+        province.classList.remove('city-high-importance', 'city-medium-high-importance', 
+                                  'turkey-general-high', 'turkey-general-medium-high', 
+                                  'turkey-general-medium', 'turkey-general-low');
+        
+        // Yeni animasyon sınıfını ekle
+        if (animationClass) {
+            province.classList.add(animationClass);
+        }
+    });
+    
+    // Uyarı ikonlarını, badge'leri ve tüm text elementlerini gizle
+    const warnings = svg.querySelectorAll('.warning-icon');
+    warnings.forEach(w => w.remove());
+    
+    const badges = svg.querySelectorAll('.news-badge, .news-badge-circle');
+    badges.forEach(b => b.remove());
+    
+    // Şehir isimlerini ve tüm text elementlerini gizle
+    const labels = svg.querySelectorAll('text');
+    labels.forEach(l => l.remove());
+    
+    // Circle elementlerini gizle (badge circles)
+    const circles = svg.querySelectorAll('circle');
+    circles.forEach(c => c.remove());
+    
+    console.log(`🎨 Türkiye Geneli: avgScore=${avgScore.toFixed(2)}, color=${fillColor}, animation=${animationClass}`);
+}
+
+// Haber listesini render et
+function renderTurkeyNewsList(newsList) {
+    const container = document.getElementById('turkeyNewsList');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    if (newsList.length === 0) {
+        container.innerHTML = `
+            <div class="turkey-news-empty">
+                <p>🔍 Bu lokasyonda haber bulunamadı.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    newsList.forEach(news => {
+        const score = news.score || 0;
+        
+        let scoreClass = 'low';
+        let scoreLabel = 'Düşük';
+        let itemClass = 'score-low';
+        
+        if (score >= 8) {
+            scoreClass = 'high';
+            scoreLabel = 'Yüksek';
+            itemClass = 'score-high';
+        } else if (score >= 6) {
+            scoreClass = 'medium-high';
+            scoreLabel = 'Orta-Yüksek';
+            itemClass = 'score-medium-high';
+        } else if (score >= 4) {
+            scoreClass = 'medium';
+            scoreLabel = 'Orta';
+            itemClass = 'score-medium';
+        }
+        
+        const newsItem = document.createElement('div');
+        newsItem.className = `turkey-news-item ${itemClass}`;
+        newsItem.innerHTML = `
+            <div class="turkey-news-item-title">${news.title || 'Başlık Yok'}</div>
+            <div class="turkey-news-item-meta">
+                <span class="turkey-news-score ${scoreClass}">
+                    📊 ${scoreLabel} (${score})
+                </span>
+                <span class="turkey-news-category">${news.category || 'genel'}</span>
+            </div>
+            <div class="turkey-news-item-desc">${news.description || ''}</div>
+        `;
+        
+        newsItem.addEventListener('click', () => {
+            if (news.link) {
+                // Haberi okundu olarak işaretle
+                const isNewRead = markArticleAsRead(news.link);
+                
+                if (isNewRead) {
+                    console.log('✅ Yeni haber okundu:', news.title);
+                    
+                    // XP ver (eğer sistem varsa)
+                    if (typeof grantXp === 'function') {
+                        const refId = `read:${news.link}`;
+                        if (!grantedXpRefs.has(refId)) {
+                            grantXp('read', refId, 10).then(res => {
+                                if (res && !res.dedup) {
+                                    grantedXpRefs.add(refId);
+                                    localStorage.setItem('grantedXpRefs', JSON.stringify([...grantedXpRefs]));
+                                }
+                            }).catch(err => console.error('XP grant failed:', err));
+                        }
+                    }
+                }
+                
+                // Haberi aç
+                window.open(news.link, '_blank');
+            }
+        });
+        
+        container.appendChild(newsItem);
+    });
+    
+    console.log('✅ Haber listesi render edildi:', newsList.length, 'haber');
+}
+
+// Türkiye harita sistemini başlat
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTurkeyMapModal);
+} else {
+    initTurkeyMapModal();
 }

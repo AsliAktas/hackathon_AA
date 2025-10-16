@@ -988,6 +988,8 @@ body.country-open .country-panel {
     }
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <!-- D3.js for Turkey GeoJSON map rendering -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
 <body>
 
@@ -2185,6 +2187,71 @@ body.country-open .country-panel {
             <div class="legend-item">
                 <div class="legend-color spor"></div>
                 <span>Spor</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Türkiye Harita Modal -->
+    <div class="turkey-map-modal" id="turkeyMapModal" style="display: none;">
+        <div class="turkey-map-modal-content">
+            <button class="turkey-map-close-btn" id="turkeyMapCloseBtn">✕</button>
+            
+            <div class="turkey-map-header">
+                <h2 id="turkeyMapTitle">TÜRKİYE HABERLERİ</h2>
+                <div class="turkey-map-controls">
+                    <!-- Kategori Filtreleri -->
+                    <div class="category-filters">
+                        <button class="category-filter-btn active" data-category="all">📰 Tümü</button>
+                        <button class="category-filter-btn" data-category="Güncel">🔴 Güncel</button>
+                        <button class="category-filter-btn" data-category="Ekonomi">💰 Ekonomi</button>
+                        <button class="category-filter-btn" data-category="Spor">⚽ Spor</button>
+                        <button class="category-filter-btn" data-category="Dünya">🌍 Dünya</button>
+                    </div>
+                    <button class="turkey-general-btn" id="turkeyGeneralBtn">🇹🇷 Türkiye Geneli</button>
+                </div>
+            </div>
+
+            <!-- Renk Göstergeleri (Legend) -->
+            <div class="turkey-map-legend">
+                <div class="legend-title">Önem Seviyesi</div>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: rgba(239,68,68,0.7);"></div>
+                        <span>Çok Yüksek (≥8.0)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: rgba(249,115,22,0.7);"></div>
+                        <span>Yüksek (≥6.0)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: rgba(251,191,36,0.6);"></div>
+                        <span>Orta (≥4.0)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: rgba(16,185,129,0.5);"></div>
+                        <span>Düşük (<4.0)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: rgba(100,100,120,0.2);"></div>
+                        <span>Haber Yok</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="turkey-map-body">
+                <!-- Sol: Türkiye Haritası -->
+                <div class="turkey-map-container">
+                    <svg id="turkeyMap" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+                        <!-- SVG içeriği JavaScript ile doldurulacak -->
+                    </svg>
+                </div>
+
+                <!-- Sağ: Haber Listesi -->
+                <div class="turkey-news-list" id="turkeyNewsList">
+                    <div class="turkey-news-empty">
+                        <p>🗺️ Harita üzerinden bir il seçin veya "Türkiye Geneli" butonuna tıklayın.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

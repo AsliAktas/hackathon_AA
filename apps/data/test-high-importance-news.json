@@ -1,0 +1,1412 @@
+[
+  {
+    "title": "İstanbul'da Büyük Deprem Tatbikatı Gerçekleştirildi",
+    "description": "İstanbul genelinde 50 bin kişinin katıldığı kapsamlı deprem tatbikatı başarıyla tamamlandı. AFAD koordinasyonunda gerçekleştirilen tatbikat kritik öneme sahip.",
+    "category": "Güncel",
+    "link": "https://example.com/istanbul-deprem-1",
+    "location": "İstanbul",
+    "type": "şehir",
+    "score": 9.5,
+    "publishDate": "2025-10-12T10:30:00Z"
+  },
+  {
+    "title": "Beşiktaş, Şampiyonlar Ligi Finali'ne Yükseldi",
+    "description": "Beşiktaş, İstanbul'daki tarihi maçta rakibini 3-1 yenerek Şampiyonlar Ligi finali'ne yükselmeyi garantiledi. Vodafone Park çılgına döndü.",
+    "category": "Spor",
+    "link": "https://example.com/besiktas-final-1",
+    "location": "İstanbul",
+    "type": "şehir",
+    "score": 9.4,
+    "publishDate": "2025-10-12T22:30:00Z"
+  },
+  {
+    "title": "İstanbul'da Dünya Barış Zirvesi Başladı",
+    "description": "İstanbul'da 45 ülke liderinin katıldığı Dünya Barış Zirvesi başladı. Küresel çatışmaların çözümü için kritik görüşmeler yapılacak.",
+    "category": "Dünya",
+    "link": "https://example.com/istanbul-baris-zirvesi-1",
+    "location": "İstanbul",
+    "type": "şehir",
+    "score": 9.3,
+    "publishDate": "2025-10-12T08:00:00Z"
+  },
+  {
+    "title": "Ankara'da Kritik Güvenlik Zirvesi Yapıldı",
+    "description": "Cumhurbaşkanlığı Külliyesi'nde düzenlenen güvenlik zirvesinde önemli kararlar alındı. Bölgesel güvenlik konuları masaya yatırıldı.",
+    "category": "Güncel",
+    "link": "https://example.com/ankara-zirve-1",
+    "location": "Ankara",
+    "type": "şehir",
+    "score": 9.2,
+    "publishDate": "2025-10-12T09:15:00Z"
+  },
+  {
+    "title": "İzmir'de Büyük Yangın: Orman Alanları Tehdit Altında",
+    "description": "İzmir Çeşme bölgesinde çıkan orman yangınında 200 hektar alan zarar gördü. Müdahale çalışmaları aralıksız sürüyor.",
+    "category": "Güncel",
+    "link": "https://example.com/izmir-yangin-1",
+    "location": "İzmir",
+    "type": "şehir",
+    "score": 8.8,
+    "publishDate": "2025-10-12T11:45:00Z"
+  },
+  {
+    "title": "Diyarbakır'da Terör Operasyonu: 15 Gözaltı",
+    "description": "Diyarbakır merkezli 5 ilde düzenlenen terör operasyonunda 15 şüpheli gözaltına alındı. Operasyon devam ediyor.",
+    "category": "Güncel",
+    "link": "https://example.com/diyarbakir-operasyon-1",
+    "location": "Diyarbakır",
+    "type": "şehir",
+    "score": 9.0,
+    "publishDate": "2025-10-12T08:20:00Z"
+  },
+  {
+    "title": "Van'da 5.2 Büyüklüğünde Deprem Meydana Geldi",
+    "description": "Van merkez üssü olarak 5.2 büyüklüğünde deprem meydana geldi. Herhangi bir can kaybı bildirilmedi, hasar tespit çalışmaları sürüyor.",
+    "category": "Güncel",
+    "link": "https://example.com/van-deprem-1",
+    "location": "Van",
+    "type": "şehir",
+    "score": 8.9,
+    "publishDate": "2025-10-12T07:30:00Z"
+  },
+  {
+    "title": "Gaziantep'te Sanayi Bölgesinde Büyük Patlama",
+    "description": "Gaziantep 4. Organize Sanayi Bölgesi'nde meydana gelen patlamada 8 işçi yaralandı. Olay yeri geniş güvenlik önlemleri altına alındı.",
+    "category": "Güncel",
+    "link": "https://example.com/gaziantep-patlama-1",
+    "location": "Gaziantep",
+    "type": "şehir",
+    "score": 8.7,
+    "publishDate": "2025-10-12T12:10:00Z"
+  },
+  {
+    "title": "Antalya'da Turizm Rekoru Kırıldı: 15 Milyon Turist",
+    "description": "Antalya 2025 yılında 15 milyon turisti ağırlayarak tarihi rekor kırdı. Ekonomik katkı 20 milyar doları aştı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/antalya-turizm-1",
+    "location": "Antalya",
+    "type": "şehir",
+    "score": 8.3,
+    "publishDate": "2025-10-12T13:00:00Z"
+  },
+  {
+    "title": "Konya'da Mega Fabrika Açılışı: 5000 Kişiye İstihdam",
+    "description": "Konya Organize Sanayi Bölgesi'nde açılan mega fabrikanın 5000 kişiye istihdam sağlaması bekleniyor. Yatırım tutarı 2 milyar TL.",
+    "category": "Ekonomi",
+    "link": "https://example.com/konya-fabrika-1",
+    "location": "Konya",
+    "type": "şehir",
+    "score": 8.1,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Adana'da Sel Felaketi: Acil Durum İlan Edildi",
+    "description": "Adana'da etkili olan şiddetli yağışlar sebebiyle sel felaketi yaşandı. 3 ilçede acil durum ilan edildi, tahliyeler devam ediyor.",
+    "category": "Güncel",
+    "link": "https://example.com/adana-sel-1",
+    "location": "Adana",
+    "type": "şehir",
+    "score": 9.1,
+    "publishDate": "2025-10-12T06:45:00Z"
+  },
+  {
+    "title": "Trabzon'da Heyelan Riski: 200 Ev Boşaltıldı",
+    "description": "Trabzon'da aşırı yağışlar nedeniyle heyelan riski oluştu. Önlem amaçlı 200 ev boşaltıldı, vatandaşlar misafirhanelere yerleştirildi.",
+    "category": "Güncel",
+    "link": "https://example.com/trabzon-heyelan-1",
+    "location": "Trabzon",
+    "type": "şehir",
+    "score": 8.6,
+    "publishDate": "2025-10-12T14:20:00Z"
+  },
+  {
+    "title": "Samsun'da Limanı Genişletme Projesi Onaylandı",
+    "description": "Samsun Limanı'nın kapasitesini 3 katına çıkaracak genişletme projesi onaylandı. 5 yıl içinde tamamlanması hedefleniyor.",
+    "category": "Ekonomi",
+    "link": "https://example.com/samsun-liman-1",
+    "location": "Samsun",
+    "type": "şehir",
+    "score": 8.0,
+    "publishDate": "2025-10-12T11:30:00Z"
+  },
+  {
+    "title": "Erzurum'da Tarihi Kar Yağışı: Ulaşım Durdu",
+    "description": "Erzurum'da mevsim normallerinin üzerinde kar yağışı yaşandı. 45 köy yolu ulaşıma kapandı, ekipler çalışmalarını sürdürüyor.",
+    "category": "Güncel",
+    "link": "https://example.com/erzurum-kar-1",
+    "location": "Erzurum",
+    "type": "şehir",
+    "score": 8.4,
+    "publishDate": "2025-10-12T05:00:00Z"
+  },
+  {
+    "title": "Bursa'da Otomotiv Devi Yeni Yatırım Açıkladı",
+    "description": "Bursa'da faaliyet gösteren küresel otomotiv şirketi 1.5 milyar dolarlık yeni yatırım planını açıkladı. Elektrikli araç üretimi başlatılacak.",
+    "category": "Ekonomi",
+    "link": "https://example.com/bursa-yatirim-1",
+    "location": "Bursa",
+    "type": "şehir",
+    "score": 8.2,
+    "publishDate": "2025-10-12T09:40:00Z"
+  },
+  {
+    "title": "Kayseri'de Havalimanı Genişletme Çalışmaları Başladı",
+    "description": "Kayseri Havalimanı'nın uluslararası kapasitesini artırmak için 800 milyon TL'lik genişletme projesi başladı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/kayseri-havalimani-1",
+    "location": "Kayseri",
+    "type": "şehir",
+    "score": 8.1,
+    "publishDate": "2025-10-12T10:50:00Z"
+  },
+  {
+    "title": "Şanlıurfa'da Göbeklitepe'de Yeni Keşif",
+    "description": "Göbeklitepe arkeolojik kazılarında 12 bin yıllık yeni yapı kalıntıları bulundu. UNESCO Dünya Mirası Listesi'nde önemli gelişme.",
+    "category": "Güncel",
+    "link": "https://example.com/sanliurfa-gobeklitepe-1",
+    "location": "Şanlıurfa",
+    "type": "şehir",
+    "score": 8.5,
+    "publishDate": "2025-10-12T13:25:00Z"
+  },
+  {
+    "title": "Mardin'de Sınır Ötesi Operasyon: 20 Terörist Etkisiz Hale Getirildi",
+    "description": "Mardin'den başlatılan sınır ötesi hava operasyonunda 20 terörist etkisiz hale getirildi. Operasyon başarıyla tamamlandı.",
+    "category": "Güncel",
+    "link": "https://example.com/mardin-operasyon-1",
+    "location": "Mardin",
+    "type": "şehir",
+    "score": 9.3,
+    "publishDate": "2025-10-12T07:00:00Z"
+  },
+  {
+    "title": "Eskişehir'de Yüksek Hızlı Tren İstasyonu Modernizasyonu",
+    "description": "Eskişehir YHT istasyonunun 500 milyon TL'lik modernizasyon projesi tamamlandı. Kapasite 2 katına çıkarıldı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/eskisehir-yht-1",
+    "location": "Eskişehir",
+    "type": "şehir",
+    "score": 8.0,
+    "publishDate": "2025-10-12T12:40:00Z"
+  },
+  {
+    "title": "Denizli'de Jeotermal Enerji Santrali Açıldı",
+    "description": "Denizli'de Türkiye'nin en büyük jeotermal enerji santrali devreye alındı. 100 MW kapasiteyle 300 bin eve elektrik sağlayacak.",
+    "category": "Ekonomi",
+    "link": "https://example.com/denizli-jeotermal-1",
+    "location": "Denizli",
+    "type": "şehir",
+    "score": 8.3,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "Hatay'da Deprem Sonrası Yeni Konut Projesi Başladı",
+    "description": "Hatay'da deprem mağdurları için 15 bin konutluk yeni proje temel atma töreniyle başladı. 2 yıl içinde tamamlanması planlanıyor.",
+    "category": "Güncel",
+    "link": "https://example.com/hatay-konut-1",
+    "location": "Hatay",
+    "type": "şehir",
+    "score": 8.8,
+    "publishDate": "2025-10-12T08:50:00Z"
+  },
+  {
+    "title": "Mersin'de Dev Liman Projesi İhale Edildi",
+    "description": "Mersin Limanı'nın yanına inşa edilecek yeni konteyner limanı projesi 3 milyar dolara ihale edildi. Bölge ekonomisine büyük katkı sağlayacak.",
+    "category": "Ekonomi",
+    "link": "https://example.com/mersin-liman-1",
+    "location": "Mersin",
+    "type": "şehir",
+    "score": 8.4,
+    "publishDate": "2025-10-12T14:00:00Z"
+  },
+  {
+    "title": "Galatasaray Dünya Kulüpler Kupası Şampiyonu",
+    "description": "Galatasaray, İstanbul'da düzenlenen Dünya Kulüpler Kupası finalinde penaltılarla şampiyon oldu. Tarihi zafer kutlanıyor.",
+    "category": "Spor",
+    "link": "https://example.com/galatasaray-sampiyonluk-1",
+    "location": "İstanbul",
+    "type": "şehir",
+    "score": 9.2,
+    "publishDate": "2025-10-12T23:45:00Z"
+  },
+  {
+    "title": "Fenerbahçe Avrupa Ligi Kupasını Kazandı",
+    "description": "Fenerbahçe, İstanbul'da oynan Avrupa Ligi finali maçında rakibini 2-0 yenerek kupanın sahibi oldu. Kadıköy coşku yaşıyor.",
+    "category": "Spor",
+    "link": "https://example.com/fenerbahce-kupa-1",
+    "location": "İstanbul",
+    "type": "şehir",
+    "score": 9.1,
+    "publishDate": "2025-10-12T21:30:00Z"
+  },
+  {
+    "title": "Ankara'da Milli Takım Dünya Kupası Elemelerinde Kritik Galibiyet",
+    "description": "Ankara'da oynanan Dünya Kupası elemelerinde Milli Takım rakibini 4-1 yenerek gruptan çıkmayı garantiledi. Stat tıklım tıklımdı.",
+    "category": "Spor",
+    "link": "https://example.com/ankara-milli-takim-1",
+    "location": "Ankara",
+    "type": "şehir",
+    "score": 8.9,
+    "publishDate": "2025-10-12T20:00:00Z"
+  },
+  {
+    "title": "İzmir'de Basketbol Şampiyonası Finali Heyecanı",
+    "description": "İzmir'de düzenlenen Basketbol Şampiyonası finali nefes kesen bir maçla sonuçlandı. Son saniye üçlüğüyle kazanan takım şampiyon oldu.",
+    "category": "Spor",
+    "link": "https://example.com/izmir-basketbol-1",
+    "location": "İzmir",
+    "type": "şehir",
+    "score": 8.7,
+    "publishDate": "2025-10-12T19:30:00Z"
+  },
+  {
+    "title": "Antalya'da Tenis Masters Turnuvası Başladı",
+    "description": "Antalya'da düzenlenen Tenis Masters Turnuvası'na dünya sıralamasında ilk 10'da yer alan 8 sporcu katılıyor. Tarihi organizasyon.",
+    "category": "Spor",
+    "link": "https://example.com/antalya-tenis-1",
+    "location": "Antalya",
+    "type": "şehir",
+    "score": 8.5,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Bursa'da Güreş Milli Takımı Altın Madalya Aldı",
+    "description": "Bursa'da düzenlenen Dünya Güreş Şampiyonası'nda Milli Takım 5 altın madalya kazanarak tarihe geçti.",
+    "category": "Spor",
+    "link": "https://example.com/bursa-gures-1",
+    "location": "Bursa",
+    "type": "şehir",
+    "score": 8.6,
+    "publishDate": "2025-10-12T18:00:00Z"
+  },
+  {
+    "title": "Trabzonspor Süper Kupa Şampiyonu",
+    "description": "Trabzonspor, Trabzon'da oynanan Süper Kupa maçında rakibini uzatmalarda attığı golle 2-1 yenerek kupayı müzesine götürdü.",
+    "category": "Spor",
+    "link": "https://example.com/trabzonspor-superkupa-1",
+    "location": "Trabzon",
+    "type": "şehir",
+    "score": 8.4,
+    "publishDate": "2025-10-12T22:00:00Z"
+  },
+  {
+    "title": "Gaziantep'te Atletizm Rekoru Kırıldı",
+    "description": "Gaziantep'te düzenlenen atletizm yarışmasında 100 metre kategorisinde 28 yıllık Türkiye rekoru kırıldı. Tarihi an yaşandı.",
+    "category": "Spor",
+    "link": "https://example.com/gaziantep-atletizm-1",
+    "location": "Gaziantep",
+    "type": "şehir",
+    "score": 8.3,
+    "publishDate": "2025-10-12T16:30:00Z"
+  },
+  {
+    "title": "Konyaspor Avrupa'da Tarihi Galibiyet Aldı",
+    "description": "Konyaspor, Konya'da oynanan Avrupa kupası maçında Avrupa devini 3-0 yenerek tarihindeki en büyük galibiyeti aldı.",
+    "category": "Spor",
+    "link": "https://example.com/konyaspor-avrupa-1",
+    "location": "Konya",
+    "type": "şehir",
+    "score": 8.5,
+    "publishDate": "2025-10-12T21:00:00Z"
+  },
+  {
+    "title": "Eskişehir'de Olimpiyat Hazırlık Kampı Açıldı",
+    "description": "Eskişehir'de 2028 Olimpiyatları hazırlık kampı törenle açıldı. 200 sporcu ve 50 antrenör kampta çalışacak.",
+    "category": "Spor",
+    "link": "https://example.com/eskisehir-olimpiyat-1",
+    "location": "Eskişehir",
+    "type": "şehir",
+    "score": 8.2,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "Adana Demirspor Tarihi Yükselişte",
+    "description": "Adana Demirspor, Adana'da oynanan kritik maçı kazanarak 15 yıl sonra ilk kez Avrupa kupalarına katılma hakkı kazandı.",
+    "category": "Spor",
+    "link": "https://example.com/adana-demirspor-1",
+    "location": "Adana",
+    "type": "şehir",
+    "score": 8.4,
+    "publishDate": "2025-10-12T20:30:00Z"
+  },
+  {
+    "title": "Samsun'da Voleybol Takımı Şampiyon",
+    "description": "Samsun'da düzenlenen voleybol ligi finalinde ev sahibi takım set vermeden şampiyon oldu. Salon çılgına döndü.",
+    "category": "Spor",
+    "link": "https://example.com/samsun-voleybol-1",
+    "location": "Samsun",
+    "type": "şehir",
+    "score": 8.1,
+    "publishDate": "2025-10-12T19:00:00Z"
+  },
+  {
+    "title": "Erzurum'da Kış Olimpiyatları Hazırlıkları Başladı",
+    "description": "Erzurum, 2030 Kış Olimpiyatları adaylığı için hazırlıklara başladı. 5 milyar TL'lik yatırım planlanıyor.",
+    "category": "Spor",
+    "link": "https://example.com/erzurum-olimpiyat-1",
+    "location": "Erzurum",
+    "type": "şehir",
+    "score": 8.3,
+    "publishDate": "2025-10-12T12:00:00Z"
+  },
+  {
+    "title": "Diyarbakır'da Futbol Akademisi Açıldı",
+    "description": "Diyarbakır'da UEFA standartlarında futbol akademisi açıldı. 500 genç futbolcu eğitim alacak.",
+    "category": "Spor",
+    "link": "https://example.com/diyarbakir-akademi-1",
+    "location": "Diyarbakır",
+    "type": "şehir",
+    "score": 8.0,
+    "publishDate": "2025-10-12T14:00:00Z"
+  },
+  {
+    "title": "Hatay'da Maraton Koşusu Rekor Katılımla Gerçekleşti",
+    "description": "Hatay'da düzenlenen uluslararası maratona 15 bin sporcu katıldı. Deprem sonrası dayanışma mesajı verildi.",
+    "category": "Spor",
+    "link": "https://example.com/hatay-maraton-1",
+    "location": "Hatay",
+    "type": "şehir",
+    "score": 8.2,
+    "publishDate": "2025-10-12T07:00:00Z"
+  },
+  {
+    "title": "Mersin'de Yüzme Türkiye Rekoru Kırıldı",
+    "description": "Mersin'de düzenlenen yüzme şampiyonasında 200 metre serbest kategorisinde 12 yıllık Türkiye rekoru kırıldı.",
+    "category": "Spor",
+    "link": "https://example.com/mersin-yuzme-1",
+    "location": "Mersin",
+    "type": "şehir",
+    "score": 8.1,
+    "publishDate": "2025-10-12T15:30:00Z"
+  },
+  {
+    "title": "Kayseri'de Bisiklet Turu Başladı",
+    "description": "Kayseri'den başlayan Kapadokya Bisiklet Turu'na 35 ülkeden 200 profesyonel sporcu katılıyor.",
+    "category": "Spor",
+    "link": "https://example.com/kayseri-bisiklet-1",
+    "location": "Kayseri",
+    "type": "şehir",
+    "score": 8.0,
+    "publishDate": "2025-10-12T08:30:00Z"
+  },
+  {
+    "title": "Şanlıurfa'da Okçuluk Dünya Kupası Düzenleniyor",
+    "description": "Şanlıurfa'da düzenlenen Okçuluk Dünya Kupası'na 60 ülkeden sporcular katılıyor. Türk sporcular madalya favorisi.",
+    "category": "Spor",
+    "link": "https://example.com/sanliurfa-okculuk-1",
+    "location": "Şanlıurfa",
+    "type": "şehir",
+    "score": 8.4,
+    "publishDate": "2025-10-12T13:00:00Z"
+  },
+  {
+    "title": "Denizli'de Hentbol Takımı Avrupa'da",
+    "description": "Denizli'nin hentbol takımı tarihinde ilk kez Avrupa kupalarında oynama hakkı kazandı. Şehir coşku yaşıyor.",
+    "category": "Spor",
+    "link": "https://example.com/denizli-hentbol-1",
+    "location": "Denizli",
+    "type": "şehir",
+    "score": 8.2,
+    "publishDate": "2025-10-12T17:00:00Z"
+  },
+  {
+    "title": "Van'da Kayak Merkezi Avrupa Standardında Yenilendi",
+    "description": "Van'daki kayak merkezi 300 milyon TL'lik yatırımla Avrupa standartlarına yükseltildi. Dünya Kayak Şampiyonası adayı.",
+    "category": "Spor",
+    "link": "https://example.com/van-kayak-1",
+    "location": "Van",
+    "type": "şehir",
+    "score": 8.3,
+    "publishDate": "2025-10-12T09:00:00Z"
+  },
+  {
+    "title": "Ankara'da G20 Zirvesi Başladı",
+    "description": "Ankara'da düzenlenen G20 Zirvesi'nde küresel ekonomi, iklim krizi ve güvenlik konuları masaya yatırılacak. 20 ülke lideri katılıyor.",
+    "category": "Dünya",
+    "link": "https://example.com/ankara-g20-1",
+    "location": "Ankara",
+    "type": "şehir",
+    "score": 9.5,
+    "publishDate": "2025-10-12T09:00:00Z"
+  },
+  {
+    "title": "İzmir'de NATO Savunma Bakanları Toplantısı",
+    "description": "İzmir'de NATO Savunma Bakanları Toplantısı başladı. Doğu Avrupa güvenliği ve Karadeniz stratejisi görüşülüyor.",
+    "category": "Dünya",
+    "link": "https://example.com/izmir-nato-1",
+    "location": "İzmir",
+    "type": "şehir",
+    "score": 9.2,
+    "publishDate": "2025-10-12T10:30:00Z"
+  },
+  {
+    "title": "Antalya'da Akdeniz Ülkeleri Enerji Zirvesi",
+    "description": "Antalya'da Akdeniz ülkeleri enerji zirvesinde doğal gaz ve yenilenebilir enerji işbirliği konuşuldu. 12 ülke katıldı.",
+    "category": "Dünya",
+    "link": "https://example.com/antalya-enerji-zirvesi-1",
+    "location": "Antalya",
+    "type": "şehir",
+    "score": 8.8,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "Gaziantep'ten Suriye'ye İnsani Yardım Köprüsü",
+    "description": "Gaziantep'ten Suriye'ye 500 TIR insani yardım malzemesi gönderildi. BM koordinasyonunda tarihî operasyon.",
+    "category": "Dünya",
+    "link": "https://example.com/gaziantep-yardim-1",
+    "location": "Gaziantep",
+    "type": "şehir",
+    "score": 8.9,
+    "publishDate": "2025-10-12T07:00:00Z"
+  },
+  {
+    "title": "Mardin'de Ortadoğu Diplomatları Buluştu",
+    "description": "Mardin'de Ortadoğu ülkeleri diplomatları bölgesel barış için kritik görüşmeler yaptı. Tarihî adımlar atıldı.",
+    "category": "Dünya",
+    "link": "https://example.com/mardin-diplomasi-1",
+    "location": "Mardin",
+    "type": "şehir",
+    "score": 9.1,
+    "publishDate": "2025-10-12T14:00:00Z"
+  },
+  {
+    "title": "Trabzon'da Karadeniz Ekonomik İşbirliği Forumu",
+    "description": "Trabzon'da Karadeniz Ekonomik İşbirliği Forumu düzenlendi. 12 ülke ticaret hacmini artırma kararı aldı.",
+    "category": "Dünya",
+    "link": "https://example.com/trabzon-karadeniz-1",
+    "location": "Trabzon",
+    "type": "şehir",
+    "score": 8.6,
+    "publishDate": "2025-10-12T13:00:00Z"
+  },
+  {
+    "title": "Diyarbakır'da Kürt Sorunu Uluslararası Konferansı",
+    "description": "Diyarbakır'da düzenlenen konferansta 30 ülkeden uzmanlar Kürt sorununa çözüm önerileri sundu. Barış vurgusu yapıldı.",
+    "category": "Dünya",
+    "link": "https://example.com/diyarbakir-konferans-1",
+    "location": "Diyarbakır",
+    "type": "şehir",
+    "score": 8.7,
+    "publishDate": "2025-10-12T15:00:00Z"
+  },
+  {
+    "title": "Van'dan İran'a Ekonomik İşbirliği Köprüsü",
+    "description": "Van'da Türkiye-İran ekonomik işbirliği toplantısı yapıldı. Sınır ticareti ve enerji projeleri konuşuldu.",
+    "category": "Dünya",
+    "link": "https://example.com/van-iran-1",
+    "location": "Van",
+    "type": "şehir",
+    "score": 8.5,
+    "publishDate": "2025-10-12T12:30:00Z"
+  },
+  {
+    "title": "Bursa'da Avrupa Birliği Yerel Yönetimler Zirvesi",
+    "description": "Bursa'da AB üyesi ve aday ülkelerin yerel yöneticileri bir araya geldi. Şehir diplomasisi ve sürdürülebilirlik konuşuldu.",
+    "category": "Dünya",
+    "link": "https://example.com/bursa-ab-zirve-1",
+    "location": "Bursa",
+    "type": "şehir",
+    "score": 8.4,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Konya'da İslam İşbirliği Teşkilatı Kültür Bakanları Toplantısı",
+    "description": "Konya'da İİT Kültür Bakanları Toplantısı düzenlendi. 57 ülke kültürel miras koruma protokolü imzaladı.",
+    "category": "Dünya",
+    "link": "https://example.com/konya-iit-1",
+    "location": "Konya",
+    "type": "şehir",
+    "score": 8.3,
+    "publishDate": "2025-10-12T14:30:00Z"
+  },
+  {
+    "title": "Adana'dan Ortadoğu'ya Tarım İhracatı Rekoru",
+    "description": "Adana'dan Ortadoğu ülkelerine tarım ürünleri ihracatı yıllık 2 milyar doları aştı. Bölgesel lider konumda.",
+    "category": "Dünya",
+    "link": "https://example.com/adana-ihracat-1",
+    "location": "Adana",
+    "type": "şehir",
+    "score": 8.2,
+    "publishDate": "2025-10-12T16:00:00Z"
+  },
+  {
+    "title": "Samsun'da Asya-Pasifik Ticaret Forumu",
+    "description": "Samsun'da Asya-Pasifik ülkeleri ticaret forumu düzenlendi. Orta Koridor projesi için önemli anlaşmalar imzalandı.",
+    "category": "Dünya",
+    "link": "https://example.com/samsun-asya-1",
+    "location": "Samsun",
+    "type": "şehir",
+    "score": 8.4,
+    "publishDate": "2025-10-12T11:30:00Z"
+  },
+  {
+    "title": "Erzurum'da Kafkas Ülkeleri Ulaştırma Zirvesi",
+    "description": "Erzurum'da Kafkas ülkeleri ulaştırma zirvesi gerçekleşti. Bölgesel demiryolu ağı projeleri masaya yatırıldı.",
+    "category": "Dünya",
+    "link": "https://example.com/erzurum-kafkasya-1",
+    "location": "Erzurum",
+    "type": "şehir",
+    "score": 8.1,
+    "publishDate": "2025-10-12T09:30:00Z"
+  },
+  {
+    "title": "Hatay'dan Lübnan'a Yeniden İnşa Desteği",
+    "description": "Hatay'dan Lübnan'a yeniden inşa için Türk inşaat firmaları gönderildi. 50 proje için anlaşma imzalandı.",
+    "category": "Dünya",
+    "link": "https://example.com/hatay-lubnan-1",
+    "location": "Hatay",
+    "type": "şehir",
+    "score": 8.5,
+    "publishDate": "2025-10-12T08:00:00Z"
+  },
+  {
+    "title": "Mersin'de Akdeniz Limanları İşbirliği Zirvesi",
+    "description": "Mersin'de Akdeniz limanları zirvesi düzenlendi. 15 liman arasında yük aktarım işbirliği protokolü imzalandı.",
+    "category": "Dünya",
+    "link": "https://example.com/mersin-liman-zirve-1",
+    "location": "Mersin",
+    "type": "şehir",
+    "score": 8.3,
+    "publishDate": "2025-10-12T13:30:00Z"
+  },
+  {
+    "title": "Kayseri'den Orta Asya'ya Doğrudan Kargo Hattı",
+    "description": "Kayseri Havalimanı'ndan Orta Asya ülkelerine doğrudan kargo hattı başladı. Haftalık 50 ton kapasiteli.",
+    "category": "Dünya",
+    "link": "https://example.com/kayseri-kargo-1",
+    "location": "Kayseri",
+    "type": "şehir",
+    "score": 8.0,
+    "publishDate": "2025-10-12T10:30:00Z"
+  },
+  {
+    "title": "Şanlıurfa'da Mezopotamya Kültürleri Kongresi",
+    "description": "Şanlıurfa'da Mezopotamya kültürleri kongresi düzenlendi. UNESCO ile tarihi eserlerin korunması için işbirliği anlaşması imzalandı.",
+    "category": "Dünya",
+    "link": "https://example.com/sanliurfa-kongre-1",
+    "location": "Şanlıurfa",
+    "type": "şehir",
+    "score": 8.6,
+    "publishDate": "2025-10-12T15:30:00Z"
+  },
+  {
+    "title": "Denizli'den Balkan Ülkelerine Tekstil İhracatı Arttı",
+    "description": "Denizli'den Balkan ülkelerine tekstil ihracatı %45 arttı. Yıllık 500 milyon dolarlık hacme ulaşıldı.",
+    "category": "Dünya",
+    "link": "https://example.com/denizli-balkan-1",
+    "location": "Denizli",
+    "type": "şehir",
+    "score": 8.2,
+    "publishDate": "2025-10-12T12:00:00Z"
+  },
+  {
+    "title": "Eskişehir'de Türk Dünyası Bilim Kongresi",
+    "description": "Eskişehir'de Türk Dünyası ülkelerinden 500 bilim insanı katıldı. Ortak araştırma merkezleri için anlaşma yapıldı.",
+    "category": "Dünya",
+    "link": "https://example.com/eskisehir-bilim-1",
+    "location": "Eskişehir",
+    "type": "şehir",
+    "score": 8.4,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "İstanbul'da Yeni Kütüphane Açıldı",
+    "description": "İstanbul Kadıköy'de 50 bin kitap kapasiteli yeni kütüphane hizmete açıldı. Günde 2 bin ziyaretçi bekleniyor.",
+    "category": "Güncel",
+    "link": "https://example.com/istanbul-kutuphane-1",
+    "location": "İstanbul",
+    "type": "şehir",
+    "score": 5.2,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Ankara'da Park Yenileme Çalışması",
+    "description": "Ankara Çankaya'daki tarihi parkta yenileme çalışmaları başladı. 3 ay içinde tamamlanması planlanıyor.",
+    "category": "Güncel",
+    "link": "https://example.com/ankara-park-1",
+    "location": "Ankara",
+    "type": "şehir",
+    "score": 4.5,
+    "publishDate": "2025-10-12T11:30:00Z"
+  },
+  {
+    "title": "İzmir'de Sokak Hayvanları Bakımevi Açıldı",
+    "description": "İzmir Karşıyaka'da 200 sokak hayvanına hizmet verecek bakımevi açıldı. Veteriner ekipler 7/24 görev yapacak.",
+    "category": "Güncel",
+    "link": "https://example.com/izmir-hayvan-1",
+    "location": "İzmir",
+    "type": "şehir",
+    "score": 5.8,
+    "publishDate": "2025-10-12T12:00:00Z"
+  },
+  {
+    "title": "Bursa'da Mahalle Pazarı Düzenlendi",
+    "description": "Bursa Nilüfer'de düzenlenen mahalle pazarında yerel üreticiler ürünlerini sattı. Yoğun ilgi gördü.",
+    "category": "Güncel",
+    "link": "https://example.com/bursa-pazar-1",
+    "location": "Bursa",
+    "type": "şehir",
+    "score": 3.9,
+    "publishDate": "2025-10-12T09:00:00Z"
+  },
+  {
+    "title": "Antalya'da Plaj Temizliği Kampanyası",
+    "description": "Antalya Konyaaltı sahilinde gönüllüler tarafından plaj temizliği yapıldı. 500 kişi katıldı.",
+    "category": "Güncel",
+    "link": "https://example.com/antalya-plaj-1",
+    "location": "Antalya",
+    "type": "şehir",
+    "score": 4.7,
+    "publishDate": "2025-10-12T08:30:00Z"
+  },
+  {
+    "title": "Konya'da Kültür Merkezi Açılışı",
+    "description": "Konya Meram'da yeni kültür merkezi törenle açıldı. Ücretsiz kurslar verilecek.",
+    "category": "Güncel",
+    "link": "https://example.com/konya-kultur-1",
+    "location": "Konya",
+    "type": "şehir",
+    "score": 5.1,
+    "publishDate": "2025-10-12T14:00:00Z"
+  },
+  {
+    "title": "Gaziantep'te Aşevi Hizmete Başladı",
+    "description": "Gaziantep Şahinbey'de yeni aşevi günde 1000 kişiye ücretsiz yemek dağıtacak.",
+    "category": "Güncel",
+    "link": "https://example.com/gaziantep-asevi-1",
+    "location": "Gaziantep",
+    "type": "şehir",
+    "score": 6.2,
+    "publishDate": "2025-10-12T13:00:00Z"
+  },
+  {
+    "title": "Adana'da Bisiklet Yolu Genişletiliyor",
+    "description": "Adana Seyhan'da bisiklet yolu 5 km uzatılıyor. Sürdürülebilir ulaşım destekleniyor.",
+    "category": "Güncel",
+    "link": "https://example.com/adana-bisiklet-yolu-1",
+    "location": "Adana",
+    "type": "şehir",
+    "score": 4.3,
+    "publishDate": "2025-10-12T10:30:00Z"
+  },
+  {
+    "title": "Trabzon'da Mahalle Kreşi Açıldı",
+    "description": "Trabzon Ortahisar'da 50 çocuk kapasiteli mahalle kreşi hizmete açıldı.",
+    "category": "Güncel",
+    "link": "https://example.com/trabzon-kres-1",
+    "location": "Trabzon",
+    "type": "şehir",
+    "score": 5.5,
+    "publishDate": "2025-10-12T09:30:00Z"
+  },
+  {
+    "title": "Samsun'da Çiçek Festivali Başladı",
+    "description": "Samsun İlkadım'da renkli çiçek festivali 3 gün sürecek. Binlerce çiçek sergileniyor.",
+    "category": "Güncel",
+    "link": "https://example.com/samsun-cicek-1",
+    "location": "Samsun",
+    "type": "şehir",
+    "score": 4.8,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "Diyarbakır'da El Sanatları Sergisi",
+    "description": "Diyarbakır Sur'da yerel el sanatları sergisi açıldı. 50 usta eserlerini sergiliyor.",
+    "category": "Güncel",
+    "link": "https://example.com/diyarbakir-sergi-1",
+    "location": "Diyarbakır",
+    "type": "şehir",
+    "score": 5.4,
+    "publishDate": "2025-10-12T12:30:00Z"
+  },
+  {
+    "title": "Kayseri'de Çocuk Parkı Yenilendi",
+    "description": "Kayseri Melikgazi'deki çocuk parkı modern oyun aletleriyle donatıldı.",
+    "category": "Güncel",
+    "link": "https://example.com/kayseri-park-1",
+    "location": "Kayseri",
+    "type": "şehir",
+    "score": 4.1,
+    "publishDate": "2025-10-12T15:00:00Z"
+  },
+  {
+    "title": "Şanlıurfa'da Mahalle Pazarında Canlılık",
+    "description": "Şanlıurfa Haliliye'deki mahalle pazarında yerel ürünler yoğun ilgi gördü.",
+    "category": "Güncel",
+    "link": "https://example.com/sanliurfa-pazar-1",
+    "location": "Şanlıurfa",
+    "type": "şehir",
+    "score": 3.7,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Mersin'de Gençlik Merkezi Açıldı",
+    "description": "Mersin Yenişehir'de gençlere yönelik spor ve sanat merkezi hizmete başladı.",
+    "category": "Güncel",
+    "link": "https://example.com/mersin-genclik-1",
+    "location": "Mersin",
+    "type": "şehir",
+    "score": 5.6,
+    "publishDate": "2025-10-12T14:30:00Z"
+  },
+  {
+    "title": "Eskişehir'de Kitap Fuarı Düzenlendi",
+    "description": "Eskişehir Odunpazarı'nda 100 yayınevinin katıldığı kitap fuarı açıldı.",
+    "category": "Güncel",
+    "link": "https://example.com/eskisehir-kitap-1",
+    "location": "Eskişehir",
+    "type": "şehir",
+    "score": 6.0,
+    "publishDate": "2025-10-12T11:30:00Z"
+  },
+  {
+    "title": "Hatay'da Yerel Ürünler Pazarı",
+    "description": "Hatay Antakya'da yerel ürünlerin satıldığı organik pazar kuruldu.",
+    "category": "Güncel",
+    "link": "https://example.com/hatay-organik-1",
+    "location": "Hatay",
+    "type": "şehir",
+    "score": 4.6,
+    "publishDate": "2025-10-12T09:00:00Z"
+  },
+  {
+    "title": "Denizli'de Sanat Atölyesi Açıldı",
+    "description": "Denizli Pamukkale'de resim ve müzik atölyesi çocuklara ücretsiz eğitim verecek.",
+    "category": "Güncel",
+    "link": "https://example.com/denizli-atolye-1",
+    "location": "Denizli",
+    "type": "şehir",
+    "score": 5.3,
+    "publishDate": "2025-10-12T13:30:00Z"
+  },
+  {
+    "title": "Erzurum'da Kar Festivali Hazırlıkları",
+    "description": "Erzurum'da geleneksel kar festivali için hazırlıklar başladı. Ocak ayında düzenlenecek.",
+    "category": "Güncel",
+    "link": "https://example.com/erzurum-festival-1",
+    "location": "Erzurum",
+    "type": "şehir",
+    "score": 4.9,
+    "publishDate": "2025-10-12T10:30:00Z"
+  },
+  {
+    "title": "Van'da Kahvaltı Festivali",
+    "description": "Van'da geleneksel Van kahvaltısı festivali düzenlendi. Binlerce kişi katıldı.",
+    "category": "Güncel",
+    "link": "https://example.com/van-kahvalti-1",
+    "location": "Van",
+    "type": "şehir",
+    "score": 5.7,
+    "publishDate": "2025-10-12T08:00:00Z"
+  },
+  {
+    "title": "Mardin'de Fotoğraf Sergisi",
+    "description": "Mardin Midyat'ta tarihi dokuyu anlatan fotoğraf sergisi açıldı.",
+    "category": "Güncel",
+    "link": "https://example.com/mardin-fotograf-1",
+    "location": "Mardin",
+    "type": "şehir",
+    "score": 4.4,
+    "publishDate": "2025-10-12T12:00:00Z"
+  },
+  {
+    "title": "İstanbul'da Küçük İşletme Fuarı",
+    "description": "İstanbul Feshane'de KOBİ'lere yönelik iş geliştirme fuarı düzenlendi. 200 firma katıldı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/istanbul-kobi-1",
+    "location": "İstanbul",
+    "type": "şehir",
+    "score": 6.3,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Ankara'da Girişimcilik Eğitimi",
+    "description": "Ankara TOBB'da genç girişimcilere yönelik ücretsiz eğitim programı başladı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/ankara-girisim-1",
+    "location": "Ankara",
+    "type": "şehir",
+    "score": 5.9,
+    "publishDate": "2025-10-12T09:30:00Z"
+  },
+  {
+    "title": "İzmir'de E-İhracat Semineri",
+    "description": "İzmir Ticaret Odası'nda e-ihracat yapma yöntemleri anlatıldı. İşletmeler yoğun ilgi gösterdi.",
+    "category": "Ekonomi",
+    "link": "https://example.com/izmir-ihracat-1",
+    "location": "İzmir",
+    "type": "şehir",
+    "score": 6.1,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "Bursa'da Tekstil Sergisi",
+    "description": "Bursa'da yerel tekstil üreticilerinin ürünlerini sergilediği fuar açıldı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/bursa-tekstil-1",
+    "location": "Bursa",
+    "type": "şehir",
+    "score": 5.5,
+    "publishDate": "2025-10-12T10:30:00Z"
+  },
+  {
+    "title": "Antalya'da Turizm Sektörü Toplantısı",
+    "description": "Antalya'da otelciler derneği sezon değerlendirme toplantısı yaptı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/antalya-otel-1",
+    "location": "Antalya",
+    "type": "şehir",
+    "score": 5.8,
+    "publishDate": "2025-10-12T14:00:00Z"
+  },
+  {
+    "title": "Konya'da Tarım Fuarı",
+    "description": "Konya'da tarım makineleri ve teknolojileri fuarı düzenlendi. 150 firma katıldı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/konya-tarim-1",
+    "location": "Konya",
+    "type": "şehir",
+    "score": 6.4,
+    "publishDate": "2025-10-12T09:00:00Z"
+  },
+  {
+    "title": "Gaziantep'te Ticaret Odası Eğitimi",
+    "description": "Gaziantep Ticaret Odası'nda dijital pazarlama eğitimi verildi.",
+    "category": "Ekonomi",
+    "link": "https://example.com/gaziantep-egitim-1",
+    "location": "Gaziantep",
+    "type": "şehir",
+    "score": 5.3,
+    "publishDate": "2025-10-12T13:00:00Z"
+  },
+  {
+    "title": "Adana'da İş Geliştirme Merkezi Açıldı",
+    "description": "Adana'da KOBİ'lere destek verecek iş geliştirme merkezi faaliyete başladı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/adana-is-merkezi-1",
+    "location": "Adana",
+    "type": "şehir",
+    "score": 6.0,
+    "publishDate": "2025-10-12T11:30:00Z"
+  },
+  {
+    "title": "Trabzon'da Balıkçılık Kooperatifi Toplantısı",
+    "description": "Trabzon'da balıkçı kooperatifleri yeni sezon için toplantı yaptı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/trabzon-balik-1",
+    "location": "Trabzon",
+    "type": "şehir",
+    "score": 4.8,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Samsun'da Mobilya Fuarı",
+    "description": "Samsun'da mobilya ve dekorasyon fuarı ziyaretçilere açıldı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/samsun-mobilya-1",
+    "location": "Samsun",
+    "type": "şehir",
+    "score": 5.4,
+    "publishDate": "2025-10-12T12:00:00Z"
+  },
+  {
+    "title": "Diyarbakır'da Esnaf Odası Yardım Kampanyası",
+    "description": "Diyarbakır Esnaf Odası ihtiyaç sahibi esnafa destek kampanyası başlattı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/diyarbakir-esnaf-1",
+    "location": "Diyarbakır",
+    "type": "şehir",
+    "score": 5.7,
+    "publishDate": "2025-10-12T09:30:00Z"
+  },
+  {
+    "title": "Kayseri'de Mobilya Üreticileri Derneği Toplantısı",
+    "description": "Kayseri'de mobilya sektörü temsilcileri ihracat konusunu görüştü.",
+    "category": "Ekonomi",
+    "link": "https://example.com/kayseri-mobilya-1",
+    "location": "Kayseri",
+    "type": "şehir",
+    "score": 5.1,
+    "publishDate": "2025-10-12T14:30:00Z"
+  },
+  {
+    "title": "Şanlıurfa'da Organik Tarım Eğitimi",
+    "description": "Şanlıurfa'da çiftçilere organik tarım teknikleri anlatıldı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/sanliurfa-organik-1",
+    "location": "Şanlıurfa",
+    "type": "şehir",
+    "score": 5.6,
+    "publishDate": "2025-10-12T10:30:00Z"
+  },
+  {
+    "title": "Mersin'de Lojistik Şirketleri Toplantısı",
+    "description": "Mersin'de lojistik sektörü temsilcileri verimlilik toplantısı yaptı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/mersin-lojistik-1",
+    "location": "Mersin",
+    "type": "şehir",
+    "score": 5.9,
+    "publishDate": "2025-10-12T13:30:00Z"
+  },
+  {
+    "title": "Eskişehir'de Teknoloji Girişimleri Buluşması",
+    "description": "Eskişehir'de teknoloji girişimleri yatırımcılarla buluştu.",
+    "category": "Ekonomi",
+    "link": "https://example.com/eskisehir-startup-1",
+    "location": "Eskişehir",
+    "type": "şehir",
+    "score": 6.5,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "Hatay'da Zeytin Üreticileri Toplantısı",
+    "description": "Hatay'da zeytin üreticileri kooperatifi sezon öncesi toplantı yaptı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/hatay-zeytin-1",
+    "location": "Hatay",
+    "type": "şehir",
+    "score": 5.2,
+    "publishDate": "2025-10-12T09:00:00Z"
+  },
+  {
+    "title": "Denizli'de Tekstil İhracatçıları Buluşması",
+    "description": "Denizli'de tekstil ihracatçıları yeni pazarlar için toplantı yaptı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/denizli-ihracat-1",
+    "location": "Denizli",
+    "type": "şehir",
+    "score": 6.2,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Erzurum'da Hayvancılık Eğitimi",
+    "description": "Erzurum'da hayvancılık yapan çiftçilere modern teknikler anlatıldı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/erzurum-hayvan-1",
+    "location": "Erzurum",
+    "type": "şehir",
+    "score": 4.9,
+    "publishDate": "2025-10-12T12:30:00Z"
+  },
+  {
+    "title": "Van'da Bal Üreticileri Fuarı",
+    "description": "Van'da bal üreticileri ürünlerini sergiledi ve satışa sundu.",
+    "category": "Ekonomi",
+    "link": "https://example.com/van-bal-1",
+    "location": "Van",
+    "type": "şehir",
+    "score": 5.0,
+    "publishDate": "2025-10-12T11:30:00Z"
+  },
+  {
+    "title": "Mardin'de El Dokuması Sergisi",
+    "description": "Mardin'de yerel el dokuması ürünleri turistlere tanıtıldı.",
+    "category": "Ekonomi",
+    "link": "https://example.com/mardin-dokuma-1",
+    "location": "Mardin",
+    "type": "şehir",
+    "score": 4.7,
+    "publishDate": "2025-10-12T14:00:00Z"
+  },
+  {
+    "title": "İstanbul'da Amatör Lig Maçları Başladı",
+    "description": "İstanbul'da amatör futbol liginin yeni sezonu başladı. 50 takım mücadele edecek.",
+    "category": "Spor",
+    "link": "https://example.com/istanbul-amator-1",
+    "location": "İstanbul",
+    "type": "şehir",
+    "score": 4.5,
+    "publishDate": "2025-10-12T15:00:00Z"
+  },
+  {
+    "title": "Ankara'da Halk Koşusu Düzenlendi",
+    "description": "Ankara'da düzenlenen halk koşusuna 2000 kişi katıldı. 5 km ve 10 km parkurlar vardı.",
+    "category": "Spor",
+    "link": "https://example.com/ankara-kosu-1",
+    "location": "Ankara",
+    "type": "şehir",
+    "score": 5.3,
+    "publishDate": "2025-10-12T07:30:00Z"
+  },
+  {
+    "title": "İzmir'de Plaj Voleybolu Turnuvası",
+    "description": "İzmir Çeşme'de plaj voleybolu turnuvası düzenlendi. 20 takım yarıştı.",
+    "category": "Spor",
+    "link": "https://example.com/izmir-voleybol-1",
+    "location": "İzmir",
+    "type": "şehir",
+    "score": 4.8,
+    "publishDate": "2025-10-12T14:00:00Z"
+  },
+  {
+    "title": "Bursa'da Masa Tenisi Turnuvası",
+    "description": "Bursa'da gençlik merkezi masa tenisi turnuvası düzenlendi.",
+    "category": "Spor",
+    "link": "https://example.com/bursa-masatenisi-1",
+    "location": "Bursa",
+    "type": "şehir",
+    "score": 3.9,
+    "publishDate": "2025-10-12T16:00:00Z"
+  },
+  {
+    "title": "Antalya'da Su Sporları Şenliği",
+    "description": "Antalya'da su sporları şenliği düzenlendi. Sörf ve yelken gösterileri yapıldı.",
+    "category": "Spor",
+    "link": "https://example.com/antalya-su-1",
+    "location": "Antalya",
+    "type": "şehir",
+    "score": 5.6,
+    "publishDate": "2025-10-12T13:00:00Z"
+  },
+  {
+    "title": "Konya'da Satranç Turnuvası",
+    "description": "Konya'da düzenlenen satranç turnuvasına 100 sporcu katıldı.",
+    "category": "Spor",
+    "link": "https://example.com/konya-satranc-1",
+    "location": "Konya",
+    "type": "şehir",
+    "score": 4.2,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Gaziantep'te Halı Saha Ligi Başladı",
+    "description": "Gaziantep'te halı saha futbol liginin yeni sezonu başladı.",
+    "category": "Spor",
+    "link": "https://example.com/gaziantep-halisaha-1",
+    "location": "Gaziantep",
+    "type": "şehir",
+    "score": 4.0,
+    "publishDate": "2025-10-12T18:00:00Z"
+  },
+  {
+    "title": "Adana'da Dart Turnuvası",
+    "description": "Adana'da dart turnuvası düzenlendi. 40 sporcu finale kaldı.",
+    "category": "Spor",
+    "link": "https://example.com/adana-dart-1",
+    "location": "Adana",
+    "type": "şehir",
+    "score": 3.7,
+    "publishDate": "2025-10-12T17:00:00Z"
+  },
+  {
+    "title": "Trabzon'da Doğa Yürüyüşü Etkinliği",
+    "description": "Trabzon Uzungöl'de doğa yürüyüşü etkinliği yapıldı. 500 kişi katıldı.",
+    "category": "Spor",
+    "link": "https://example.com/trabzon-yuruyus-1",
+    "location": "Trabzon",
+    "type": "şehir",
+    "score": 5.1,
+    "publishDate": "2025-10-12T08:00:00Z"
+  },
+  {
+    "title": "Samsun'da Pilates Şenliği",
+    "description": "Samsun'da açık havada pilates şenliği düzenlendi. 300 kişi katıldı.",
+    "category": "Spor",
+    "link": "https://example.com/samsun-pilates-1",
+    "location": "Samsun",
+    "type": "şehir",
+    "score": 4.4,
+    "publishDate": "2025-10-12T09:00:00Z"
+  },
+  {
+    "title": "Diyarbakır'da Kick Boks Turnuvası",
+    "description": "Diyarbakır'da gençlik merkezi kick boks turnuvası düzenlendi.",
+    "category": "Spor",
+    "link": "https://example.com/diyarbakir-kickboks-1",
+    "location": "Diyarbakır",
+    "type": "şehir",
+    "score": 4.6,
+    "publishDate": "2025-10-12T15:30:00Z"
+  },
+  {
+    "title": "Kayseri'de Bisiklet Turu",
+    "description": "Kayseri'de bisiklet tutkunları şehir turu düzenledi.",
+    "category": "Spor",
+    "link": "https://example.com/kayseri-tur-1",
+    "location": "Kayseri",
+    "type": "şehir",
+    "score": 4.9,
+    "publishDate": "2025-10-12T07:00:00Z"
+  },
+  {
+    "title": "Şanlıurfa'da Geleneksel Güreş Müsabakaları",
+    "description": "Şanlıurfa'da geleneksel yağlı güreş müsabakaları düzenlendi.",
+    "category": "Spor",
+    "link": "https://example.com/sanliurfa-gures-1",
+    "location": "Şanlıurfa",
+    "type": "şehir",
+    "score": 5.5,
+    "publishDate": "2025-10-12T16:30:00Z"
+  },
+  {
+    "title": "Mersin'de Yelken Yarışları",
+    "description": "Mersin'de yelken yarışları düzenlendi. 15 tekne yarıştı.",
+    "category": "Spor",
+    "link": "https://example.com/mersin-yelken-1",
+    "location": "Mersin",
+    "type": "şehir",
+    "score": 5.2,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "Eskişehir'de Yoga Festivali",
+    "description": "Eskişehir'de yoga festivali düzenlendi. 400 kişi katıldı.",
+    "category": "Spor",
+    "link": "https://example.com/eskisehir-yoga-1",
+    "location": "Eskişehir",
+    "type": "şehir",
+    "score": 4.7,
+    "publishDate": "2025-10-12T08:30:00Z"
+  },
+  {
+    "title": "Hatay'da Dağ Bisikleti Yarışı",
+    "description": "Hatay'da dağ bisikleti yarışı düzenlendi. Zorlu parkur tamamlandı.",
+    "category": "Spor",
+    "link": "https://example.com/hatay-bisiklet-1",
+    "location": "Hatay",
+    "type": "şehir",
+    "score": 5.4,
+    "publishDate": "2025-10-12T09:30:00Z"
+  },
+  {
+    "title": "Denizli'de Badminton Turnuvası",
+    "description": "Denizli'de badminton turnuvası düzenlendi. 30 sporcu yarıştı.",
+    "category": "Spor",
+    "link": "https://example.com/denizli-badminton-1",
+    "location": "Denizli",
+    "type": "şehir",
+    "score": 4.1,
+    "publishDate": "2025-10-12T14:30:00Z"
+  },
+  {
+    "title": "Erzurum'da Curling Gösterisi",
+    "description": "Erzurum'da curling sporu tanıtım gösterisi yapıldı.",
+    "category": "Spor",
+    "link": "https://example.com/erzurum-curling-1",
+    "location": "Erzurum",
+    "type": "şehir",
+    "score": 3.8,
+    "publishDate": "2025-10-12T13:00:00Z"
+  },
+  {
+    "title": "Van'da Kayak Kursu Başladı",
+    "description": "Van'da çocuklara ücretsiz kayak kursu verilmeye başlandı.",
+    "category": "Spor",
+    "link": "https://example.com/van-kayak-kurs-1",
+    "location": "Van",
+    "type": "şehir",
+    "score": 5.0,
+    "publishDate": "2025-10-12T10:30:00Z"
+  },
+  {
+    "title": "Mardin'de Geleneksel At Yarışları",
+    "description": "Mardin'de geleneksel at yarışları düzenlendi. Yoğun ilgi gördü.",
+    "category": "Spor",
+    "link": "https://example.com/mardin-at-1",
+    "location": "Mardin",
+    "type": "şehir",
+    "score": 4.3,
+    "publishDate": "2025-10-12T16:00:00Z"
+  },
+  {
+    "title": "İstanbul'da Kültürel Değişim Programı",
+    "description": "İstanbul'da 20 ülkeden öğrencilerin katıldığı kültür değişim programı başladı.",
+    "category": "Dünya",
+    "link": "https://example.com/istanbul-kultur-1",
+    "location": "İstanbul",
+    "type": "şehir",
+    "score": 6.5,
+    "publishDate": "2025-10-12T09:00:00Z"
+  },
+  {
+    "title": "Ankara'da Uluslararası Öğrenci Konferansı",
+    "description": "Ankara'da 15 ülkeden üniversite öğrencilerinin katıldığı konferans düzenlendi.",
+    "category": "Dünya",
+    "link": "https://example.com/ankara-ogrenci-1",
+    "location": "Ankara",
+    "type": "şehir",
+    "score": 5.8,
+    "publishDate": "2025-10-12T10:30:00Z"
+  },
+  {
+    "title": "İzmir'de Akdeniz Üniversiteleri Toplantısı",
+    "description": "İzmir'de Akdeniz ülkeleri üniversiteleri işbirliği toplantısı yaptı.",
+    "category": "Dünya",
+    "link": "https://example.com/izmir-universite-1",
+    "location": "İzmir",
+    "type": "şehir",
+    "score": 6.2,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "Bursa'da Balkan Ülkeleri Ticaret Forumu",
+    "description": "Bursa'da Balkan ülkeleri işadamları ticaret fırsatlarını görüştü.",
+    "category": "Dünya",
+    "link": "https://example.com/bursa-balkan-1",
+    "location": "Bursa",
+    "type": "şehir",
+    "score": 6.4,
+    "publishDate": "2025-10-12T14:00:00Z"
+  },
+  {
+    "title": "Antalya'da Turizm Fuarı",
+    "description": "Antalya'da uluslararası turizm fuarı düzenlendi. 30 ülke katıldı.",
+    "category": "Dünya",
+    "link": "https://example.com/antalya-turizm-fuar-1",
+    "location": "Antalya",
+    "type": "şehir",
+    "score": 6.8,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Konya'da İslam Ülkeleri Kültür Günleri",
+    "description": "Konya'da İslam ülkeleri kültür günleri etkinliği düzenlendi.",
+    "category": "Dünya",
+    "link": "https://example.com/konya-kultur-1",
+    "location": "Konya",
+    "type": "şehir",
+    "score": 5.9,
+    "publishDate": "2025-10-12T13:00:00Z"
+  },
+  {
+    "title": "Gaziantep'te Suriyeli Çocuklara Eğitim Desteği",
+    "description": "Gaziantep'te Suriyeli çocuklara yönelik eğitim projesi devam ediyor.",
+    "category": "Dünya",
+    "link": "https://example.com/gaziantep-egitim-1",
+    "location": "Gaziantep",
+    "type": "şehir",
+    "score": 6.7,
+    "publishDate": "2025-10-12T09:30:00Z"
+  },
+  {
+    "title": "Adana'da Ortadoğu Mutfakları Festivali",
+    "description": "Adana'da Ortadoğu ülkeleri mutfaklarının tanıtıldığı festival düzenlendi.",
+    "category": "Dünya",
+    "link": "https://example.com/adana-festival-1",
+    "location": "Adana",
+    "type": "şehir",
+    "score": 5.5,
+    "publishDate": "2025-10-12T12:00:00Z"
+  },
+  {
+    "title": "Trabzon'da Karadeniz Ülkeleri Film Festivali",
+    "description": "Trabzon'da Karadeniz ülkeleri film festivali başladı. 40 film gösterilecek.",
+    "category": "Dünya",
+    "link": "https://example.com/trabzon-film-1",
+    "location": "Trabzon",
+    "type": "şehir",
+    "score": 6.1,
+    "publishDate": "2025-10-12T18:00:00Z"
+  },
+  {
+    "title": "Samsun'da Uluslararası Halk Dansları Şenliği",
+    "description": "Samsun'da 12 ülkeden halk dansları ekipleri gösteri yaptı.",
+    "category": "Dünya",
+    "link": "https://example.com/samsun-dans-1",
+    "location": "Samsun",
+    "type": "şehir",
+    "score": 5.7,
+    "publishDate": "2025-10-12T19:00:00Z"
+  },
+  {
+    "title": "Diyarbakır'da Kürt Kültürü Paneli",
+    "description": "Diyarbakır'da Kürt kültürü ve dili üzerine akademik panel düzenlendi.",
+    "category": "Dünya",
+    "link": "https://example.com/diyarbakir-panel-1",
+    "location": "Diyarbakır",
+    "type": "şehir",
+    "score": 6.3,
+    "publishDate": "2025-10-12T14:30:00Z"
+  },
+  {
+    "title": "Kayseri'de Orta Asya Kültür Günleri",
+    "description": "Kayseri'de Orta Asya ülkeleri kültür günleri etkinliği başladı.",
+    "category": "Dünya",
+    "link": "https://example.com/kayseri-kultur-1",
+    "location": "Kayseri",
+    "type": "şehir",
+    "score": 5.4,
+    "publishDate": "2025-10-12T11:30:00Z"
+  },
+  {
+    "title": "Şanlıurfa'da Arap Dili ve Edebiyatı Sempozyumu",
+    "description": "Şanlıurfa'da Arap dili ve edebiyatı sempozyumu düzenlendi.",
+    "category": "Dünya",
+    "link": "https://example.com/sanliurfa-sempozyum-1",
+    "location": "Şanlıurfa",
+    "type": "şehir",
+    "score": 5.6,
+    "publishDate": "2025-10-12T10:00:00Z"
+  },
+  {
+    "title": "Mersin'de Afrika Ülkeleri Ticaret Heyeti",
+    "description": "Mersin'de Afrika ülkeleri ticaret heyeti Türk firmalarıyla görüştü.",
+    "category": "Dünya",
+    "link": "https://example.com/mersin-afrika-1",
+    "location": "Mersin",
+    "type": "şehir",
+    "score": 6.6,
+    "publishDate": "2025-10-12T15:00:00Z"
+  },
+  {
+    "title": "Eskişehir'de Erasmus Öğrenci Şenliği",
+    "description": "Eskişehir'de Erasmus öğrencileri kültürlerini tanıttı.",
+    "category": "Dünya",
+    "link": "https://example.com/eskisehir-erasmus-1",
+    "location": "Eskişehir",
+    "type": "şehir",
+    "score": 5.2,
+    "publishDate": "2025-10-12T13:30:00Z"
+  },
+  {
+    "title": "Hatay'da Suriye Mutfağı Festivali",
+    "description": "Hatay'da Suriye mutfağının tanıtıldığı festival düzenlendi.",
+    "category": "Dünya",
+    "link": "https://example.com/hatay-mutfak-1",
+    "location": "Hatay",
+    "type": "şehir",
+    "score": 5.8,
+    "publishDate": "2025-10-12T12:30:00Z"
+  },
+  {
+    "title": "Denizli'de Avrupa Gönüllüleri Projesi",
+    "description": "Denizli'de Avrupa gönüllü hizmeti projesi kapsamında 20 genç çalışmaya başladı.",
+    "category": "Dünya",
+    "link": "https://example.com/denizli-gonullu-1",
+    "location": "Denizli",
+    "type": "şehir",
+    "score": 5.3,
+    "publishDate": "2025-10-12T09:00:00Z"
+  },
+  {
+    "title": "Erzurum'da Kafkas Kültürü Sergisi",
+    "description": "Erzurum'da Kafkas kültürünü anlatan sergi açıldı.",
+    "category": "Dünya",
+    "link": "https://example.com/erzurum-kafkas-1",
+    "location": "Erzurum",
+    "type": "şehir",
+    "score": 5.0,
+    "publishDate": "2025-10-12T11:00:00Z"
+  },
+  {
+    "title": "Van'da İran Film Günleri",
+    "description": "Van'da İran sineması film gösterimleri düzenlendi.",
+    "category": "Dünya",
+    "link": "https://example.com/van-film-1",
+    "location": "Van",
+    "type": "şehir",
+    "score": 4.9,
+    "publishDate": "2025-10-12T17:00:00Z"
+  },
+  {
+    "title": "Mardin'de Süryani Kültürü Paneli",
+    "description": "Mardin'de Süryani kültürü ve tarihi üzerine panel düzenlendi.",
+    "category": "Dünya",
+    "link": "https://example.com/mardin-suryani-1",
+    "location": "Mardin",
+    "type": "şehir",
+    "score": 5.5,
+    "publishDate": "2025-10-12T14:00:00Z"
+  }
+]

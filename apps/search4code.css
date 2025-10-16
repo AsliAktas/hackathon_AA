@@ -1351,6 +1351,21 @@ svg#map {
     stroke-width: 1;
 }
 
+/* Türkiye özel stil - Tıklanabilir olduğunu belli et */
+#map path[data-name="Turkey"] {
+    fill: #93c5fd;
+    stroke: #3b82f6;
+    stroke-width: 1;
+    cursor: pointer !important;
+}
+
+#map path[data-name="Turkey"]:hover {
+    fill: #3b82f6;
+    stroke: #1d4ed8;
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.8));
+}
+
 /* Country detail view */
 body.country-open .page {
     align-items: center;
@@ -4605,4 +4620,462 @@ body.personalized-open .personalized-panel {
     .personalized-card-title {
         font-size: 15px;
     }
+}
+
+/* ==================== TÜRKİYE HARİTA MODAL ==================== */
+.turkey-map-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.turkey-map-modal-content {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 20px;
+    width: 80%;
+    height: 80%;
+    max-width: 1400px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.turkey-map-close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+}
+
+.turkey-map-close-btn:hover {
+    background: rgba(255, 59, 48, 0.8);
+    transform: rotate(90deg);
+}
+
+.turkey-map-header {
+    padding: 20px 30px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.turkey-map-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    margin: 0 0 15px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.turkey-map-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Kategori Filtreleri */
+.category-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.category-filter-btn {
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.category-filter-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+.category-filter-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.turkey-general-btn {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    white-space: nowrap;
+}
+
+.turkey-general-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+/* Renk Göstergeleri (Legend) */
+.turkey-map-legend {
+    padding: 15px 30px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.turkey-map-legend .legend-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.turkey-map-legend .legend-items {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.turkey-map-legend .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.turkey-map-legend .legend-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.turkey-map-legend .legend-item span {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+}
+
+.turkey-map-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.turkey-map-container {
+    width: 65%;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.turkey-map-container svg {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+}
+
+.turkey-news-list {
+    width: 35%;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+.turkey-news-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.turkey-news-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+}
+
+.turkey-news-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+.turkey-news-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.turkey-news-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.turkey-news-empty p {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.turkey-news-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.turkey-news-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(4px);
+}
+
+.turkey-news-item.score-high {
+    border-left-color: #ef4444;
+}
+
+.turkey-news-item.score-medium-high {
+    border-left-color: #f97316;
+}
+
+.turkey-news-item.score-medium {
+    border-left-color: #eab308;
+}
+
+.turkey-news-item.score-low {
+    border-left-color: #22c55e;
+}
+
+.turkey-news-item-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.turkey-news-item-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.turkey-news-score {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.turkey-news-score.high {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+.turkey-news-score.medium-high {
+    background: rgba(249, 115, 22, 0.2);
+    color: #f97316;
+}
+
+.turkey-news-score.medium {
+    background: rgba(234, 179, 8, 0.2);
+    color: #eab308;
+}
+
+.turkey-news-score.low {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+}
+
+.turkey-news-category {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.turkey-news-item-desc {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Türkiye Haritası SVG Stilleri */
+#turkeyMap path.province {
+    transition: all 0.3s ease;
+    cursor: pointer;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+}
+
+#turkeyMap path.province:hover {
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.7)) brightness(1.3);
+    transform: scale(1.02);
+    transform-origin: center;
+}
+
+#turkeyMap circle {
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+#turkeyMap text {
+    font-size: 12px;
+    font-weight: 600;
+    fill: #fff;
+    pointer-events: none;
+    text-anchor: middle;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+    user-select: none;
+}
+
+/* Yanıp Sönme Animasyonları - İl sınırları için - BELİRGİN */
+@keyframes pulse-red {
+    0%, 100% {
+        opacity: 0.8;
+        fill-opacity: 0.7;
+        filter: drop-shadow(0 0 15px rgba(239,68,68,1)) brightness(1);
+    }
+    50% {
+        opacity: 1;
+        fill-opacity: 1;
+        filter: drop-shadow(0 0 30px rgba(255,0,0,1)) brightness(1.3);
+    }
+}
+
+@keyframes pulse-orange {
+    0%, 100% {
+        opacity: 0.8;
+        fill-opacity: 0.7;
+        filter: drop-shadow(0 0 12px rgba(249,115,22,1)) brightness(1);
+    }
+    50% {
+        opacity: 1;
+        fill-opacity: 1;
+        filter: drop-shadow(0 0 25px rgba(255,140,0,1)) brightness(1.3);
+    }
+}
+
+path.city-high-importance {
+    animation: pulse-red 1.5s ease-in-out infinite;
+}
+
+path.city-medium-high-importance {
+    animation: pulse-orange 2s ease-in-out infinite;
+}
+
+/* Türkiye Geneli Animasyonları */
+path.turkey-general-high {
+    animation: pulse-red 1.5s ease-in-out infinite;
+}
+
+path.turkey-general-medium-high {
+    animation: pulse-orange 2s ease-in-out infinite;
+}
+
+@keyframes pulse-yellow {
+    0%, 100% {
+        opacity: 0.7;
+        fill-opacity: 0.6;
+        filter: drop-shadow(0 0 10px rgba(251,191,36,1)) brightness(1);
+    }
+    50% {
+        opacity: 1;
+        fill-opacity: 0.9;
+        filter: drop-shadow(0 0 20px rgba(255,215,0,1)) brightness(1.2);
+    }
+}
+
+path.turkey-general-medium {
+    animation: pulse-yellow 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse-green {
+    0%, 100% {
+        opacity: 0.6;
+        fill-opacity: 0.5;
+        filter: drop-shadow(0 0 8px rgba(16,185,129,1)) brightness(1);
+    }
+    50% {
+        opacity: 0.9;
+        fill-opacity: 0.8;
+        filter: drop-shadow(0 0 15px rgba(0,255,150,1)) brightness(1.1);
+    }
+}
+
+path.turkey-general-low {
+    animation: pulse-green 3s ease-in-out infinite;
+}
+
+/* Ünlem ikonu animasyonu - Çok kritik haberler için */
+@keyframes warning-pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: drop-shadow(0 0 6px rgba(255,0,0,0.8));
+    }
+    50% {
+        opacity: 0.6;
+        transform: scale(1.15);
+        filter: drop-shadow(0 0 12px rgba(255,0,0,1));
+    }
+}
+
+.warning-pulse {
+    animation: warning-pulse 1s ease-in-out infinite;
+    transform-origin: center;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Harita yüklenme animasyonu */
+@keyframes mapLoad {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+#turkeyMap {
+    animation: mapLoad 0.5s ease-out;
 }
